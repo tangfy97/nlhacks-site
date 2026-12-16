@@ -1,5 +1,4 @@
 import { createBuying, buyingRoute } from './buying.js';
-import { relatedGuides } from './buyer-model.js';
 import { terms, termById, guideTerms, initial, letters, findTerms, matchesGuide, suggestions } from './glossary.js';
 import { topics, guides, stages } from './content.js';
 import { translate } from './i18n.js';
@@ -55,7 +54,11 @@ function readRoute() {
   const hash = location.hash.slice(1);
   const section = buyingRoute(hash);
   if (section) return { view: 'buying', section };
-  if (hash.startsWith('guide/') && guideById.has(hash.slice(6))) return { view: 'article', guide: hash.slice(6) };
+  if (hash.startsWith('guide/') && guideById.has(hash.slice(6))) {
+    const guide = guideById.get(hash.slice(6));
+    if (guide.topic === 'mortgage') return { view:'buying', section:'topic/mortgage', passage:guide.id };
+    return { view:'article', guide:guide.id };
+  }
   if (hash.startsWith('topic/') && topicById.has(hash.slice(6))) return { view: 'directory', topic: hash.slice(6) };
   if (hash === 'search') return { view: 'directory', query: '' };
   if (hash === 'glossary') return { view: 'glossary' };
@@ -190,15 +193,12 @@ function renderArticle(id) {
     `<section><h2>${escapeHTML(section.title)}</h2><p>${escapeHTML(section.body)}</p></section>`).join('') : '') +
     (sources.length ? '<h2>Sources</h2>' + sources.map(source =>
       `<a href="${escapeHTML(source.url)}">${escapeHTML(source.name)} ↗</a>`).join('') : '');
-  if (guide.ref === 'ART-032' || guide.ref === 'ART-008') {
-    $('#guide-body').insertAdjacentHTML('beforeend', '<a href="#buying/tools">Compare monthly payments →</a>');
-  }
   $('#guide-terms').innerHTML = termRows(guideTerms.get(id));
-  $('#related-list').innerHTML = guideLinks(guide.ref ? relatedGuides(guide) : guides.filter(item => item.topic === guide.topic && item.id !== id));
+  $('#related-list').innerHTML = guideLinks(guides.filter(item => item.topic === guide.topic && item.id !== id));
   updateArticleSave(id);
 }
 
-const buying = createBuying({ announce, storage, termRows, guideLabel, arrow, chevron, escapeHTML });
+const buying = createBuying({ navigate, saved:state.saved, bookmark, guideTerms, announce, storage, termRows, guideLabel, arrow, chevron, escapeHTML });
 
 function pageTitle(route) {
   if (route.view === 'buying') return 'Buying a home';
@@ -238,13 +238,22 @@ function renderPage({ focus = false, scroll = false } = {}) {
   if (search.value !== (route.query ?? '')) search.value = route.query ?? '';
   $('#clear-search').hidden = !search.value;
   renderNavigation(route);
-  buying.render(route.section);
+  buying.render(route.section, route.passage);
   if (home || (searching && !route.query)) renderHome();
   if (route.view === 'glossary') renderGlossary(route);
   if (route.term) $('#term-guides').innerHTML = guideLinks(route.term.guides);
   if (route.view === 'directory') renderDirectory(route);
   if (route.view === 'checklist') renderChecklist(route);
   if (route.view === 'article') renderArticle(route.guide);
+  if (route.passage) {
+    document.title = guideById.get(route.passage).title.en + ' · Buying a home · nlhacks';
+
+    return;
+  }
+  if (route.section?.startsWith('buying/step/') || route.section === 'topic/mortgage') {
+    if (focus) buying.focusStep();
+    return;
+  }
   if (focus) (searching ? search : $('#page-title')).focus({ preventScroll: true });
   if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -278,6 +287,7 @@ function toggleSaved(id, button) {
     const focusTarget = $(`[data-save="${id}"]`) ?? [...document.querySelectorAll('[data-save]')][Math.max(0, previousIndex - 1)] ?? $('#page-title');
     focusTarget.focus({ preventScroll: true });
   }
+  if (route.view === 'buying') button.setAttribute('aria-pressed', String(!wasSaved));
   if (route.guide) updateArticleSave(route.guide);
   announce(t(wasSaved ? 'unsavedAnnouncement' : 'savedAnnouncement'));
 }
@@ -317,6 +327,7 @@ $('#checklist').addEventListener('change', (event) => {
 });
 window.addEventListener('popstate', (event) => {
   renderPage();
+  if (readRoute().passage) return;
   const opener = [...document.querySelectorAll('a[href]')].find((link) => link.getAttribute('href') === event.state?.focusHref && link.getClientRects().length);
   (opener ?? $('#page-title')).focus({ preventScroll: true });
   window.scrollTo({ top: event.state?.scrollY ?? 0, behavior: 'instant' });
@@ -334,7 +345,7 @@ window.addEventListener('afterprint', () => {
   collapsedForPrint = [];
 });
 document.addEventListener('keydown', (event) => {
-  if ($('#buyer-dialog').open || event.metaKey || event.ctrlKey || event.altKey || event.isComposing || event.target.isContentEditable) return;
+  if ($('dialog[open]') || event.metaKey || event.ctrlKey || event.altKey || event.isComposing || event.target.isContentEditable) return;
   const inInput = event.target.matches('input, textarea, select');
   if (event.key === '/' && !inInput) {
     event.preventDefault();

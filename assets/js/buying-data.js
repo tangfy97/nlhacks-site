@@ -117,6 +117,8 @@ export const checklistGroups = [
     { id: "CHK-01-3", label: "Upfront costs", ref: "ART-016" },
     { id: "CHK-01-4", label: "Source of funds", ref: "ART-002" },
     { id: "CHK-01-5", label: "Mortgage adviser", ref: "ART-017" },
+    { id: "CHK-01-6", label: "Cash purchase advice", ref: "ART-018" },
+    { id: "CHK-01-7", label: "Sale proceeds", ref: "ART-007" },
   ] },
   { id: "CHK-02", name: "Property checks", tasks: [
     { id: "CHK-02-1", label: "Seller’s documents", ref: "ART-018" },
@@ -131,15 +133,16 @@ export const checklistGroups = [
   ] },
   { id: "CHK-04", name: "Offer and contract", tasks: [
     { id: "CHK-04-1", label: "Offer conditions", ref: "ART-018" },
-    { id: "CHK-04-2", label: "Proposed transfer date", ref: "ART-012" },
+    { id: "CHK-04-2", label: "Transfer date and tax check", ref: "ART-012" },
     { id: "CHK-04-3", label: "Contract clauses", ref: "ART-019" },
     { id: "CHK-04-4", label: "Contract dates", ref: "ART-020" },
   ] },
-  { id: "CHK-05", name: "Mortgage and inspection", tasks: [
+  { id: "CHK-05", name: "Funding and inspection", tasks: [
     { id: "CHK-05-1", label: "Valuation and inspection", ref: "ART-021" },
     { id: "CHK-05-2", label: "Income documents", ref: "ART-009" },
     { id: "CHK-05-3", label: "Financing dates", ref: "ART-022" },
     { id: "CHK-05-4", label: "Deposit or guarantee", ref: "ART-022" },
+    { id: "CHK-05-5", label: "Balance payment", ref: "ART-030" },
   ] },
   { id: "CHK-06", name: "International buyers", tasks: [
     { id: "CHK-06-1", label: "Residence documents", ref: "ART-005" },
@@ -159,5 +162,6 @@ export const checklistGroups = [
     { id: "CHK-08-3", label: "Tax correspondence", ref: "ART-013" },
     { id: "CHK-08-4", label: "Invoices and settlement records", ref: "ART-031" },
     { id: "CHK-08-5", label: "Gift records", ref: "ART-015" },
+    { id: "CHK-08-6", label: "Property management", ref: "ART-035" },
   ] },
 ];

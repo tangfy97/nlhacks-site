@@ -42,7 +42,7 @@ test('stage changes priorities without treating ownership history as age', () =>
 
 test('tasks and previews link to real entries without invoking calculations', () => {
   const tasks = checklistGroups.flatMap(group => group.tasks);
-  assert.equal(new Set(tasks.map(task => task.id)).size, 33);
+  assert.equal(new Set(tasks.map(task => task.id)).size, 37);
   assert(tasks.every(task => articles.has(task.ref)));
   assert.equal(new Set(tools.map(tool => tool.id)).size, 9);
   assert(tools.every(tool => buyingGuides.includes(tool.guide)));
