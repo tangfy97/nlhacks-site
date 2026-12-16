@@ -1,3 +1,4 @@
+import { terms, termById, guideTerms, initial, letters, findTerms, matchesGuide, suggestions } from './glossary.js';
 import { topics, guides, stages } from './content.js';
 import { translate } from './i18n.js';
 
@@ -40,7 +41,6 @@ document.addEventListener('keydown', event => {
 });
 search.addEventListener('focus', () => setMenu(false));
 matchMedia('(max-width: 650px)').addEventListener('change', () => setMenu(false));
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let announcementTimer;
 
 function announce(message) {
@@ -53,6 +53,11 @@ function readRoute() {
   const hash = location.hash.slice(1);
   if (hash.startsWith('guide/') && guideById.has(hash.slice(6))) return { view: 'article', guide: hash.slice(6) };
   if (hash.startsWith('topic/') && topicById.has(hash.slice(6))) return { view: 'directory', topic: hash.slice(6) };
+  if (hash === 'search') return { view: 'directory', query: '' };
+  if (hash === 'glossary') return { view: 'glossary' };
+  if (hash.startsWith('glossary/') && letters.includes(hash.slice(9))) return { view: 'glossary', letter: hash.slice(9) };
+  if (hash.startsWith('term/') && termById.has(hash.slice(5))) return { view: 'term', term: termById.get(hash.slice(5)) };
+  if (hash.startsWith('first-steps/') && stages.some(stage => stage.id === hash.slice(12))) return { view: 'checklist', stage: hash.slice(12) };
   if (hash.startsWith('search/')) {
     try { return { view: 'directory', query: decodeURIComponent(hash.slice(7)) }; } catch { return { view: 'directory', query: hash.slice(7) }; }
   }
@@ -70,11 +75,15 @@ function localize() {
 }
 
 function renderNavigation(route) {
-  const topic = route.topic ?? (route.guide ? guideById.get(route.guide).topic : null);
-  $('#main-nav').innerHTML = topics.map((item) => `<a href="#topic/${item.id}"${topic === item.id ? ' aria-current="page"' : ''}>${escapeHTML(item.nav[language])}</a>`).join('');
-  document.querySelectorAll('.utility-nav a').forEach((link) => {
-    const active = (route.saved && link.hash === '#saved') || (route.view === 'checklist' && link.hash === '#first-steps');
-    if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+  const personal = route.saved || route.view === 'checklist';
+  const active = personal ? '#first-steps' : route.term || route.view === 'glossary' ? '#glossary' :
+    route.guide || (route.view === 'directory' && route.query === undefined) ? '#guides' : '';
+  $('#personal').hidden = !personal;
+  $('#print').hidden = route.view !== 'checklist';
+  document.querySelectorAll('#main-nav a, #personal a').forEach(link => {
+    const current = link.closest('#personal') ? (route.saved ? '#saved' : '#first-steps') : active;
+    if (link.hash === current) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   });
   $('#saved-count').textContent = `(${state.saved.size})`;
   $('#saved-count').hidden = state.saved.size === 0;
@@ -84,71 +93,78 @@ function guideLabel(guide) {
   return `<span class="guide-label"><span class="guide-title">${escapeHTML(guide.title[language])}</span><span class="dutch" lang="nl" translate="no"><span>${escapeHTML(guide.dutch)}</span></span></span>`;
 }
 
+function termRows(items) {
+  return items.map(term => `<a class="term-row" href="#term/${term.id}"><span lang="nl" translate="no">${escapeHTML(term.nl)}</span><span>${escapeHTML(term[language])}</span>${arrow}</a>`).join('');
+}
+
+function guideLinks(items) {
+  return items.map(guide => `<li><a href="#guide/${guide.id}">${escapeHTML(guide.title[language])}${arrow}</a></li>`).join('');
+}
+
+function renderGlossary(route) {
+  $('#letters').innerHTML = ['', ...letters].map(letter => {
+    const href = letter ? '#glossary/' + letter : '#glossary';
+    return `<a href="${href}"${letter === (route.letter ?? '') ? ' aria-current="page"' : ''}>${letter || 'All'}</a>`;
+  }).join('');
+  $('#dictionary').innerHTML = (route.letter ? [route.letter] : letters).map(letter =>
+    `<section class="letter-group"><h2>${letter}</h2><div>${termRows(terms.filter(term => initial(term) === letter))}</div></section>`).join('');
+}
+
 function renderHome() {
+  $('#move-count').textContent = state.completed.size ? `${state.completed.size} of ${taskIds.size} done` : 'View checklist';
+  $('#stage-links').innerHTML = stages.map((stage,index) => {
+    const done = stage.tasks.filter(task => state.completed.has(task.id)).length;
+    return `<a href="#first-steps/${stage.id}"><span class="stage-index">${done === stage.tasks.length ? '✓' : '0' + (index + 1)}</span>${stage.title[language]}${arrow}</a>`;
+  }).join('');
+  $('#examples').innerHTML = ['gemeente','zorgtoeslag','belastingdienst'].map(id =>
+    `<a lang="nl" translate="no" href="#term/${id}">${escapeHTML(termById.get(id).nl)}</a>`).join('');
+
   $('#topic-grid').innerHTML = topics.map((topic) => `<section class="topic-group" aria-labelledby="topic-${topic.id}">
     <h2 id="topic-${topic.id}"><a class="topic-heading-link" href="#topic/${topic.id}"><span>${escapeHTML(topic.title[language])}</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></h2>
     <ul>${guides.filter((guide) => guide.topic === topic.id).map((guide) => `<li><a href="#guide/${guide.id}">${guideLabel(guide)}</a></li>`).join('')}</ul>
   </section>`).join('');
 }
 
-const normalize = value => value.normalize('NFKC').toLowerCase().trim();
-const termText = term => normalize(`${term.nl} ${term[language]}`);
-
-const abbreviations = new Set(['ind', 'mvv', 'twv', 'gvva', 'bsn', 'brp', 'gp', 'iban']);
-function containsWords(text, query) {
-  return normalize(query).split(/\s+/).every(word => abbreviations.has(word)
-    ? text.split(/[^a-z0-9]+/).includes(word)
-    : text.includes(word));
-}
-
-function matchesQuery(guide, query) {
-  const haystack = normalize([
-    guide.title[language], guide.dutch, guide.keywords,
-    topicById.get(guide.topic).title[language], ...(guide.terms ?? []).map(termText),
-  ].join(' '));
-  return containsWords(haystack, query);
-}
-
-function matchingTerms(guide, query) {
-  if (!query) return '';
-  return (guide.terms ?? []).filter(term => containsWords(termText(term), query))
-    .map(term => `<span class="term-match"><i lang="nl" translate="no">${escapeHTML(term.nl)}</i> · ${escapeHTML(term[language])}</span>`).join('');
-}
-
 function renderDirectory(route) {
-  const filtered = guides.filter((guide) => (!route.topic || guide.topic === route.topic) && (!route.saved || state.saved.has(guide.id)) && (!route.query || matchesQuery(guide, route.query)));
+  const searching = route.query !== undefined;
+  const results = route.query ? findTerms(route.query) : [];
+  const filtered = guides.filter(guide => (!route.topic || guide.topic === route.topic) &&
+    (!route.saved || state.saved.has(guide.id)) &&
+    (!searching || (route.query && matchesGuide(guide, topicById.get(guide.topic), route.query))));
+  const alternatives = searching && !results.length && !filtered.length ? suggestions(route.query) : [];
+  $('#term-results').hidden = !results.length;
+  $('#term-results').innerHTML = results.length ? `<h2>Dutch terms</h2>${termRows(results)}` : '';
+  $('#suggestions').innerHTML = alternatives.length ? `<h2>Similar terms</h2>${termRows(alternatives)}` : '';
   $('#guide-list').innerHTML = filtered.map((guide) => {
     const saved = state.saved.has(guide.id);
     const title = guide.title[language];
-    return `<li class="guide-row"><a class="guide-link" href="#guide/${guide.id}"><span class="guide-entry">${guideLabel(guide)}${matchingTerms(guide, route.query)}</span>${!route.topic ? `<span class="guide-topic">${escapeHTML(topicById.get(guide.topic).title[language])}</span>` : ''}</a><button class="icon-button save-button" type="button" data-save="${guide.id}" aria-pressed="${saved}" aria-label="${escapeHTML(t(saved ? 'unsaveGuide' : 'saveGuide', { title }))}">${bookmark}</button></li>`;
+    return `<li class="guide-row"><a class="guide-link" href="#guide/${guide.id}"><span class="guide-entry">${guideLabel(guide)}</span>${!route.topic ? `<span class="guide-topic">${escapeHTML(topicById.get(guide.topic).title[language])}</span>` : ''}</a><button class="icon-button save-button" type="button" data-save="${guide.id}" aria-pressed="${saved}" aria-label="${escapeHTML(t(saved ? 'unsaveGuide' : 'saveGuide', { title }))}">${bookmark}</button></li>`;
   }).join('');
-  $('#empty-state').hidden = filtered.length !== 0;
-  $('#empty-message').textContent = route.query ? t('noMatches', { query: route.query }) : t('noSaved');
+  $('#empty-state').hidden = Boolean(filtered.length || results.length || (searching && !route.query));
+  $('#empty-message').textContent = searching ? t('noMatches', { query: route.query }) : t('noSaved');
   $('#directory-tools').hidden = !filtered.length;
   $('#result-count').hidden = false;
-  const countKey = route.query ? 'resultCount' : 'guideCount';
-  $('#result-count').textContent = t(filtered.length === 1 ? (route.query ? 'oneResult' : 'oneGuide') : countKey, { count: filtered.length });
-  if (route.query) announce(t('resultsAnnouncement', { count: filtered.length }));
+  $('#result-count').textContent = t(filtered.length === 1 ? 'oneGuide' : 'guideCount', { count: filtered.length });
+  if (route.query) announce(t('resultsAnnouncement', { count: filtered.length + results.length }));
 }
 
-function renderChecklist() {
-  const openStages = new Set([...document.querySelectorAll('.stage[open]')].map((element) => element.dataset.stage));
-  const initialized = $('#checklist').childElementCount > 0;
+function renderChecklist(route) {
   $('#checklist').innerHTML = stages.map((stage, index) => {
     const done = stage.tasks.filter((task) => state.completed.has(task.id)).length;
-    return `<details class="stage" data-stage="${stage.id}"${!initialized || openStages.has(stage.id) ? ' open' : ''}><summary><span class="stage-number" aria-hidden="true">${index + 1}</span><span class="stage-title">${escapeHTML(stage.title[language])}</span><span class="stage-completed" aria-label="${escapeHTML(t('stageCount', { done, total: stage.tasks.length }))}">${done} / ${stage.tasks.length}</span>${chevron}</summary><ul class="stage-tasks">${stage.tasks.map((task) => `<li class="task-row"><label><input type="checkbox" data-task="${task.id}"${state.completed.has(task.id) ? ' checked' : ''}>${guideLabel(guideById.get(task.guide))}</label><a class="task-guide icon-button" href="#guide/${task.guide}" aria-label="${escapeHTML(t('viewGuide', { title: guideById.get(task.guide).title[language] }))}">${arrow}</a></li>`).join('')}</ul></details>`;
+    return `<details class="stage" data-stage="${stage.id}"${(!route.stage || route.stage === stage.id) ? ' open' : ''}><summary><span class="stage-number" aria-hidden="true">${index + 1}</span><span class="stage-title">${escapeHTML(stage.title[language])}</span><span class="stage-completed" aria-label="${escapeHTML(t('stageCount', { done, total: stage.tasks.length }))}">${done} / ${stage.tasks.length}</span>${chevron}</summary><ul class="stage-tasks">${stage.tasks.map((task) => `<li class="task-row"><label><input type="checkbox" data-task="${task.id}"${state.completed.has(task.id) ? ' checked' : ''}>${guideLabel(guideById.get(task.guide))}</label><a class="task-guide icon-button" href="#guide/${task.guide}" aria-label="${escapeHTML(t('viewGuide', { title: guideById.get(task.guide).title[language] }))}">Guide${arrow}</a></li>`).join('')}</ul></details>`;
   }).join('');
   updateProgress();
 }
 
 function updateProgress() {
+  $('#checklist-progress').max = taskIds.size;
   $('#checklist-progress').value = state.completed.size;
-  $('#progress-label').textContent = `${state.completed.size} / ${taskIds.size}`;
+  $('#progress-label').textContent = `${state.completed.size} of ${taskIds.size} done`;
   stages.forEach((stage) => {
     const label = $(`[data-stage="${stage.id}"] .stage-completed`);
     if (!label) return;
     const done = stage.tasks.filter((task) => state.completed.has(task.id)).length;
-    label.textContent = `${done} / ${stage.tasks.length}`;
+    label.textContent = done === stage.tasks.length ? 'Done' : `${stage.tasks.length - done} left`;
     label.setAttribute('aria-label', t('stageCount', { done, total: stage.tasks.length }));
   });
 }
@@ -161,42 +177,64 @@ function updateArticleSave(id) {
 
 function renderArticle(id) {
   const guide = guideById.get(id);
-  const terms = [{ nl: guide.dutch, ...guide.title }, ...(guide.terms ?? [])];
-  $('#guide-terms').innerHTML = terms.map(term => `<div><dt lang="nl" translate="no">${escapeHTML(term.nl)}</dt><dd>${escapeHTML(term[language])}</dd></div>`).join('');
-  $('#related-list').innerHTML = guides.filter((item) => item.topic === guide.topic && item.id !== id).map((item) => `<li><a href="#guide/${item.id}">${escapeHTML(item.title[language])}</a></li>`).join('');
+  const sections = guide.sections ?? [];
+  const sources = (guide.sources ?? []).filter(source => /^https:\/\//.test(source.url));
+  const published = sections.length && sources.length && guide.reviewedOn;
+  $('#guide-status').textContent = published ? `Reviewed ${guide.reviewedOn}` : t('articleNotice');
+  $('#guide-body').hidden = !published && !sources.length;
+  $('#guide-body').innerHTML = (published ? sections.map(section =>
+    `<section><h2>${escapeHTML(section.title)}</h2><p>${escapeHTML(section.body)}</p></section>`).join('') : '') +
+    (sources.length ? '<h2>Official sources</h2>' + sources.map(source =>
+      `<a href="${escapeHTML(source.url)}">${escapeHTML(source.name)} ↗</a>`).join('') : '');
+  $('#guide-terms').innerHTML = termRows(guideTerms.get(id));
+  $('#related-list').innerHTML = guideLinks(guides.filter(item => item.topic === guide.topic && item.id !== id));
   updateArticleSave(id);
 }
 
 function pageTitle(route) {
   if (route.guide) return guideById.get(route.guide).title[language];
   if (route.topic) return topicById.get(route.topic).title[language];
-  if (route.query) return t('searchResults');
-  if (route.saved) return t('savedGuides');
-  if (route.view === 'checklist') return t('firstSteps');
+  if (route.term) return route.term.nl;
+  if (route.view === 'glossary') return 'Dutch A–Z';
+  if (route.query !== undefined) return route.query ? t('searchResults') : 'Search';
+  if (route.saved || route.view === 'checklist') return 'My move';
   return t(route.view === 'home' ? 'homeTitle' : 'allGuides');
 }
 
 function renderPage({ focus = false, scroll = false } = {}) {
   setMenu(false);
   const route = readRoute();
-  $('#main').dataset.pageKind = route.query ? 'search' : route.view;
-  document.querySelectorAll('[data-view]').forEach((element) => { element.hidden = element.dataset.view !== route.view; });
+  const searching = route.query !== undefined;
+  const home = route.view === 'home';
+  $('#main').dataset.pageKind = searching ? 'search' : route.view;
+  document.querySelectorAll('[data-view]').forEach(element => { element.hidden = element.dataset.view !== route.view; });
   const title = pageTitle(route);
-  $('#page-title').textContent = route.query ? t('homeTitle') : title;
-  document.title = route.view === 'home' ? t('pageTitle') : `${title} · nlhacks`;
-  $('#breadcrumb').hidden = route.view === 'home' || Boolean(route.query);
-  $('#breadcrumb-topic').innerHTML = route.guide ? `<a href="#topic/${guideById.get(route.guide).topic}">${escapeHTML(topicById.get(guideById.get(route.guide).topic).title[language])}</a>` : '';
-  $('#directory-tools').hidden = route.view === 'article';
-  $('#all-guides').hidden = route.view === 'directory';
+  $('#page-title').textContent = title;
+  $('#page-title').lang = route.term ? 'nl' : language;
+  $('#page-title').translate = !route.term;
+  $('#meaning').hidden = !route.term;
+  $('#meaning').textContent = route.term?.[language] ?? '';
+  document.title = home ? t('pageTitle') : `${route.saved ? t('savedGuides') : title} · nlhacks`;
+  $('#breadcrumb').hidden = home || searching;
+  $('#breadcrumb-topic').innerHTML = route.term ? '<a href="#glossary">Dutch A–Z</a>' : route.guide ?
+    `<a href="#topic/${guideById.get(route.guide).topic}">${escapeHTML(topicById.get(guideById.get(route.guide).topic).title[language])}</a>` : '';
+  $('#move').hidden = !home;
+  $('#search-form').hidden = !(home || searching);
+  $('#examples').hidden = !(home || (searching && !route.query));
+  $('#term-results').hidden = true;
+  $('#directory-tools').hidden = !(home || route.view === 'checklist');
+  $('#all-guides').hidden = !home;
   $('#result-count').hidden = true;
   if (search.value !== (route.query ?? '')) search.value = route.query ?? '';
   $('#clear-search').hidden = !search.value;
   renderNavigation(route);
-  if (route.view === 'home') renderHome();
+  if (home || (searching && !route.query)) renderHome();
+  if (route.view === 'glossary') renderGlossary(route);
+  if (route.term) $('#term-guides').innerHTML = guideLinks(route.term.guides);
   if (route.view === 'directory') renderDirectory(route);
-  if (route.view === 'checklist') renderChecklist();
+  if (route.view === 'checklist') renderChecklist(route);
   if (route.view === 'article') renderArticle(route.guide);
-  if (focus) $('#page-title').focus({ preventScroll: true });
+  if (focus) (searching ? search : $('#page-title')).focus({ preventScroll: true });
   if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -211,8 +249,9 @@ function navigate(hash, { replace = false, focus = true, opener = null } = {}) {
 }
 
 function setSearchQuery(query) {
-  const replacingSearch = location.hash.startsWith('#search/');
-  navigate(query.trim() ? `#search/${encodeURIComponent(query)}` : '#home', { replace: replacingSearch, focus: false });
+  const replacingSearch = location.hash.startsWith('#search');
+  if (!query.trim() && !replacingSearch) return;
+  navigate(query.trim() ? `#search/${encodeURIComponent(query)}` : '#search', { replace: replacingSearch, focus: false });
 }
 
 function toggleSaved(id, button) {
@@ -236,16 +275,13 @@ function toggleSaved(id, button) {
 document.addEventListener('click', (event) => {
   const saveButton = event.target.closest('[data-save]');
   if (saveButton) { toggleSaved(saveButton.dataset.save, saveButton); return; }
-  const articleSection = event.target.closest('[data-article-section]');
-  if (articleSection && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+  const link = event.target.closest('a[href^="#"]');
+  if (link?.hash === '#main') {
     event.preventDefault();
-    const section = $(`#${articleSection.dataset.articleSection}`);
-    section.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start' });
-    section.focus({ preventScroll: true });
+    $('#main').focus();
     return;
   }
-  const link = event.target.closest('a[href^="#"]');
-  if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0 && link.hash !== '#main') {
+  if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
     event.preventDefault(); navigate(link.getAttribute('href'), { opener: link });
   }
 });
@@ -253,7 +289,9 @@ search.addEventListener('input', () => setSearchQuery(search.value));
 $('#search-form').addEventListener('submit', (event) => {
   event.preventDefault();
   setSearchQuery(search.value);
-  $('#page-title').focus({ preventScroll: true });
+  if (!search.value.trim()) { search.focus(); return; }
+  const first = $('#term-results a') ?? $('#guide-list a') ?? $('#empty-state a');
+  first?.focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: 'instant' });
 });
 $('#clear-search').addEventListener('click', () => { setSearchQuery(''); search.value = ''; search.focus(); });
@@ -272,13 +310,32 @@ window.addEventListener('popstate', (event) => {
   (opener ?? $('#page-title')).focus({ preventScroll: true });
   window.scrollTo({ top: event.state?.scrollY ?? 0, behavior: 'instant' });
 });
-window.addEventListener('hashchange', () => renderPage());
+// History traversal fires both popstate and hashchange. A second render would
+// remove the link that just regained keyboard focus.
+let collapsedForPrint = [];
+$('#print').addEventListener('click', () => window.print());
+window.addEventListener('beforeprint', () => {
+  collapsedForPrint = [...document.querySelectorAll('.stage:not([open])')];
+  collapsedForPrint.forEach(stage => { stage.open = true; });
+});
+window.addEventListener('afterprint', () => {
+  collapsedForPrint.forEach(stage => { stage.open = false; });
+  collapsedForPrint = [];
+});
 document.addEventListener('keydown', (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing || event.target.isContentEditable) return;
   const inInput = event.target.matches('input, textarea, select');
-  if (event.key === '/' && !inInput) { event.preventDefault(); search.focus(); }
-  if (event.key === 'Escape' && event.target === search) { setSearchQuery(''); search.value = ''; search.focus(); }
+  if (event.key === '/' && !inInput) {
+    event.preventDefault();
+    if ($('#search-form').hidden) navigate('#search');
+    else search.focus();
+  }
+  if (event.key === 'Escape' && event.target === search) {
+    event.preventDefault();
+    if (location.hash.startsWith('#search')) navigate('#home', { replace: true });
+    else search.blur();
+  }
 });
 $('#year').textContent = new Date().getFullYear();
 localize();
-renderPage();
+renderPage({ focus: location.hash === '#search' });
