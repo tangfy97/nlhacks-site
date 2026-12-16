@@ -1,3 +1,5 @@
+import { createBuying, buyingRoute } from './buying.js';
+import { relatedGuides } from './buyer-model.js';
 import { terms, termById, guideTerms, initial, letters, findTerms, matchesGuide, suggestions } from './glossary.js';
 import { topics, guides, stages } from './content.js';
 import { translate } from './i18n.js';
@@ -51,6 +53,8 @@ function announce(message) {
 
 function readRoute() {
   const hash = location.hash.slice(1);
+  const section = buyingRoute(hash);
+  if (section) return { view: 'buying', section };
   if (hash.startsWith('guide/') && guideById.has(hash.slice(6))) return { view: 'article', guide: hash.slice(6) };
   if (hash.startsWith('topic/') && topicById.has(hash.slice(6))) return { view: 'directory', topic: hash.slice(6) };
   if (hash === 'search') return { view: 'directory', query: '' };
@@ -77,7 +81,7 @@ function localize() {
 function renderNavigation(route) {
   const personal = route.saved || route.view === 'checklist';
   const active = personal ? '#first-steps' : route.term || route.view === 'glossary' ? '#glossary' :
-    route.guide || (route.view === 'directory' && route.query === undefined) ? '#guides' : '';
+    route.guide || route.view === 'buying' || (route.view === 'directory' && route.query === undefined) ? '#guides' : '';
   $('#personal').hidden = !personal;
   $('#print').hidden = route.view !== 'checklist';
   document.querySelectorAll('#main-nav a, #personal a').forEach(link => {
@@ -121,7 +125,7 @@ function renderHome() {
 
   $('#topic-grid').innerHTML = topics.map((topic) => `<section class="topic-group" aria-labelledby="topic-${topic.id}">
     <h2 id="topic-${topic.id}"><a class="topic-heading-link" href="#topic/${topic.id}"><span>${escapeHTML(topic.title[language])}</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></h2>
-    <ul>${guides.filter((guide) => guide.topic === topic.id).map((guide) => `<li><a href="#guide/${guide.id}">${guideLabel(guide)}</a></li>`).join('')}</ul>
+    <ul>${guides.filter((guide) => guide.topic === topic.id && (!guide.ref || ['buying', 'mortgage', 'buying-costs'].includes(guide.id))).map((guide) => `<li><a href="${guide.id === 'buying' ? '#topic/mortgage' : '#guide/' + guide.id}">${guideLabel(guide)}</a></li>`).join('')}</ul>
   </section>`).join('');
 }
 
@@ -184,14 +188,20 @@ function renderArticle(id) {
   $('#guide-body').hidden = !published && !sources.length;
   $('#guide-body').innerHTML = (published ? sections.map(section =>
     `<section><h2>${escapeHTML(section.title)}</h2><p>${escapeHTML(section.body)}</p></section>`).join('') : '') +
-    (sources.length ? '<h2>Official sources</h2>' + sources.map(source =>
+    (sources.length ? '<h2>Sources</h2>' + sources.map(source =>
       `<a href="${escapeHTML(source.url)}">${escapeHTML(source.name)} ↗</a>`).join('') : '');
+  if (guide.ref === 'ART-032' || guide.ref === 'ART-008') {
+    $('#guide-body').insertAdjacentHTML('beforeend', '<a href="#buying/tools">Compare monthly payments →</a>');
+  }
   $('#guide-terms').innerHTML = termRows(guideTerms.get(id));
-  $('#related-list').innerHTML = guideLinks(guides.filter(item => item.topic === guide.topic && item.id !== id));
+  $('#related-list').innerHTML = guideLinks(guide.ref ? relatedGuides(guide) : guides.filter(item => item.topic === guide.topic && item.id !== id));
   updateArticleSave(id);
 }
 
+const buying = createBuying({ announce, storage, termRows, guideLabel, arrow, chevron, escapeHTML });
+
 function pageTitle(route) {
+  if (route.view === 'buying') return 'Buying a home';
   if (route.guide) return guideById.get(route.guide).title[language];
   if (route.topic) return topicById.get(route.topic).title[language];
   if (route.term) return route.term.nl;
@@ -228,6 +238,7 @@ function renderPage({ focus = false, scroll = false } = {}) {
   if (search.value !== (route.query ?? '')) search.value = route.query ?? '';
   $('#clear-search').hidden = !search.value;
   renderNavigation(route);
+  buying.render(route.section);
   if (home || (searching && !route.query)) renderHome();
   if (route.view === 'glossary') renderGlossary(route);
   if (route.term) $('#term-guides').innerHTML = guideLinks(route.term.guides);
@@ -323,7 +334,7 @@ window.addEventListener('afterprint', () => {
   collapsedForPrint = [];
 });
 document.addEventListener('keydown', (event) => {
-  if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing || event.target.isContentEditable) return;
+  if ($('#buyer-dialog').open || event.metaKey || event.ctrlKey || event.altKey || event.isComposing || event.target.isContentEditable) return;
   const inInput = event.target.matches('input, textarea, select');
   if (event.key === '/' && !inInput) {
     event.preventDefault();

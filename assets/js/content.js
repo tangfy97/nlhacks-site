@@ -1,3 +1,4 @@
+import { buyingGuides } from './buying-data.js';
 // Planned information architecture; article bodies remain empty.
 // IDs connect topics, routes, checklist tasks and saved guides.
 export const topics = [
@@ -27,14 +28,12 @@ export const guides = [
   { id: 'renting', topic: 'housing', title: { en: 'Finding a rental' }, dutch: 'Huurwoning zoeken', keywords: 'housing apartment renting' },
   { id: 'rental-contract', topic: 'housing', title: { en: 'Rental contract' }, dutch: 'Huurcontract', keywords: 'tenancy deposit renting' },
   { id: 'moving-address', topic: 'housing', title: { en: 'Changing address' }, dutch: 'Verhuizing doorgeven', keywords: 'moving registration', terms: [municipality] },
-  { id: 'buying', topic: 'mortgage', title: { en: 'Buying a property' }, dutch: 'Huis kopen', keywords: 'house purchase home mortgage' },
-  { id: 'mortgage', topic: 'mortgage', title: { en: 'Mortgage' }, dutch: 'Hypotheek', keywords: 'hypotheek loan borrowing' },
-  { id: 'buying-costs', topic: 'mortgage', title: { en: 'Purchase costs' }, dutch: 'Aankoopkosten', keywords: 'notary valuation purchase mortgage' },
+  ...buyingGuides,
   { id: 'health-insurance', topic: 'health', title: { en: 'Health insurance' }, dutch: 'Zorgverzekering', keywords: 'zorgverzekering insurance' },
   { id: 'gp', topic: 'health', title: { en: 'Registering with a GP' }, dutch: 'Inschrijven bij de huisarts', keywords: 'huisarts doctor healthcare medical' },
   { id: 'healthcare-allowance', topic: 'health', title: { en: 'Healthcare allowance' }, dutch: 'Zorgtoeslag', keywords: 'benefits health insurance', terms: [{ nl: 'Dienst Toeslagen', en: 'Benefits Office' }] },
   { id: 'tax-return', topic: 'tax', title: { en: 'Income tax return' }, dutch: 'Aangifte inkomstenbelasting', keywords: 'income return tax belastingaangifte', terms: [taxOffice] },
-  { id: '30-percent', topic: 'tax', title: { en: '30% ruling' }, dutch: '30%-regeling', keywords: '30 percent ruling tax expat', terms: [taxOffice] },
+  { id: '30-percent', topic: 'tax', title: { en: 'Expat tax ruling' }, dutch: '30%-regeling', keywords: '30% ruling 30 percent ruling tax expat', terms: [taxOffice] },
   { id: 'local-taxes', topic: 'tax', title: { en: 'Local taxes' }, dutch: 'Lokale belastingen', keywords: 'water tax', terms: [municipality, { nl: 'Waterschap', en: 'Water authority' }] },
   { id: 'bank-account', topic: 'banking', title: { en: 'Opening a bank account' }, dutch: 'Bankrekening openen', keywords: 'banking account iban' },
   { id: 'payments', topic: 'banking', title: { en: 'Everyday payments' }, dutch: 'Betalen', keywords: 'ideal debit pin tikkie banking' },
