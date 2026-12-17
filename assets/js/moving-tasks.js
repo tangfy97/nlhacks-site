@@ -1,13 +1,13 @@
 // Moving here: the sentence people complete, the three stages and every task.
 // Answers pick tasks. Nothing here decides what someone is entitled to.
 // Links and time limits come from official.js.
+import { choice, keepAnswers } from './answers.js';
 import { lastDay, validDate } from './dates.js';
 import { limit, official } from './official.js';
 import { countries, group } from './passports.js';
 
 // Each question exists because its answers lead to different tasks, and a test
-// checks that they do. `say` is how the answer reads inside the sentence.
-const choice = (id, label, say = label[0].toLowerCase() + label.slice(1)) => ({id, label, say});
+// checks that they do.
 export const questions = [
   { id: 'passport', label: 'Passport', before: 'My passport is from', empty: 'choose a country', options: countries.map(({id, label}) => choice(id, label, label)) },
   { id: 'reason', label: 'Reason for moving', before: 'I’m moving', empty: 'choose a reason', options: [
@@ -30,11 +30,10 @@ export const questions = [
     choice('short', `Up to ${limit.shortStay}`)] },
   { id: 'home', label: 'Where you will live', before: 'I’ll live', empty: 'choose where', options: [
     choice('rent', 'In a rented home'), choice('host', 'With someone I know'), choice('own', 'In a home I own', 'in a home I own')] },
-  { id: 'arrival', label: 'Arrival date', before: 'I arrive on', past: 'I arrived on', type: 'date' },
+  { id: 'arrival', label: 'Arrival date', before: (a, now) => a.arrival && a.arrival <= now ? 'I arrived on' : 'I arrive on', type: 'date' },
 ];
-// What comes along. None of these is as normal an answer as all of them.
-export const bringing = [['kids', 'Children'], ['car', 'A car'], ['dog', 'A dog'], ['cat', 'A cat'], ['goods', 'Belongings from outside the EU'],
-  ['medicine', 'Prescription medicine'], ['licence', 'A driving licence from outside the EU']].map(([id, label]) => ({id, label}));
+export const chips = {id: 'bring', lead: 'I’m bringing', none: 'nothing special', items: [['kids', 'Children'], ['car', 'A car'], ['dog', 'A dog'], ['cat', 'A cat'],
+  ['goods', 'Belongings from outside the EU'], ['medicine', 'Prescription medicine'], ['licence', 'A driving licence from outside the EU']].map(([id, label]) => ({id, label}))};
 // Two limits do not start on the day someone arrives. Their task asks for the day.
 export const otherDates = { work: 'First working day', contract: 'Contract starts' };
 
@@ -45,16 +44,7 @@ function migrate(old) {
 }
 const isOld = value => ['passport', 'stay', 'reason', 'job', 'rent', 'who', 'stage'].some(key => typeof value[key] === 'number') || value.bring?.some?.(item => typeof item === 'number');
 
-/** Keeps only answers that still exist. */
-export function validAnswers(value) {
-  if (!value || typeof value !== 'object') return {};
-  const given = isOld(value) ? migrate(value) : value;
-  const kept = questions.flatMap(({id, options, type}) =>
-    (type === 'date' ? validDate(given[id]) : options.some(option => option.id === given[id])) ? [[id, given[id]]] : []);
-  for (const id of Object.keys(otherDates)) if (validDate(given[id])) kept.push([id, given[id]]);
-  const bring = Array.isArray(given.bring) ? bringing.map(item => item.id).filter(id => given.bring.includes(id)) : [];
-  return {...Object.fromEntries(kept), ...(bring.length ? {bring} : {})};
-}
+export const validAnswers = value => keepAnswers(value && isOld(value) ? migrate(value) : value, {questions, otherDates, chips});
 
 export const stages = [
   { id: 'before', label: 'Before you move' },
@@ -136,7 +126,7 @@ export function movingStages(answers = {}) {
       'Each child’s ID, school reports and BSN once you have it.', ['school', 'schoolAge', 'childcare']),
     brings('goods') && task('goods', 'Arrange customs relief for your belongings', `Import within ${limit.customsMove} of moving`,
       `You can bring used belongings without import duty if you have lived outside the EU for long enough and owned them for at least ${limit.customsOwned}. Your moving company files the declaration.`,
-      'Signed inventory and proof of your move.', ['customs'], null, {deadline: ['customsMove', 'arrival']}),
+      'Signed inventory and proof of your move.', ['customs'], null, {deadline: {limit: 'customsMove', from: 'arrival'}}),
     (brings('dog') || brings('cat')) && task('pet', 'Get your pet ready to travel', 'Start months ahead',
       `Chip first, then vaccinate against rabies, then wait at least ${limit.rabies}. From some countries your pet also needs a blood test and a wait of at least ${limit.rabiesTest}.`,
       'Vaccination record and an EU pet passport or health certificate.', ['petEU', 'petWorld'], null, {travel: true}),
@@ -153,13 +143,13 @@ export function movingStages(answers = {}) {
       'Passport and your address abroad.', ['rni'], 'bsn')
       : task('bsn', 'Register with your municipality', `Within ${limit.register} of arriving`,
         'Book as early as you can and keep the confirmation. Everyone who moved with you must come along. You get your BSN (citizen service number) here.' + (rules === 'permit' || euFamily ? ' Still waiting for a permit you need? Then the time limit does not apply yet.' : ''),
-        `Passport, proof of address${free ? '' : ', proof of your right to stay'} and original certificates.`, ['council', 'brp'], 'bsn', {deadline: ['register', 'arrival']}),
+        `Passport, proof of address${free ? '' : ', proof of your right to stay'} and original certificates.`, ['council', 'brp'], 'bsn', {deadline: {limit: 'register', from: 'arrival'}}),
     euFamily && !short && task('permit', 'Apply as family of an EU citizen', 'Soon after you arrive',
       'You do not need an MVV (entry visa). You ask the IND to check your right to stay under EU law.',
       'Proof of your relationship, and the passport or ID card of the person you join.', ['euFamily'], 'residence-permit'),
     brings('dog') && !short && task('dog', 'Register your dog', `Within ${limit.dog} of arriving`,
       'Get a UBN (keeper number) from the RVO, then visit a vet, who files the registration. You need DigiD for this, so call the RVO if yours will not arrive in time.',
-      'Dog’s passport or certificate and chip number.', ['dog'], null, {deadline: ['dog', 'arrival']}),
+      'Dog’s passport or certificate and chip number.', ['dog'], null, {deadline: {limit: 'dog', from: 'arrival'}}),
     rules && !free && !euFamily && !short && task('card', 'Collect your residence card', 'When the IND invites you',
       'Give your photo and fingerprints if you have not done so abroad. Check the details and the work rights on the card before you leave the desk.',
       'Passport and the letter from the IND.', ['biometrics', 'collect'], 'residence-permit'),
@@ -177,10 +167,10 @@ export function movingStages(answers = {}) {
       'ID, insurance details and a list of your medicines.', ['findGP', 'urgent'], 'gp'),
     !cover && task('insurance', 'Take out health insurance', reason === 'study' ? `Within ${limit.insure} of starting work` : `Within ${limit.insure} of arriving`,
         'Do it sooner if you can. Your cover and premium go back to the start date if you are on time. After that they do not, and you pay earlier bills yourself.',
-        'BSN, address and the date you moved or started work.', ['insure', 'assess'], 'health-insurance', {deadline: ['insure', reason === 'study' ? 'work' : 'arrival']}),
+        'BSN, address and the date you moved or started work.', ['insure', 'assess'], 'health-insurance', {deadline: {limit: 'insure', from: reason === 'study' ? 'work' : 'arrival'}}),
     reason === 'job' && task('ruling', 'Ask your employer about the expat tax scheme', `Within ${limit.expat} of starting work`,
       'If you were recruited from abroad, part of your salary may be tax-free. You apply together. You do not have to wait for your BSN.',
-      'Contract, CV and proof of where you lived before you moved.', ['expat', 'expatForm'], '30-percent', {deadline: ['expat', 'work']}),
+      'Contract, CV and proof of where you lived before you moved.', ['expat', 'expatForm'], '30-percent', {deadline: {limit: 'expat', from: 'work'}}),
     reason === 'business' && task('company', 'Register your business', 'When you start your business',
       'Most new businesses have to be in the KVK (Chamber of Commerce) register. You need an appointment.',
       'ID, address and a description of what you do.', ['company']),
@@ -192,7 +182,7 @@ export function movingStages(answers = {}) {
       'BSN, registered address and a phone that gets text messages.', ['digid'], 'digid'),
     (!home || home === 'rent') && task('rent', 'Check whether your rent is too high', `Within ${limit.rentReview} of your contract starting`,
       'Many rents have a legal maximum based on points. Compare yours with the points list your landlord has to give you.',
-      'Contract, rent without extras and the points list.', ['rentCheck', 'rentReview'], 'rental-contract', {deadline: ['rentReview', 'contract']}),
+      'Contract, rent without extras and the points list.', ['rentCheck', 'rentReview'], 'rental-contract', {deadline: {limit: 'rentReview', from: 'contract'}}),
     task('allowances', 'Check which allowances you can get', 'By 31 December of the following year',
       'You may get help with health insurance, rent or childcare. It depends on your income, savings and household. Childcare has a much shorter deadline.',
       'Expected income for the year, savings on 1 January and DigiD.', ['allowances', 'allowanceDates'], 'allowances'),
@@ -201,7 +191,7 @@ export function movingStages(answers = {}) {
       'BSN for you and your children, and DigiD.', ['childBenefit'], 'allowances'),
     brings('licence') && task('licence', 'Check how long your driving licence is valid', `Within ${limit.licence} of arriving`,
       'Apply to exchange it well before the date. An application does not give you extra time. Some countries’ licences cannot be exchanged, and then you take the Dutch tests.',
-      'Original licence, passport photo and ID.', ['licenceSwap', 'licenceUse'], null, {deadline: ['licence', 'arrival']}),
+      'Original licence, passport photo and ID.', ['licenceSwap', 'licenceUse'], null, {deadline: {limit: 'licence', from: 'arrival'}}),
     rules && !free && reason === 'family' && task('integration', 'Find out if you must do civic integration', 'When DUO writes to you',
       'People who come for a partner or family often have to. If it applies to you, DUO sends a letter and your municipality makes a plan with you. You usually have ' + limit.integrate + '.',
       'Residence card and any diplomas.', ['integrate'], 'civic-integration'),
@@ -214,10 +204,10 @@ export function movingStages(answers = {}) {
 }
 
 /** The last day for a task, if its limit has one and we know the day it starts. */
-export function dueDate({deadline: [key, from] = []}, answers) {
-  return key && validDate(answers[from]) ? lastDay(answers[from], limit[key]) : undefined;
+export function dueDate({deadline}, answers) {
+  return deadline && validDate(answers[deadline.from]) ? lastDay(answers[deadline.from], limit[deadline.limit]) : undefined;
 }
 
 /** Every task someone could get, for saved progress, old links and search. */
-export const allTasks = [...new Map([{passport: 'CN', reason: 'family', bring: bringing.map(item => item.id)}, {reason: 'business'}, {reason: 'job'}]
+export const allTasks = [...new Map([{passport: 'CN', reason: 'family', bring: chips.items.map(item => item.id)}, {reason: 'business'}, {reason: 'job'}]
   .flatMap(answers => movingStages(answers).flatMap((stage, index) => stage.tasks.map(task => [task.id, {...task, stage: index}])))).values()];

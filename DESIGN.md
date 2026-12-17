@@ -17,23 +17,22 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 | Variable | Light | Dark | Use |
 |---|---|---|---|
 | `--page` | `#fbfcfd` | `#151d29` | Page background |
-| `--hover` | `#edf1f6` | `#212c3b` | Rail, quiet panels, hover |
+| `--hover` | `#edf1f6` | `#212c3b` | Quiet panels, hover |
 | `--ink` | `#22324a` | `#dfe6ef` | Body text and headings |
 | `--muted` | `#3e4e64` | `#b0bccb` | Secondary text |
 | `--line` | `#d0d9e3` | `#374559` | Decorative dividers |
 | `--control` | `#74849a` | `#8494aa` | Borders of inputs, options and switches |
-| `--link` | `#1f4577` | `#a9c8f2` | Links, guide group headings, icons in options |
-| `--fill` | `#ff9138` | `#f79a52` | Primary button, current step, count badge, group rule |
+| `--link` | `#1f4577` | `#a9c8f2` | Links, guide group headings |
+| `--fill` | `#ff9138` | `#f79a52` | Primary button, group rule |
 | `--on-fill` | `#241a12` | `#241a12` | Text on `--fill` |
 | `--lead` | `#ffedde` | `#33291f` | First homepage panel, selected option |
 | `--accent` | `#b34700` | `#ffb27a` | Focus ring, arrows, selected border, progress |
-| `--number` | `#d45500` | `#f79a52` | The large count on the result page only |
 
 - Orange is the Dutch national colour and the only accent. It means “act here” or “you are here”. Deep blue carries everything else, so orange stays noticeable.
 - Text on orange is always dark. White on orange is too faint.
 - Small text is never orange. Use `--link` or `--ink`.
 - Text links are blue, not orange.
-- Text needs 7:1 against its background. The one exception is `--number`, which needs 3:1 because it is very large. Control borders need 3:1.
+- Text needs 7:1 against its background. Control borders need 3:1.
 - Never show state by colour alone. Pair it with a tick, a radio mark, weight or text.
 - Dark mode follows the system setting. Every new colour needs both values.
 
@@ -44,7 +43,7 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 - The wordmark alone uses `--brand` in bold italic, with an orange full stop.
 - The base size is 17px (`html { font-size: 106.25% }`) because Source Sans runs small. Use `rem`. Nothing renders below 15px.
 - Body line height is 1.65. Headings are between 1.04 and 1.35. Never tighten tracking further to look bolder.
-- Use tabular figures for counts, amounts and step numbers.
+- Use tabular figures for counts, amounts and dates.
 - Use sentence case. No uppercase tracked labels.
 - Fonts are self-hosted in `assets/fonts` with their licences. Do not load fonts, scripts or images from other servers. A replacement family must ship a real italic.
 
@@ -59,21 +58,19 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 
 ## Layout
 
-- Content is at most 1160px wide, with side margins of 56px, 36px up to 1100px and 20px up to 650px. Step content is at most 680px wide.
-- Corners use `--radius` (8px). Full rounding is for step marks, the count badge and the switch; the small keyboard hint uses 4px.
+- Content is at most 1160px wide, with side margins of 56px, 36px up to 1100px and 20px up to 650px. A list is at most 720px wide.
+- Corners use `--radius` (8px). Full rounding is for the switch; the small keyboard hint uses 4px.
 - Group with space first, then a 1px `--line` rule. Guide groups have a 2px orange rule on top. No shadows, gradients or nested cards.
-- Interactive targets are at least 44px high. Main options and rows are 58 to 68px.
+- Interactive targets are at least 44px high. Rows are 64 to 68px.
 - Every page works at 320px wide without sideways scrolling, including long Dutch compounds.
 
 ## Components
 
-- **Primary button** (`.button`): orange fill, dark label, at least 54px high. One per screen. Other actions are text links beside it. Full width on phones inside the guided flows. The second homepage panel uses `.is-quiet`, with a border instead of a fill.
+- **Primary button** (`.button`): orange fill, dark label, at least 54px high. One per screen. Other actions are text links beside it. The second homepage panel uses `.is-quiet`, with a border instead of a fill.
 - **Sentence** (`.sentence`): what we ask, written as one sentence people complete. Each answer is a real `<select>` laid over the words it changes, or a date field. An open answer has a dashed line and says what to choose; never fill in a guess. A part that depends on another answer appears right after it. On phones, and beside the list, each part has its own line.
-- **Chip** (`.chip`): a small option with its native checkbox or radio, for choosing from a short set. Selected looks like an option card.
-- **Option card** (`.choice`): a real radio or checkbox inside a bordered row. Selected means an orange border, `--lead` background, heavier text and the native mark. Two columns, three for three short options, one for lists.
-- **Numbered rail** (`.rail`): the same on the check and on the steps. The current step has an orange circle, done steps have a tick. On screens up to 900px a progress line replaces it.
-- **Task row** (`.task`): a checkbox and an expandable title. One task is open at a time. The body holds what to do, what to prepare, official links, then one guide. In the moving list the title has its date beside it, or below it on phones, and the first official link is the orange button of the open task.
-- **Missing list** (`.gap-list`): the task and, at the end of the row, its step or deadline. On phones that moves under the task.
+- **Chip** (`.chip`): a small option with its native checkbox or radio, for choosing from a short set. Selected means an orange border, `--lead` background, heavier text and the native mark.
+- **Task row** (`.task`): a checkbox and an expandable title. One task is open at a time. The body holds what to do, what to prepare, official links, then one guide. The title has its date beside it, or below it on phones. The first official link is the orange button of the open task.
+- **Next tasks** (`.gap-list`): on the homepage, the task and, at the end of the row, its deadline. On phones that moves under the task.
 - **Signpost guide** (living here): two or three sentences on what it is and whether it applies, rows of official links, then at most four warnings under “Watch out”. The first official link shows on the first screen of a phone. At most 130 words besides the links.
 - **Official link row** (`.official-links`): a label that names the visitor’s question, then the organisation and ↗. Group the rows once there are more than five.
 - **Guide panel** (`#buy-topic`): slides in from the right over the current page. Closing returns to the same place and focus.
@@ -83,23 +80,19 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 
 **Home** is a practical index. Order: headline with search and the canal photograph, the moving sentence with the next three tasks, letters by sender beside the panel for buying a home, six guide groups. The photograph is hidden on phones. Groups become two columns at 860px and one at 650px.
 
-**Moving here** is one page: the sentence beside the list it changes. No screens to go through and nothing to finish.
+**Moving here** and **Buying a home** work the same way and share one module, `list.js`. Each is one page: the sentence beside the list it changes. No screens to go through and nothing to finish.
 
 - *Ask only what changes the list.* A test checks that every option does. Ask for facts people know, such as their country, and derive the category, such as the permit rules.
-- *Options do not overlap and cover everyone.* The last one is “Something else” where a list cannot be complete.
-- *Dates.* Show a real date only when its limit and the day it starts are both known. Most limits start on arrival. A limit that starts on another day asks for that day inside its task. Otherwise show the rule in words. When a rule can be read two ways, show the earlier day. Say in words that a date has passed.
-- *After arrival*, tasks from before the move fold away under “Before you moved”.
-- A task that only fits some people stays hidden for everyone else. Never present the list as advice on eligibility.
+- *Options do not overlap and cover everyone.* The last one is “Something else” where a list cannot be complete. Ask one thing per question: kind of home, use and ownership are separate.
+- *Dates.* Show a real date only when its limit and the day it starts are both known. A limit that starts on a day only one task needs, or a date from a contract, is asked for inside that task. Otherwise show the rule in words. When a rule can be read two ways, show the earlier day. Say in words that a date has passed.
+- *What is behind someone folds away*: after arrival, tasks from before the move; after signing and after the transfer, the earlier stages of buying.
+- A task that only fits some people stays hidden for everyone else. Never present the list as advice on eligibility, affordability or readiness to buy.
 
 **Letters.** People know who sent a letter before they know what it says, so they start with the sender. Say what it usually is, what to do, then link to the official page.
 
-**Buying a home** still has an earlier form, and will move to the same interaction. It opens on the result, without a check first:
+**All guides for buying a home** is a plain list by subject. A guide opens in the panel over the page it was opened from. The payment comparison stays closed below the first stage, for people who pay with a mortgage.
 
-1. *Result*: the number of things missing and one button to the first. Never present it as advice on affordability or readiness.
-2. *Steps*: seven pages, one each.
-3. *Check*: optional, five screens with up to three questions each. Every question can be skipped.
-
-Guides never appear in full inside a flow. Link to them from a task or from All guides.
+Guides never appear in full inside a list. Link to them from a task or from All guides.
 
 **Guides without text** show only their preparation status, terms and related links.
 

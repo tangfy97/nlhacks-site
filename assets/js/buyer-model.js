@@ -1,6 +1,5 @@
 import { buyingGuides, vocabulary } from './buying-data.js';
 import { terms } from './glossary.js';
-import { stages } from './buying-steps.js';
 
 const names = new Set(Object.values(vocabulary).map(term => term.nl));
 export const buyingTerms = terms.filter(term => names.has(term.nl));
@@ -22,34 +21,6 @@ export function relatedGuides(guide) {
   const chapter = chapters.find(item => item.guides.includes(guide));
   const others = buyingGuides.filter(item => item.termIds.some(id => guide.termIds.includes(id)));
   return [...new Set([...chapter.guides, ...others])].filter(item => item !== guide).slice(0, 3);
-}
-
-// Answers pick tasks. No eligibility or rate is inferred.
-export const questions = [
-  { id: 'buyers', title: 'Are you buying alone or together?', options: ['Alone', 'Together'] },
-  { id: 'international', title: 'Any international paperwork?', options: ['Residence permit', 'Foreign documents', 'Both', 'None'] },
-  { id: 'property', title: 'What are you looking for?', options: ['House', 'Apartment', 'New build'] },
-  { id: 'use', title: 'How will you use it?', options: ['Main home', 'Second home', 'Rental', 'For my child'] },
-  { id: 'age', title: 'How old will you be at transfer?', options: ['Under 18', '18–34', '35 or older'],
-    applies: answers => answers.use === 0 && answers.property !== 2 },
-  { id: 'funding', title: 'How will you pay?', options: ['With a mortgage', 'No mortgage'] },
-  { id: 'history', title: 'Have you owned a home?', options: ['First home', 'Own one now', 'Owned one before'] },
-  { id: 'stage', title: 'Where are you now?', list: true, options: stages.map(stage => stage.label) },
-];
-
-// One short screen at a time. The last one lists tasks instead of questions.
-export const screens = [
-  { label: 'About you', questions: ['buyers', 'international'] },
-  { label: 'The home', questions: ['property', 'use', 'age'] },
-  { label: 'Your money', questions: ['funding', 'history'] },
-  { label: 'Where you are', questions: ['stage'] },
-  { label: 'What you’ve done', questions: [] },
-];
-
-// Saved answers may predate a change to the questions.
-export function validAnswers(value) {
-  return Object.fromEntries(questions.flatMap(({id, options}) =>
-    Number.isInteger(value?.[id]) && options[value[id]] ? [[id, value[id]]] : []));
 }
 
 export const tools = [

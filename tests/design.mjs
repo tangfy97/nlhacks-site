@@ -27,7 +27,6 @@ test('text and controls keep their contrast in light and dark', () => {
     for (const back of ['page', 'hover']) for (const front of ['ink', 'muted', 'link']) check(front, back, 7);
     check('ink', 'lead', 7);
     check('on-fill', 'fill', 7);
-    check('number', 'page', 3);
     check('control', 'page', 3);
     check('accent', 'page', 3);
   }

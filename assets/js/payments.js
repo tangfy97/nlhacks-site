@@ -15,7 +15,6 @@ export function comparePayments(principal, rate, years) {
 
 const euros = new Intl.NumberFormat('en-IE', {style:'currency', currency:'EUR'});
 export const paymentForm = `<section class="payments">
-  <h2>Compare monthly payments</h2>
   <form autocomplete="off">
     <label>Loan (€)<input type="number" min="1" max="1000000000" step="0.01" required inputmode="decimal"></label>
     <label>Annual rate (%)<input type="number" min="0" max="100" step="0.001" required inputmode="decimal"></label>

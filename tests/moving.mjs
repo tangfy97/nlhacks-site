@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { lastDay, validDate } from '../assets/js/dates.js';
 import { letters } from '../assets/js/letters.js';
-import { allTasks, bringing, dueDate, movingStages, otherDates, questions, stages, validAnswers } from '../assets/js/moving-tasks.js';
+import { allTasks, chips, dueDate, movingStages, otherDates, questions, stages, validAnswers } from '../assets/js/moving-tasks.js';
 import { limits, links } from '../assets/js/official.js';
-import { movingRoute, plan, renderList, renderSentence, when } from '../assets/js/moving.js';
+import { plan, renderList, renderSentence, when } from '../assets/js/list.js';
+import { moving, movingRoute } from '../assets/js/moving.js';
+import { buyingStages } from '../assets/js/buying-steps.js';
 import { countries, group } from '../assets/js/passports.js';
 import { guideText } from '../assets/js/moving-guides.js';
 import { guides } from '../assets/js/content.js';
@@ -13,7 +15,7 @@ import { guides } from '../assets/js/content.js';
 const ids = answers => movingStages(answers).flatMap(stage => stage.tasks.map(task => task.id));
 const find = (answers, id) => movingStages(answers).flatMap(stage => stage.tasks).find(task => task.id === id);
 const guideIds = new Set(guides.map(guide => guide.id));
-const everything = bringing.map(item => item.id);
+const everything = chips.items.map(item => item.id);
 
 // Every combination of the choices, with one country for each group of rules.
 function* everyAnswer([question, ...rest] = questions.filter(question => question.options)) {
@@ -43,7 +45,7 @@ test('every set of answers gives complete tasks without duplicates', () => {
         assert(task.label && task.how && task.documents && task.due && task.links.length, task.id);
         assert(task.links.every(({url, label, provider}) => url.startsWith('https://') && label && provider), task.id);
         assert(!task.guide || guideIds.has(task.guide), task.guide);
-        if (task.deadline) assert(limits[task.deadline[0]] && (task.deadline[1] === 'arrival' || otherDates[task.deadline[1]]), task.id);
+        if (task.deadline) assert(limits[task.deadline.limit] && (task.deadline.from === 'arrival' || otherDates[task.deadline.from]), task.id);
       }
     });
   }
@@ -61,7 +63,7 @@ test('every option changes the list', () => {
     const same = id === 'sponsor' ? 1 : 0;
     assert.equal(new Set(lists).size, values.length - same, id);
   }
-  for (const {id} of bringing) assert.notEqual(list({bring: [id]}), list({}), id);
+  for (const {id} of chips.items) assert.notEqual(list({bring: [id]}), list({}), id);
 });
 
 test('answers decide which tasks appear', () => {
@@ -131,14 +133,14 @@ test('a date counts from the right day, or is not shown', () => {
 
 test('after arrival, what belongs before the move is set apart', () => {
   const answers = {arrival: '2027-01-11'};
-  const early = plan(answers, new Set(), '2027-01-10');
-  assert(!early.arrived && !early.past.length);
-  const here = plan(answers, new Set(['bsn']), '2027-01-11');
+  const early = plan(moving, answers, new Set(), '2027-01-10');
+  assert(!early.past.length);
+  const here = plan(moving, answers, new Set(['bsn']), '2027-01-11');
   assert(here.past.some(task => task.id === 'budget') && !here.current.some(task => task.id === 'budget'));
   assert.equal(here.missing.length, here.current.length - 1);
   // A link to one of them still opens it, also when the answers leave it out.
-  assert(plan(answers, new Set(), '2027-01-11', 'budget').current.some(task => task.id === 'budget'));
-  assert(plan({passport: 'DE'}, new Set(), '2027-01-11', 'permit').current.some(task => task.id === 'permit'));
+  assert(plan(moving, answers, new Set(), '2027-01-11', 'budget').current.some(task => task.id === 'budget'));
+  assert(plan(moving, {passport: 'DE'}, new Set(), '2027-01-11', 'permit').current.some(task => task.id === 'permit'));
 });
 
 test('old progress, old answers and old links are safe', () => {
@@ -156,12 +158,12 @@ test('old progress, old answers and old links are safe', () => {
 });
 
 test('the sentence names every choice and hides what does not apply', () => {
-  const html = renderSentence({passport: 'CN', reason: 'job'});
+  const html = renderSentence(moving, {passport: 'CN', reason: 'job'});
   for (const {label} of questions) assert(html.includes(`aria-label="${label}"`), label);
   assert.match(html, /data-question="sponsor" hidden/);
-  assert.doesNotMatch(renderSentence({passport: 'CN', reason: 'family'}), /data-question="sponsor" hidden/);
-  assert.match(renderSentence({passport: 'DE', reason: 'family'}), /data-question="sponsor" hidden/);
-  assert.match(renderList({answers: {}, done: new Set(allTasks.map(task => task.id))}), /Nothing left/);
+  assert.doesNotMatch(renderSentence(moving, {passport: 'CN', reason: 'family'}), /data-question="sponsor" hidden/);
+  assert.match(renderSentence(moving, {passport: 'DE', reason: 'family'}), /data-question="sponsor" hidden/);
+  assert.match(renderList(moving, {answers: {}, done: new Set(allTasks.map(task => task.id))}), /Nothing left/);
 });
 
 test('every letter explains itself and leads somewhere', () => {
@@ -189,8 +191,8 @@ test('guides stay short and copy no amounts, rates or years', () => {
     assert(words <= 130, `${id} has ${words} words. Link to the official page instead of explaining it.`);
     assert(watch.length <= 4, `${id} has more than four warnings`);
   }
-  for (const file of ['moving-guides.js', 'moving-tasks.js', 'letters.js']) {
-    const source = readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8').replaceAll('30% ruling', '');
+  for (const file of ['moving-guides.js', 'moving-tasks.js', 'buying-steps.js', 'letters.js']) {
+    const source = readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8').replace(/30%( ruling|-regeling)/g, '');
     assert.deepEqual(source.match(/€\s?\d[\d.,]*|\d\s?%|\b20\d\d\b/g) ?? [], [], `${file}: link to the official page instead`);
     assert.deepEqual(source.match(/\b(\d+|one|two|three|four|five|six|eight|twelve) (day|week|month|year)s?\b/gi) ?? [], [], `${file}: put time limits in official.js`);
   }
@@ -198,8 +200,8 @@ test('guides stay short and copy no amounts, rates or years', () => {
 
 test('every official link and limit is used, and every limit names its source', () => {
   const used = new Set([...Object.values(guideText).flatMap(guide => guide.groups.flatMap(group => group.links)),
-    ...letters.flatMap(letter => letter.links), ...[...everyAnswer()].flatMap(a => movingStages(a).flatMap(s => s.tasks.flatMap(t => t.links)))].map(link => link.url));
-  const source = ['moving-guides.js', 'moving-tasks.js', 'letters.js', 'passports.js'].map(file => readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8')).join();
+    ...letters.flatMap(letter => letter.links), ...buyingStages({history: 'now'}).flatMap(s => s.tasks.flatMap(t => t.links)), ...[...everyAnswer()].flatMap(a => movingStages(a).flatMap(s => s.tasks.flatMap(t => t.links)))].map(link => link.url));
+  const source = ['moving-guides.js', 'moving-tasks.js', 'letters.js', 'passports.js', 'buying-steps.js'].map(file => readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8')).join();
   for (const [key, [provider, label, url]] of Object.entries(links)) {
     assert(provider && label && url.startsWith('https://'), key);
     assert(used.has(url) || Object.values(limits).some(limit => limit[1] === key), `${key} is not used`);
@@ -207,6 +209,6 @@ test('every official link and limit is used, and every limit names its source', 
   }
   for (const [key, [text, link, proof]] of Object.entries(limits)) {
     assert(text && links[link] && proof === proof.toLowerCase(), key);
-    assert(source.includes('limit.' + key) || source.includes('limits.' + key) || source.includes(`deadline: ['${key}'`), `${key} is not used`);
+    assert(source.includes('limit.' + key) || source.includes('limits.' + key) || source.includes(`deadline: {limit: '${key}'`), `${key} is not used`);
   }
 });

@@ -66,6 +66,10 @@ export const links = {
   holiday: ['IND', 'Working holiday permit', ind + 'residence-permits/au-pair-and-exchange/residence-permit-working-holiday'],
   company: ['KVK', 'Register your business', 'https://www.kvk.nl/en/registration/'],
 
+  // Buying a home. Its other links are in buying-steps.js and buying-articles.js.
+  cooling: ['Rijksoverheid', 'Cooling-off period', rijk + 'themas/werk/werkloos-worden/vraag-en-antwoord/huis-kopen/hoeveel-bedenktijd-heb-ik-na-het-kopen-van-een-woning'],
+  equity: ['Belastingdienst', 'Home equity', 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/woning/eigen-woning/u-verkoopt-een-huis/bijleenregeling/wanneer-geldt-bijleenregeling/wanneer-geldt-bijleenregeling'],
+
   // Only used in guides and letters
   euStay: ['IND', 'Staying with an EU, EEA or Swiss passport', ind + 'residence-permits/eu-eea-or-swiss-citizens/staying-in-the-netherlands-as-an-eu-eea-or-swiss-citizen'],
   orientation: ['IND', 'Orientation year after your degree', ind + 'residence-permits/work/residence-permit-for-orientation-year'],
@@ -161,6 +165,8 @@ export const limits = {
   rabies: ['21 days', 'petEU', 'at least 21 days'],
   rabiesTest: ['90 days', 'petWorld', 'at least 90 days'],
   dog: ['14 days', 'dog', 'binnen 14 dagen'],
+  cooling: ['3 days', 'cooling', 'minstens 2 geen zaterdag, zondag of erkende feestdag'],
+  equity: ['3 years', 'equity', 'binnen 3 jaar'],
   licence: ['185 days', 'licenceUse', 'first 185 days'],
 };
 export const limit = Object.fromEntries(Object.entries(limits).map(([key, [text]]) => [key, text]));

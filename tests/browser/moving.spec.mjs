@@ -8,7 +8,7 @@ const save = (page, answers) => page.addInitScript(value => {
   if (!localStorage.getItem('nlhacks-moving-answers')) localStorage.setItem('nlhacks-moving-answers', value);
 }, JSON.stringify(answers));
 const pack = async (page, label) => {
-  if (!await page.locator('.bringing').evaluate(element => element.open)) await page.locator('.bringing summary').click();
+  if (!await page.locator('#moving-hub .more').evaluate(element => element.open)) await page.locator('#moving-hub .more summary').click();
   await page.getByRole('checkbox', { name: label, exact: true }).check();
 };
 
@@ -80,7 +80,7 @@ test('what you bring adds tasks', async ({ page }) => {
   await expect(row(page, 'pet')).toHaveCount(0);
   await pack(page, 'A cat');
   await expect(row(page, 'pet')).toBeVisible();
-  await expect(page.locator('.bringing summary')).toHaveText(/a cat/);
+  await expect(page.locator('#moving-hub .more summary')).toHaveText(/a cat/);
 });
 
 test('old links, answers and progress still work', async ({ page }) => {
@@ -136,7 +136,7 @@ test('a letter leads to what it means', async ({ page }) => {
 test('the printed list shows every stage and nothing else', async ({ page }) => {
   await page.goto('/#first-steps');
   await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('#moving-list h3')).toHaveText(['Before you move', 'On arrival', 'Settling in']);
+  await expect(page.locator('#moving-hub .list h3')).toHaveText(['Before you move', 'On arrival', 'Settling in']);
   await expect(page.locator('.sentence')).toBeHidden();
   await expect(page.locator('.task-body').first()).toBeHidden();
 });

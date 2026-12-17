@@ -30,3 +30,23 @@ export function lastDay(start, period) {
 }
 
 export const showDate = value => new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}).format(parse(value));
+
+export function addDays(start, days) {
+  const date = parse(start);
+  date.setDate(date.getDate() + days);
+  return format(date);
+}
+
+/**
+ * The last day to cancel a purchase. The period starts the day after the signed
+ * copy arrives and lasts until it holds three days, two of them outside the
+ * weekend. A public holiday can only make it longer, so this day is always safe.
+ */
+export function coolingEnd(received) {
+  let day = received;
+  for (let days = 0, working = 0; days < 3 || working < 2; days++) {
+    day = addDays(day, 1);
+    if (parse(day).getDay() % 6) working++;
+  }
+  return day;
+}

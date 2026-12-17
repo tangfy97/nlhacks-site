@@ -3,10 +3,8 @@ import AxeBuilder from '@axe-core/playwright';
 
 const pages = {
   'home': 'home',
-  'check, first screen': 'buying/check/1',
-  'check, tasks': 'buying/check/5',
-  'result': 'topic/mortgage',
-  'step with calculator': 'buying/step/2',
+  'buying list, no answers': 'topic/mortgage',
+  'buying list, everything answered': 'buying/step/5',
   'guide list': 'buying/guides',
   'guide panel': 'guide/buy-21',
   'guide with a table': 'guide/gp',
@@ -30,7 +28,10 @@ for (const [name, hash] of Object.entries(pages)) {
     page.on('request', request => {
       if (!request.url().startsWith('http://127.0.0.1')) problems.push('Third-party request: ' + request.url());
     });
-    if (hash === 'topic/mortgage') await page.addInitScript(() => localStorage.setItem('nlhacks-buying-checked', 'yes'));
+    // The longest answers, after signing and with a limit that has passed.
+    if (hash === 'buying/step/5') await page.addInitScript(() => localStorage.setItem('nlhacks-buying-answers', JSON.stringify({
+      stage: 'signed', signed: '2026-01-05', transfer: '2090-03-01', financing: '2026-02-01', buyers: 'together', property: 'flat', use: 'live', age: 'young', funding: 'mortgage',
+      history: 'before', facts: ['permit', 'records', 'money', 'ruling', 'debt', 'family', 'language'] })));
     // The longest answers, after arrival and with a limit that has passed.
     if (hash === 'first-steps/arrival') await page.addInitScript(() => localStorage.setItem('nlhacks-moving-answers', JSON.stringify({
       passport: 'CN', reason: 'family', sponsor: 'other', stay: 'long', home: 'rent', arrival: '2026-01-11', bring: ['kids', 'car', 'dog', 'cat', 'goods', 'medicine', 'licence'] })));
@@ -47,9 +48,9 @@ for (const [name, hash] of Object.entries(pages)) {
     });
 
     const { violations } = await new AxeBuilder({ page })
-      .options({ rules: { 'color-contrast-enhanced': { enabled: true }, 'target-size': { enabled: true } } })
-      // DESIGN.md: the very large count needs 3:1, which tests/design.mjs checks.
-      .exclude('.plan-result strong')
+      .options({ rules: { 'color-contrast-enhanced': { enabled: true }, 'target-size': { enabled: true },
+        // Axe takes the term links further down the panel for skip links, because every link before them is a # route.
+        ...(hash === 'guide/buy-21' ? { 'skip-link': { enabled: false } } : {}) } })
       .analyze();
     const found = violations.map(({ id, help, nodes }) => `${id}: ${help}\n  ` + nodes.slice(0, 4).map(node => node.target + '  ' + node.html.slice(0, 120)).join('\n  '));
     expect(found.join('\n')).toBe('');

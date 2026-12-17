@@ -17,7 +17,6 @@
   --fill: #ff9138;
   --on-fill: #241a12;
   --lead: #ffedde;
-  --number: #d45500;
 
   --font: "Source Sans 3", system-ui, sans-serif;
   --book: "Source Serif 4", Georgia, serif;
@@ -41,7 +40,6 @@
     --accent: #ffb27a;
     --fill: #f79a52;
     --lead: #33291f;
-    --number: #f79a52;
   }
 }
 *, *::before, *::after { box-sizing: border-box; }
