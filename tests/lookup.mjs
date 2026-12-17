@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { guides, stages, topics } from '../assets/js/content.js';
+import { allTasks } from '../assets/js/moving-tasks.js';
+import { guides, topics } from '../assets/js/content.js';
 import { terms, letters, guideTerms, termById, initial, findTerms, matchesGuide, suggestions } from '../assets/js/glossary.js';
 
 test('every task, guide and term has a route back to its source', () => {
-  for (const task of stages.flatMap(stage => stage.tasks)) assert(guideTerms.has(task.guide));
+  for (const task of allTasks.filter(task => task.guide)) assert(guideTerms.has(task.guide));
   for (const guide of guides) {
     assert(topics.some(topic => topic.id === guide.topic));
     const entries = guideTerms.get(guide.id);
@@ -29,7 +30,7 @@ test('both languages, abbreviations and shared institutions resolve correctly', 
 });
 
 test('a miss offers similar words without inventing an entry', () => {
-  assert.deepEqual(findTerms('huurtoeslag'), []);
-  assert(suggestions('huurtoeslag').some(t => t.nl === 'Huurcontract'));
+  assert.deepEqual(findTerms('huurcontrakt'), []);
+  assert(suggestions('huurcontrakt').some(t => t.nl === 'Huurcontract'));
   assert.deepEqual(suggestions('xyz'), []);
 });

@@ -29,7 +29,7 @@
       <nav class="utility-nav" id="main-nav" aria-label="Main navigation">
         <a href="#guides">Guides</a>
         <a href="#glossary">Dutch A–Z</a>
-        <a href="#first-steps">My move</a>
+        <a href="#first-steps">Moving here</a>
       </nav>
       <a class="search-link" href="#search" aria-label="Search terms and guides">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
@@ -52,15 +52,10 @@
     </div></div>
     <div class="page-content container">
 
-      <section id="buy-lead" hidden></section>
-      <section id="move" aria-labelledby="move-title" hidden>
-        <div class="section-head"><h2 id="move-title">Moving checklist</h2><a href="#first-steps" id="move-count"></a></div>
-        <nav id="stage-links" aria-label="Moving stages"></nav>
-      </section>
-      <nav id="personal" aria-label="My move" hidden>
-        <a href="#first-steps">Checklist</a>
+      <div id="leads" hidden><section id="move-lead"></section><section id="buy-lead"></section></div>
+      <nav id="personal" aria-label="Guides" hidden>
+        <a href="#guides">All guides</a>
         <a href="#saved">Saved <span id="saved-count"></span></a>
-        <button id="print" class="text-button" type="button">Print checklist</button>
       </nav>
       <section id="term-results" aria-label="Dutch terms" hidden></section>
       <div class="directory-tools" id="directory-tools" hidden>
@@ -68,21 +63,17 @@
         <span id="result-count" class="result-count" hidden></span>
         <label><input checked id="dutch" type="checkbox" role="switch"><span data-i18n="showDutch">Dutch terms</span></label>
       </div>
+    <section data-view="moving" id="moving-hub" hidden aria-labelledby="page-title"></section>
     <section data-view="buying" id="buying-hub" hidden aria-labelledby="page-title"></section>
     <section class="home-view" data-view="home" aria-labelledby="page-title">
       <div class="topic-grid" id="topic-grid"></div>
 
-      <noscript><p>Guide content is in preparation. Enable JavaScript to browse the guides.</p></noscript>
+      <noscript><p>Enable JavaScript to browse the guides.</p></noscript>
     </section>
 
     <section class="directory-view" data-view="directory" aria-labelledby="page-title" hidden>
       <ul class="guide-list" id="guide-list"></ul>
       <div class="empty-state" id="empty-state" hidden><p id="empty-message"></p><div id="suggestions"></div><a href="#glossary">Dutch A–Z</a> <a class="text-link" href="#guides" data-i18n="allGuides">All guides</a></div>
-    </section>
-
-    <section class="checklist-view" data-view="checklist" aria-labelledby="page-title" hidden>
-      <div class="checklist-progress"><progress id="checklist-progress" max="9" value="0" aria-label="Checklist progress" data-i18n-aria="checklistProgress"></progress><span id="progress-label">0 / 9</span></div>
-      <div class="checklist" id="checklist"></div>
     </section>
 
     <section data-view="glossary" aria-labelledby="page-title" hidden>

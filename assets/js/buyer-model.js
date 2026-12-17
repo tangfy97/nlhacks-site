@@ -34,7 +34,7 @@ export const questions = [
     applies: answers => answers.use === 0 && answers.property !== 2 },
   { id: 'funding', title: 'How will you pay?', options: ['With a mortgage', 'No mortgage'] },
   { id: 'history', title: 'Have you owned a home?', options: ['First home', 'Own one now', 'Owned one before'] },
-  { id: 'stage', title: 'Where are you now?', options: stages.map(stage => stage.label) },
+  { id: 'stage', title: 'Where are you now?', list: true, options: stages.map(stage => stage.label) },
 ];
 
 // One short screen at a time. The last one lists tasks instead of questions.

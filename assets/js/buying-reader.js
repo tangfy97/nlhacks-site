@@ -2,8 +2,7 @@ import { chapters, article, questions, screens } from './buyer-model.js';
 import { keyTasks, stageOf } from './buying-steps.js';
 import { passages, checkpoints } from './buying-flow.js';
 import { paymentForm } from './payments.js';
-import { markDutch } from './dutch.js';
-import { escapeHTML } from './html.js';
+import { back, clearedNotice, doneFields, doneList, gapList, person, planResult, questionFields, rail, svg, taskRow, text, topbar } from './flow-ui.js';
 
 export const planHash = '#topic/mortgage';
 export const libraryHash = '#buying/guides';
@@ -11,12 +10,6 @@ export const checkHash = index => '#buying/check/' + (index + 1);
 export const stepHash = (index, task) => '#buying/step/' + (index + 1) + (task ? '/' + task.slice(4) : '');
 export const stepFor = id => chapters.findIndex(c => c.guides.some(g => g.id === id));
 
-// Visible copy. Attributes use plain esc().
-const text = value => markDutch(escapeHTML(value));
-const svg = path => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
-const chevron = svg('<path d="m9 5 7 7-7 7"/>');
-const back = svg('<path d="m15 5-7 7 7 7"/>');
-const person = x => `<circle cx="${x}" cy="8" r="3"/><path d="M${x - 5} 20v-2a5 5 0 0 1 10 0v2"/>`;
 const icons = {
   buyers: [svg(person(12)), svg(person(7) + person(17))],
   property: [
@@ -27,34 +20,18 @@ const icons = {
 };
 const isDone = (step, done) => step.actions.every(item => done.has(item.id));
 
-// The same numbered rail leads through the check and then through the purchase.
-function rail(items, label) {
-  return `<ol class="rail" aria-label="${label}">${items.map(({href, name, current, complete, note}, i) =>
-    `<li class="${complete ? 'is-complete' : ''}"><a href="${href}" ${current ? 'aria-current="step"' : ''}>
-      <span class="rail-mark" aria-hidden="true">${complete ? '✓' : i + 1}</span><span>${name}</span>
-      ${complete ? '<span class="sr-only">Done</span>' : note ? `<span class="rail-note">${note}</span>` : ''}</a></li>`).join('')}</ol>`;
-}
-function topbar(text, value, max) {
-  return `<div class="flow-top">${text}<progress value="${value}" max="${max}" aria-label="Progress"></progress></div>`;
-}
-
 export function renderCheck(index, {answers, done, steps, undo, esc}) {
   const screen = screens[index];
   const last = index === screens.length - 1;
   const items = [...screens.map(({label}, i) => ({href:checkHash(i), name:label, current:i === index, complete:i < index})),
     {href:planHash, name:'What’s missing'}];
-  const fields = screen.questions.map(id => questions.find(question => question.id === id)).map(({id, title, options, applies}) =>
-    `<fieldset data-question="${id}" ${applies && !applies(answers) ? 'hidden' : ''}><legend>${text(title)}</legend>
-      <div class="choices ${id === 'stage' ? 'is-list' : options.length === 3 ? 'is-three' : ''}">${options.map((label, i) => `<label class="choice"><input type="radio" name="${id}" value="${i}" ${answers[id] === i ? 'checked' : ''}>
-        ${icons[id]?.[i] ?? ''}<span>${text(label)}</span></label>`).join('')}</div></fieldset>`).join('');
-  const tasks = last ? `<fieldset><legend>What have you already done?</legend>
-      <div class="choices is-list">${keyTasks(answers, steps).map(task => `<label class="choice"><input type="checkbox" value="${task.id}" ${done.has(task.id) ? 'checked' : ''}>
-        <span>${text(task.label)}</span></label>`).join('')}</div></fieldset>` : '';
+  const fields = questionFields(screen.questions.map(id => questions.find(question => question.id === id)), answers, icons);
+  const tasks = last ? doneFields(keyTasks(answers, steps), done) : '';
   return `<div class="flow">
     <div class="flow-side"><p class="flow-title">Buying a home</p>${rail(items, 'Self-check')}</div>
     <div class="flow-main">
       ${topbar(`<span>Buying a home · ${index + 1} of ${screens.length}</span>`, index + 1, screens.length)}
-      ${undo ? '<p class="flow-notice" role="status">Answers cleared. <button class="text-button" type="button" data-undo>Undo</button></p>' : ''}
+      ${undo ? clearedNotice : ''}
       <h2 tabindex="-1" class="flow-heading ${last || screen.questions.length === 1 ? 'sr-only' : ''}">${esc(screen.label)}</h2>
       <form class="flow-form">${fields}${tasks}</form>
       <div class="flow-actions">
@@ -86,18 +63,13 @@ export function renderPlan(steps, state) {
   const {answers, done, esc} = state;
   const {tasks, missing, goal} = gaps(answers, done, steps);
   const here = stageOf(answers).step;
-  const ready = tasks.length - missing.length;
   return `<div class="flow">
     ${stepSide(steps, state, -1, 'plan')}
     <div class="flow-main">
-      <h2 tabindex="-1" class="plan-result">${missing.length ?
-        `<strong>${missing.length}</strong><span>${missing.length === 1 ? 'thing' : 'things'} to sort out ${goal}</span>` :
-        `<strong>✓</strong><span>Nothing missing ${goal}</span>`}</h2>
+      ${planResult(missing.length, goal)}
       <a class="button" href="${missing.length ? stepHash(missing[0].step, missing[0].id) : stepHash(here)}">${missing.length ? 'Start with the first' : `Go to ${esc(steps[here].label)}`}</a>
-      ${missing.length ? `<ol class="gap-list">${missing.map(task => `<li><a href="${stepHash(task.step, task.id)}">
-        <span>${text(task.label)}</span><span class="gap-step">${esc(steps[task.step].label)}</span>${chevron}</a></li>`).join('')}</ol>` : ''}
-      ${ready ? `<details class="plan-done"><summary>${ready} already done</summary><ul>${tasks.filter(task => done.has(task.id)).map(task =>
-        `<li><a href="${stepHash(task.step, task.id)}">${text(task.label)}</a></li>`).join('')}</ul></details>` : ''}
+      ${gapList(missing.map(task => ({href:stepHash(task.step, task.id), label:task.label, note:steps[task.step].label})))}
+      ${doneList(tasks.filter(task => done.has(task.id)).map(task => ({href:stepHash(task.step, task.id), label:task.label})))}
       <div class="plan-steps"><h3>All steps</h3>${stepRail(steps, done, -1, here)}</div>
       <div class="plan-links"><a href="${checkHash(0)}">Change answers</a><button class="text-button" type="button" data-clear>Clear answers</button><a class="plan-library" href="${libraryHash}">All guides</a></div>
       <p class="flow-storage">Answers and progress stay in this browser.</p>
@@ -113,15 +85,7 @@ export function renderStep(steps, index, state) {
     <div class="flow-main">
       ${topbar(`<a href="${planHash}">${back}${state.checked ? 'What’s missing' : 'Check what’s missing'}</a><span>Step ${index + 1} of ${steps.length}</span>`, index + 1, steps.length)}
       <h2 tabindex="-1" class="flow-heading">${text(title)}</h2>
-      <div class="tasks">${actions.map(item => `<div class="task">
-        <label><input type="checkbox" value="${item.id}" ${done.has(item.id) ? 'checked' : ''} aria-label="${esc(item.label)}"></label>
-        <details name="step-tasks" data-task="${item.id}" ${item.id === openTask ? 'open' : ''}>
-          <summary>${text(item.label)}</summary>
-          <div class="task-body"><p>${text(item.how)}</p>
-            <p class="task-prepare"><strong>Prepare</strong> ${text(item.documents)}</p>
-            <ul>${item.links.map(({provider, label, url}) => `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${text(label)} <small>${text(provider)} ↗</small></a></li>`).join('')}
-              <li><a href="#guide/${article(item.guide).id}">${text(article(item.guide).title.en)} <small>Guide</small></a></li></ul></div>
-        </details></div>`).join('')}</div>
+      <div class="tasks">${actions.map(item => taskRow({...item, guide:article(item.guide)}, done.has(item.id), item.id === openTask)).join('')}</div>
       <p class="watch-out"><strong>Watch out</strong> ${text(trap)}</p>
       ${index === 1 && answers.funding !== 1 ? `<details class="calculator"><summary>Compare monthly payments</summary>${paymentForm}</details>` : ''}
       <div class="flow-actions">

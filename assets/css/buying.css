@@ -1,14 +1,14 @@
-/* Home buying: a short check, what is missing, then one step at a time */
-[data-page-kind=buying] .page-intro { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-[data-page-kind=buying] .page-content { padding-block:24px 72px; }
+/* Guided flows, for moving here and buying a home: a short check, what is missing, then one step at a time */
+:is([data-page-kind=buying],[data-page-kind=moving]) .page-intro { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+:is([data-page-kind=buying],[data-page-kind=moving]) .page-content { padding-block:24px 72px; }
 .button { display:inline-flex; align-items:center; justify-content:center; min-height:54px; padding:12px 30px; border-radius:var(--radius); background:var(--fill); color:var(--on-fill); font-size:1.06rem; font-weight:600; text-decoration:none; }
 .flow { display:grid; grid-template-columns:minmax(250px,300px) minmax(0,1fr); gap:clamp(36px,6vw,84px); align-items:start; min-height:560px; }
 .flow-side { align-self:stretch; padding:26px 0; background:var(--hover); border-radius:var(--radius); }
 .flow-title { padding:0 24px 18px; font:var(--title-weight) 1.5rem/1.2 var(--book); letter-spacing:var(--title-track); }
 .flow-main { max-width:680px; padding-block:22px; }
 .flow-top { display:none; }
-#buying-hub .flow-heading { font:var(--title-weight) clamp(2rem,3.4vw,2.8rem)/1.1 var(--book); letter-spacing:var(--title-track); margin:0 0 28px; }
-#buying-hub h2:focus-visible, .library h3:focus-visible { outline:0; }
+:is(#buying-hub,#moving-hub) .flow-heading { font:var(--title-weight) clamp(2rem,3.4vw,2.8rem)/1.1 var(--book); letter-spacing:var(--title-track); margin:0 0 28px; }
+:is(#buying-hub,#moving-hub) h2:focus-visible, .library h3:focus-visible { outline:0; }
 
 /* Numbered rail */
 .rail { margin:0; padding:0; list-style:none; }
@@ -44,7 +44,7 @@
 .flow-notice { margin-bottom:18px; padding:4px 16px; background:var(--hover); border-radius:var(--radius); }
 
 /* What is missing */
-#buying-hub .plan-result { display:flex; align-items:center; gap:24px; margin:0 0 28px; font:var(--title-weight) clamp(1.7rem,3vw,2.4rem)/1.15 var(--book); letter-spacing:var(--title-track); }
+:is(#buying-hub,#moving-hub) .plan-result { display:flex; align-items:center; gap:24px; margin:0 0 28px; font:var(--title-weight) clamp(1.7rem,3vw,2.4rem)/1.15 var(--book); letter-spacing:var(--title-track); }
 .plan-result strong { color:var(--number); font:var(--title-weight) clamp(5rem,10vw,8rem)/.85 var(--book); letter-spacing:-.06em; }
 .plan-result span { max-width:13em; }
 .gap-list { margin:36px 0 0; padding:0; list-style:none; border-top:1px solid var(--line); }
@@ -71,6 +71,7 @@
 .task:has(input:checked) summary { color:var(--muted); font-weight:400; text-decoration:line-through; }
 .task-body { padding-bottom:22px; }
 .task-body p { margin-bottom:12px; }
+.task-due { color:var(--link); }
 .task-prepare { color:var(--muted); }
 .task-prepare strong, .watch-out strong { margin-inline-end:6px; color:var(--ink); font-weight:600; }
 .task-body li a { display:inline-block; padding-block:7px; }
@@ -84,9 +85,15 @@
 .library h3 { margin-bottom:8px; font:var(--title-weight) 1.5rem/1.25 var(--book); letter-spacing:var(--title-track); }
 .library li a { display:block; padding-block:7px; line-height:1.4; }
 
-/* Homepage entry */
-#buy-lead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px 32px; margin:8px 0 24px; padding:26px 32px; border-radius:var(--radius); background:var(--lead); }
-#buy-lead h2 { margin:0; font-size:clamp(1.5rem,2.5vw,2rem); }
+/* Homepage entries */
+#leads { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin:8px 0 34px; }
+#leads section { display:flex; flex-direction:column; align-items:flex-start; padding:26px 32px 32px; border-radius:var(--radius); background:var(--hover); }
+#leads #move-lead { background:var(--lead); }
+#leads h2 { margin:0 0 8px; font-size:clamp(1.5rem,2.5vw,2rem); }
+#leads p { margin-bottom:16px; }
+#leads .button { margin-top:auto; }
+#leads h2 + .button { margin-top:14px; }
+.button.is-quiet { border:1px solid var(--control); background:var(--page); color:var(--link); }
 
 /* Payment comparison */
 .payments button { border:0; color:var(--on-fill); background:var(--fill); border-radius:var(--radius); min-height:46px; padding:10px 22px; font-size:.94rem; font-weight:600; }
@@ -122,6 +129,24 @@ body:has(#buy-topic[open]) { overflow:hidden; }
 #buy-topic a:not(.term-row) { display:block; padding:8px 0; }
 
 #guide-body { overflow-wrap:anywhere; }
+#guide-body ul { margin:10px 0 0; padding-inline-start:22px; list-style:disc; }
+#guide-body li { padding-block:3px; }
+#guide-body li::marker { color:var(--muted); }
+#guide-body table { width:100%; margin-top:14px; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+#guide-body :is(th,td) { padding:10px 0 10px 16px; border-bottom:1px solid var(--line); text-align:start; vertical-align:top; line-height:1.4; }
+#guide-body :is(th,td):first-child { padding-inline-start:0; }
+#guide-body tbody th { font-weight:400; }
+#guide-body table { overflow-wrap:break-word; }
+
+.print-list { display:none; }
+@media print {
+  [data-page-kind=moving] :is(.flow-side,.flow-main > :not(.print-list)) { display:none; }
+  [data-page-kind=moving] .flow { display:block; }
+  .print-list { display:block; }
+  .print-list h3 { margin:18px 0 6px; font:var(--title-weight) 1.3rem/1.25 var(--book); break-after:avoid; }
+  .print-list li { padding-block:3px; break-inside:avoid; }
+  .print-list span:not([lang]) { float:right; }
+}
 @media screen and (min-width:920px) {
   .article-view:has(#guide-body:not([hidden])) {
     display:grid;
@@ -146,7 +171,8 @@ body:has(#buy-topic[open]) { overflow:hidden; }
 }
 
 @media(hover:hover) {
-  .button:hover, .payments button:hover { background:color-mix(in oklab,var(--fill) 88%,var(--on-fill)); }
+  .button.is-quiet:hover { background:var(--hover); }
+  .button:not(.is-quiet):hover, .payments button:hover { background:color-mix(in oklab,var(--fill) 88%,var(--on-fill)); }
   .choice:hover { background:var(--hover); }
   .rail a:hover span:nth-child(2), .rail-plan:hover, .gap-list a:hover span:first-child { text-decoration:underline; text-underline-offset:4px; }
 }
@@ -173,15 +199,21 @@ body:has(#buy-topic[open]) { overflow:hidden; }
   .plan-library { display:inline; }
 }
 @media(max-width:650px) {
-  [data-page-kind=buying] .page-content { padding-top:14px; }
+  :is([data-page-kind=buying],[data-page-kind=moving]) .page-content { padding-top:14px; }
   .flow-form fieldset { margin-bottom:28px; }
   .choices.is-three { grid-template-columns:minmax(0,1fr); }
   .choice { min-height:58px; padding:10px 14px; gap:11px; font-size:1rem; }
   .choice .icon { width:24px; height:24px; }
   .flow-actions .button, .plan-result + .button { width:100%; }
   .library { columns:1; }
-  #buying-hub .plan-result { gap:18px; }
-  #buy-lead { padding:20px; margin-top:0; }
+  :is(#buying-hub,#moving-hub) .plan-result { gap:18px; }
+  #leads { grid-template-columns:minmax(0,1fr); gap:14px; margin:0 0 26px; }
+  #leads section { padding:20px; }
+  #leads .button { padding-inline:22px; }
+  .gap-list a { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 16px; }
+  .gap-list .icon { grid-column:2; grid-row:1; }
+  .gap-list a:has(.gap-step) .icon { grid-row:1/3; }
+  .gap-step { grid-column:1; margin:0; }
 }
 @media(max-width:360px) { .choices { grid-template-columns:minmax(0,1fr); } }
 @media(forced-colors:active) { .choice:has(:checked), .rail [aria-current] { outline:2px solid Highlight; } }

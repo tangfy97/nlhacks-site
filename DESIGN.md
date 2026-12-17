@@ -25,7 +25,7 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 | `--link` | `#1f4577` | `#a9c8f2` | Links, guide group headings, icons in options |
 | `--fill` | `#ff9138` | `#f79a52` | Primary button, current step, count badge, group rule |
 | `--on-fill` | `#241a12` | `#241a12` | Text on `--fill` |
-| `--lead` | `#ffedde` | `#33291f` | Homepage buying banner, selected option |
+| `--lead` | `#ffedde` | `#33291f` | First homepage panel, selected option |
 | `--accent` | `#b34700` | `#ffb27a` | Focus ring, arrows, selected border, progress |
 | `--number` | `#d45500` | `#f79a52` | The large count on the result page only |
 
@@ -53,7 +53,7 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 - Every Dutch word is in italics: terms, names of organisations and abbreviations, such as *hypotheek*, *Belastingdienst* and *VvE*.
 - Nothing else is in italics, except the wordmark.
 - Mark Dutch with `lang="nl"` and `translate="no"`. The stylesheet makes `[lang=nl]` italic; never style italics by hand.
-- For Dutch inside English copy, add the word to `assets/js/dutch.js`. Render visible copy through `text()` in `buying-reader.js` or `copy()` in `app.js`, which mark it. Use plain `escapeHTML()` only for attributes.
+- For Dutch inside English copy, add the word to `assets/js/dutch.js`. Render visible copy through `text()` in `flow-ui.js` or `copy()` in `app.js`, which mark it. Use plain `escapeHTML()` only for attributes.
 - Give the English meaning the first time: “*taxatie* (valuation)”.
 - Navigation, search, empty states and accessible names are in English.
 
@@ -67,24 +67,28 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 
 ## Components
 
-- **Primary button** (`.button`): orange fill, dark label, at least 54px high. One per screen. Other actions are text links beside it. Full width on phones inside the buying flow.
+- **Primary button** (`.button`): orange fill, dark label, at least 54px high. One per screen. Other actions are text links beside it. Full width on phones inside the guided flows. The second homepage panel uses `.is-quiet`, with a border instead of a fill.
 - **Option card** (`.choice`): a real radio or checkbox inside a bordered row. Selected means an orange border, `--lead` background, heavier text and the native mark. Two columns, three for three short options, one for lists.
 - **Numbered rail** (`.rail`): the same on the check and on the steps. The current step has an orange circle, done steps have a tick. On screens up to 900px a progress line replaces it.
 - **Task row** (`.task`): a checkbox and an expandable title. One task is open at a time. The body holds what to do, what to prepare, official links, then one guide.
+- **Missing list** (`.gap-list`): the task and, at the end of the row, its step or deadline. On phones that moves under the task.
+- **Guide text**: short paragraphs, a list for items of the same kind and a table for amounts by year.
 - **Guide panel** (`#buy-topic`): slides in from the right over the current page. Closing returns to the same place and focus.
 - **Icons**: inline SVG, line style, `currentColor`. No emoji and no icon library.
 
 ## Page rules
 
-**Home** is a practical index. Order: headline with search and the canal photograph, buying banner, moving stages, six guide groups. The photograph is hidden on phones. Groups become two columns at 860px and one at 650px.
+**Home** is a practical index. Order: headline with search and the canal photograph, panels for moving here and buying a home, six guide groups. Each panel shows the result once its check is finished. The photograph is hidden on phones. Groups become two columns at 860px and one at 650px.
 
-**Buying a home** has three layers:
+**Moving here** and **Buying a home** are guided flows. They share `flow-ui.js`, the same styles and three layers:
 
-1. *Check*: five screens with up to three questions each. Every question can be skipped. Answers save as they are chosen.
-2. *Result*: leads with the number of things missing and one button to the first. It counts key tasks for the buyer's stage. Never present it as advice on eligibility, affordability or readiness.
-3. *Steps*: seven pages, one step each.
+1. *Check*: five screens with up to three questions each, then what is already done. Every question can be skipped. Answers save as they are chosen.
+2. *Result*: leads with the number of things missing and one button to the first. It counts tasks up to the visitor's stage. Never present it as advice on eligibility, affordability or readiness.
+3. *Steps*: one page each, three for moving and seven for buying.
 
-Guides never appear in full inside this flow. Link to them from a task or from All guides.
+In the moving flow, answers decide which tasks appear. A task that only fits some people stays hidden for everyone else. Each task leads with its deadline. Label amounts with their year.
+
+Guides never appear in full inside a flow. Link to them from a task or from All guides.
 
 **Guides without a source and review date** show only their preparation status, terms, official sources and related links.
 

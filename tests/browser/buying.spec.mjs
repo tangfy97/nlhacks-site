@@ -5,7 +5,7 @@ const heading = page => page.locator('#buying-hub h2');
 
 async function finishCheck(page) {
   await page.goto('/#home');
-  await page.getByRole('link', { name: 'Start the check' }).click();
+  await page.getByRole('link', { name: 'See what you’re missing: Buying a home' }).click();
   await page.getByRole('radio', { name: 'Together' }).check();
   await next(page);
   await page.getByRole('radio', { name: 'Apartment' }).check();
@@ -92,7 +92,7 @@ test('the check works with the keyboard alone', async ({ page, browserName }) =>
 });
 
 test('Dutch is set in italics and nothing else is', async ({ page }) => {
-  for (const hash of ['home', 'glossary', 'buying/step/4', 'guide/buy-21']) {
+  for (const hash of ['home', 'glossary', 'buying/step/4', 'guide/buy-21', 'first-steps/before', 'first-steps/arrival', 'first-steps/settling', 'guide/gp', 'guide/allowances', 'guide/local-taxes', 'guide/rental-contract']) {
     await page.goto('/#' + hash);
     const wrong = await page.evaluate(() => [...document.querySelectorAll('main *, dialog *')].filter(element =>
       element.checkVisibility() && [...element.childNodes].some(node => node.nodeType === 3 && node.textContent.trim()) &&

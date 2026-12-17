@@ -1,6 +1,7 @@
 import { createBuying, buyingRoute } from './buying.js';
 import { terms, termById, guideTerms, initial, letters, findTerms, matchesGuide, suggestions } from './glossary.js';
-import { topics, guides, stages } from './content.js';
+import { createMoving, movingRoute } from './moving.js';
+import { topics, guides } from './content.js';
 import { translate } from './i18n.js';
 import { escapeHTML } from './html.js';
 import { markDutch } from './dutch.js';
@@ -8,7 +9,6 @@ import { markDutch } from './dutch.js';
 const $ = (selector) => document.querySelector(selector);
 const guideById = new Map(guides.map((guide) => [guide.id, guide]));
 const topicById = new Map(topics.map((topic) => [topic.id, topic]));
-const taskIds = new Set(stages.flatMap((stage) => stage.tasks.map((task) => task.id)));
 const storage = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch { /* Continue with in-memory state. */ } },
@@ -23,16 +23,12 @@ const language = 'en';
 const dutch = $('#dutch');
 dutch.checked = storage.get('nlhacks-dutch') !== 'off';
 dutch.addEventListener('change', () => storage.set('nlhacks-dutch', dutch.checked ? 'on' : 'off'));
-const state = {
-  saved: storage.readSet('nlhacks-saved', guideById),
-  completed: storage.readSet('nlhacks-checklist', taskIds),
-};
+const state = { saved: storage.readSet('nlhacks-saved', guideById) };
 const t = (key, values) => translate(language, key, values);
 // Visible English copy, with any Dutch words marked. Attributes use escapeHTML.
 const copy = value => markDutch(escapeHTML(value));
 const arrow = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
 const bookmark = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4Z"/></svg>';
-const chevron = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const search = $('#search');
 const menuToggle = $('.menu-toggle');
 const setMenu = open => menuToggle.setAttribute('aria-expanded', String(open));
@@ -56,6 +52,8 @@ function announce(message) {
 function readRoute(hash = location.hash.slice(1)) {
   const section = buyingRoute(hash);
   if (section) return { view: 'buying', section };
+  const step = movingRoute(hash);
+  if (step) return { view: 'moving', step };
   if (hash.startsWith('guide/') && guideById.has(hash.slice(6))) {
     const guide = guideById.get(hash.slice(6));
     if (guide.topic === 'mortgage') return { view:'buying', passage:guide.id };
@@ -66,13 +64,11 @@ function readRoute(hash = location.hash.slice(1)) {
   if (hash === 'glossary') return { view: 'glossary' };
   if (hash.startsWith('glossary/') && letters.includes(hash.slice(9))) return { view: 'glossary', letter: hash.slice(9) };
   if (hash.startsWith('term/') && termById.has(hash.slice(5))) return { view: 'term', term: termById.get(hash.slice(5)) };
-  if (hash.startsWith('first-steps/') && stages.some(stage => stage.id === hash.slice(12))) return { view: 'checklist', stage: hash.slice(12) };
   if (hash.startsWith('search/')) {
     try { return { view: 'directory', query: decodeURIComponent(hash.slice(7)) }; } catch { return { view: 'directory', query: hash.slice(7) }; }
   }
   if (hash === 'saved') return { view: 'directory', saved: true };
   if (hash === 'guides') return { view: 'directory' };
-  if (hash === 'first-steps') return { view: 'checklist' };
   return { view: 'home' };
 }
 
@@ -84,13 +80,11 @@ function localize() {
 }
 
 function renderNavigation(route) {
-  const personal = route.saved || route.view === 'checklist';
-  const active = personal ? '#first-steps' : route.term || route.view === 'glossary' ? '#glossary' :
+  const active = route.view === 'moving' ? '#first-steps' : route.term || route.view === 'glossary' ? '#glossary' :
     route.guide || route.view === 'buying' || (route.view === 'directory' && route.query === undefined) ? '#guides' : '';
-  $('#personal').hidden = !personal;
-  $('#print').hidden = route.view !== 'checklist';
+  $('#personal').hidden = route.view !== 'directory' || Boolean(route.topic) || route.query !== undefined;
   document.querySelectorAll('#main-nav a, #personal a').forEach(link => {
-    const current = link.closest('#personal') ? (route.saved ? '#saved' : '#first-steps') : active;
+    const current = link.closest('#personal') ? (route.saved ? '#saved' : '#guides') : active;
     if (link.hash === current) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
@@ -119,16 +113,17 @@ function renderGlossary(route) {
     `<section class="letter-group"><h2>${letter}</h2><div>${termRows(terms.filter(term => initial(term) === letter))}</div></section>`).join('');
 }
 
-function renderHome() {
-  const plan = buying.summary();
-  $('#buy-lead').innerHTML = `<h2>${plan ? (plan.missing ? `${plan.missing} ${plan.missing === 1 ? 'thing' : 'things'} to sort out ${plan.goal}` : `Nothing missing ${plan.goal}`) : 'Buying a home? See what you’re missing'}</h2>
-    <a class="button" href="#topic/mortgage">${plan ? 'Continue' : 'Start the check'}</a>`;
-  $('#move-count').textContent = state.completed.size ? `${state.completed.size} of ${taskIds.size} done` : 'View checklist';
-  $('#stage-links').innerHTML = stages.map((stage,index) => {
-    const done = stage.tasks.filter(task => state.completed.has(task.id)).length;
-    return `<a href="#first-steps/${stage.id}"><span class="stage-index">${done === stage.tasks.length ? '✓' : '0' + (index + 1)}</span>${stage.title[language]}${arrow}</a>`;
-  }).join('');
+// Two ways in. Only the first carries the orange button.
+function leadHtml({ title, href, plan, quiet }) {
+  const result = plan && (plan.missing ? `${plan.missing} ${plan.missing === 1 ? 'thing' : 'things'} to sort out ${plan.goal}` : `Nothing missing ${plan.goal}`);
+  const action = plan ? 'Continue' : 'See what you’re missing';
+  return `<h2>${title}</h2>${plan ? `<p>${result}</p>` : ''}
+    <a class="button${quiet ? ' is-quiet' : ''}" href="${href}" aria-label="${action}: ${title}">${action}</a>`;
+}
 
+function renderHome() {
+  $('#move-lead').innerHTML = leadHtml({ title: 'Moving here', href: '#first-steps', plan: moving.summary() });
+  $('#buy-lead').innerHTML = leadHtml({ title: 'Buying a home', href: '#topic/mortgage', plan: buying.summary(), quiet: true });
   $('#topic-grid').innerHTML = topics.map((topic) => `<section class="topic-group" aria-labelledby="topic-${topic.id}">
     <h2 id="topic-${topic.id}"><a class="topic-heading-link" href="#topic/${topic.id}"><span>${copy(topic.title[language])}</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></h2>
     <ul>${guides.filter((guide) => guide.topic === topic.id && (!guide.ref || ['buying', 'mortgage', 'buying-costs'].includes(guide.id))).map((guide) => `<li><a href="${guide.id === 'buying' ? '#topic/mortgage' : '#guide/' + guide.id}">${guideLabel(guide)}</a></li>`).join('')}</ul>
@@ -158,31 +153,18 @@ function renderDirectory(route) {
   if (route.query) announce(t('resultsAnnouncement', { count: filtered.length + results.length }));
 }
 
-function renderChecklist(route) {
-  $('#checklist').innerHTML = stages.map((stage, index) => {
-    const done = stage.tasks.filter((task) => state.completed.has(task.id)).length;
-    return `<details class="stage" data-stage="${stage.id}"${(!route.stage || route.stage === stage.id) ? ' open' : ''}><summary><span class="stage-number" aria-hidden="true">${index + 1}</span><span class="stage-title">${copy(stage.title[language])}</span><span class="stage-completed" aria-label="${escapeHTML(t('stageCount', { done, total: stage.tasks.length }))}">${done} / ${stage.tasks.length}</span>${chevron}</summary><ul class="stage-tasks">${stage.tasks.map((task) => `<li class="task-row"><label><input type="checkbox" data-task="${task.id}"${state.completed.has(task.id) ? ' checked' : ''}>${guideLabel(guideById.get(task.guide))}</label><a class="task-guide icon-button" href="#guide/${task.guide}" aria-label="${escapeHTML(t('viewGuide', { title: guideById.get(task.guide).title[language] }))}">Guide${arrow}</a></li>`).join('')}</ul></details>`;
-  }).join('');
-  updateProgress();
-}
-
-function updateProgress() {
-  $('#checklist-progress').max = taskIds.size;
-  $('#checklist-progress').value = state.completed.size;
-  $('#progress-label').textContent = `${state.completed.size} of ${taskIds.size} done`;
-  stages.forEach((stage) => {
-    const label = $(`[data-stage="${stage.id}"] .stage-completed`);
-    if (!label) return;
-    const done = stage.tasks.filter((task) => state.completed.has(task.id)).length;
-    label.textContent = done === stage.tasks.length ? 'Done' : `${stage.tasks.length - done} left`;
-    label.setAttribute('aria-label', t('stageCount', { done, total: stage.tasks.length }));
-  });
-}
-
 function updateArticleSave(id) {
   const saved = state.saved.has(id);
   $('#article-save').textContent = t(saved ? 'unsave' : 'save');
   $('#article-save').setAttribute('aria-pressed', String(saved));
+}
+
+const listHtml = items => items ? `<ul>${items.map(item => `<li>${copy(item)}</li>`).join('')}</ul>` : '';
+
+function tableHtml({ title, table }) {
+  if (!table) return '';
+  return `<table aria-label="${escapeHTML(title)}"><thead><tr>${table.head.map(cell => cell ? `<th scope="col">${copy(cell)}</th>` : '<td></td>').join('')}</tr></thead>
+    <tbody>${table.rows.map(([name, ...cells]) => `<tr><th scope="row">${copy(name)}</th>${cells.map(cell => `<td>${copy(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
 function renderArticle(id) {
@@ -193,24 +175,28 @@ function renderArticle(id) {
   $('#guide-status').textContent = published ? `Reviewed ${guide.reviewedOn}` : t('articleNotice');
   $('#guide-body').hidden = !published && !sources.length;
   $('#guide-body').innerHTML = (published ? sections.map(section =>
-    `<section><h2>${copy(section.title)}</h2><p>${copy(section.body)}</p></section>`).join('') : '') +
+    `<section><h2>${copy(section.title)}</h2><p>${copy(section.body)}</p>${listHtml(section.list)}${tableHtml(section)}</section>`).join('') : '') +
     (sources.length ? '<h2>Sources</h2>' + sources.map(source =>
-      `<a href="${escapeHTML(source.url)}">${copy(source.name)} ↗</a>`).join('') : '');
+      `<a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${copy(source.name)} ↗</a>`).join('') : '');
   $('#guide-terms').innerHTML = termRows(guideTerms.get(id));
   $('#related-list').innerHTML = guideLinks(guides.filter(item => item.topic === guide.topic && item.id !== id));
   updateArticleSave(id);
 }
 
 const buying = createBuying({ navigate, saved:state.saved, bookmark, guideTerms, announce, storage, termRows, escapeHTML });
+const moving = createMoving({ announce, navigate, storage });
+// The guided flows bring their own headings and manage their own focus.
+const flows = { buying, moving };
 
 function pageTitle(route) {
   if (route.view === 'buying') return 'Buying a home';
+  if (route.view === 'moving') return 'Moving here';
   if (route.guide) return guideById.get(route.guide).title[language];
   if (route.topic) return topicById.get(route.topic).title[language];
   if (route.term) return route.term.nl;
   if (route.view === 'glossary') return 'Dutch A–Z';
   if (route.query !== undefined) return route.query ? t('searchResults') : 'Search';
-  if (route.saved || route.view === 'checklist') return 'My move';
+  if (route.saved) return t('savedGuides');
   return t(route.view === 'home' ? 'homeTitle' : 'allGuides');
 }
 
@@ -245,30 +231,29 @@ function renderView(hash, { focus = false, scroll = false, restore = false } = {
   $('#page-title').translate = !route.term;
   $('#meaning').hidden = !route.term;
   $('#meaning').innerHTML = copy(route.term?.[language] ?? '');
-  document.title = home ? t('pageTitle') : `${route.saved ? t('savedGuides') : title} · nlhacks`;
+  document.title = home ? t('pageTitle') : `${title} · nlhacks`;
   $('#breadcrumb').hidden = home || searching;
   $('#breadcrumb-topic').innerHTML = route.term ? '<a href="#glossary">Dutch A–Z</a>' : route.guide ?
     `<a href="#topic/${guideById.get(route.guide).topic}">${escapeHTML(topicById.get(guideById.get(route.guide).topic).title[language])}</a>` : '';
-  $('#move').hidden = !home;
-  $('#buy-lead').hidden = !home;
+  $('#leads').hidden = !home;
   $('#search-form').hidden = !(home || searching);
   $('#examples').hidden = !(home || (searching && !route.query));
   $('#term-results').hidden = true;
-  $('#directory-tools').hidden = !(home || route.view === 'checklist');
+  $('#directory-tools').hidden = !home;
   $('#all-guides').hidden = !home;
   $('#result-count').hidden = true;
   if (search.value !== (route.query ?? '')) search.value = route.query ?? '';
   $('#clear-search').hidden = !search.value;
   renderNavigation(route);
   buying.render(route.section, { restore });
+  moving.render(route.step, { restore });
   if (home || (searching && !route.query)) renderHome();
   if (route.view === 'glossary') renderGlossary(route);
   if (route.term) $('#term-guides').innerHTML = guideLinks(route.term.guides);
   if (route.view === 'directory') renderDirectory(route);
-  if (route.view === 'checklist') renderChecklist(route);
   if (route.view === 'article') renderArticle(route.guide);
-  if (route.view === 'buying' && !restore) {
-    if (focus || scroll || route.section !== 'topic/mortgage') buying.focusPage();
+  if (flows[route.view] && !restore) {
+    if (focus || scroll || route.section !== 'topic/mortgage') flows[route.view].focusPage();
     return;
   }
   if (focus) (searching ? search : $('#page-title')).focus({ preventScroll: true });
@@ -347,37 +332,19 @@ $('#search-form').addEventListener('submit', (event) => {
 });
 $('#clear-search').addEventListener('click', () => { setSearchQuery(''); search.value = ''; search.focus(); });
 $('#article-save').addEventListener('click', () => toggleSaved(readRoute().guide));
-$('#checklist').addEventListener('change', (event) => {
-  const id = event.target.dataset.task;
-  if (!taskIds.has(id)) return;
-  if (event.target.checked) state.completed.add(id); else state.completed.delete(id);
-  storage.set('nlhacks-checklist', JSON.stringify([...state.completed]));
-  updateProgress();
-  announce(t('stageCount', { done: state.completed.size, total: taskIds.size }));
-});
 window.addEventListener('popstate', (event) => {
   // An entry without saved state was typed or reached for the first time.
   const restore = Boolean(event.state);
   renderPage({ restore, focus: !restore });
   const route = readRoute();
-  if (route.passage || (!restore && route.view === 'buying')) return;
+  if (route.passage || (!restore && flows[route.view])) return;
   const openers = linksTo(event.state?.focusHref);
   const opener = [openers[event.state?.focusIndex], ...openers].find(link => link?.checkVisibility());
-  (opener ?? $(route.view === 'buying' ? '#buying-hub h2' : '#page-title')).focus({ preventScroll: true });
+  (opener ?? $(flows[route.view] ? `[data-view=${route.view}] h2` : '#page-title')).focus({ preventScroll: true });
   window.scrollTo({ top: event.state?.scrollY ?? 0, behavior: 'instant' });
 });
 // History traversal fires both popstate and hashchange. A second render would
 // remove the link that just regained keyboard focus.
-let collapsedForPrint = [];
-$('#print').addEventListener('click', () => window.print());
-window.addEventListener('beforeprint', () => {
-  collapsedForPrint = [...document.querySelectorAll('.stage:not([open])')];
-  collapsedForPrint.forEach(stage => { stage.open = true; });
-});
-window.addEventListener('afterprint', () => {
-  collapsedForPrint.forEach(stage => { stage.open = false; });
-  collapsedForPrint = [];
-});
 document.addEventListener('keydown', (event) => {
   if ($('dialog[open]') || event.metaKey || event.ctrlKey || event.altKey || event.isComposing || event.target.isContentEditable) return;
   const inInput = event.target.matches('input, textarea, select');
