@@ -1,0 +1,23 @@
+// Dutch words that appear inside English copy. Add new ones here: the site sets
+// them in italics and marks the language, so readers and screen readers can tell.
+export const dutchWords = [
+  // Names
+  'Belastingdienst', 'Kadaster', 'Notaris.nl', 'Omgevingsloket', 'Overheid.nl', 'Rijksoverheid', 'Staatscourant', 'Wijzer in geldzaken',
+  'Mijn DUO', 'Mijn UWV', 'Regels op de kaart', 'Persoonlijke gegevens', 'Inkomensbepaling Loondienst', 'Nationale Hypotheek Garantie',
+  // Abbreviations
+  'AFM', 'BKR', 'BSN', 'DigiD', 'DUO', 'NHG', 'SVn', 'UWV', 'VvE',
+  // Words
+  '30%-regeling', 'aankoopmakelaar', 'annuïteitenhypotheek', 'bankgarantie', 'bedenktijd', 'bijleenregeling', 'bouwkundige keuring', 'bouwrente',
+  'canon', 'energielabel', 'erfpacht', 'financieringsvoorbehoud', 'gemeente', 'hypotheek', 'hypotheekadviseur', 'hypotheekakte', 'inboedelverzekering',
+  'k.k.', 'koop-/aannemingsovereenkomst', 'koopovereenkomst', 'kosten koper', 'leveringsakte', 'lijst van zaken', 'lineaire hypotheek',
+  'meerjarenonderhoudsplan', 'nota van afrekening', 'notaris', 'omgevingsplan', 'ontbindende voorwaarden', 'opkoopbescherming', 'opstalverzekering',
+  'overbruggingshypotheek', 'overdrachtsbelasting', 'splitsingsakte', 'starterslening', 'startersvrijstelling', 'taxatie', 'te voldoen',
+  'vereniging van eigenaars', 'vergelijkingskaart', 'verhuizing doorgeven', 'vragenlijst', 'vrij op naam', 'waarborgsom', 'werkgeversverklaring',
+];
+const escape = word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const forms = dutchWords.flatMap(word => /^[a-z]/.test(word) ? [word, word[0].toUpperCase() + word.slice(1)] : [word]);
+forms.push('Vereniging van Eigenaars');
+const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])(${forms.sort((a, b) => b.length - a.length).map(escape).join('|')})(?![\\p{L}\\p{N}])`, 'gu');
+
+/** Marks Dutch words in text that is already safe to use as HTML. */
+export const markDutch = html => html.replace(pattern, '$1<i lang="nl" translate="no">$2</i>');

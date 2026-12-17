@@ -22,8 +22,16 @@ Scope covers the two supplied audits and the content and features shipped in the
 | Interaction | SITE-03/05 identify reset, navigation and focus issues. F-27 notes collapsed groups. | Clear immediately, preserve the checklist route, announce progress, keep all groups reachable. The article sidebar pairs terms with English. |
 | Calculators | Both flag missing affordability inputs. F-21 corrects example arithmetic. | Only gross fixed-rate annuity and linear comparisons run. The €400,000 example at 3.8% over 30 years gives €1,863.83 monthly and €42,345.25 more total interest for the annuity. |
 
+## Update · 17 December 2026
+
+The guide, index, checklist, terms and tools tabs are now a self-check, a result, seven step pages and a guide list. Each task appears in one step, with its official links and its guide. Answers are saved in the browser's local storage instead of memory. They are never sent anywhere, and “Clear answers” removes them.
+
+The result counts unfinished key tasks for the buyer's current stage. `keyTasks` in `assets/js/buying-steps.js` defines them. It is a to-do count and makes no statement about eligibility, affordability or readiness to buy.
+
+There are now 33 tasks. Maintenance plans and apartment rules (CHK-03-2, CHK-03-3) are part of CHK-03-1. Tax correspondence and gift records (CHK-08-3, CHK-08-5) are covered by CHK-08-4 and CHK-01-4. CHK-06-2 takes its wording from ART-010. No new legal or tax claims were added.
+
 ## Deferred
 
 Recheck tax-year changes before January publication. Outstanding areas include high-value home tax tables, Hillen factors, Box 3 changes, mortgage underwriting tables, student debts, foreign donors, local ordinances, individual leasehold valuations and lender exceptions. Do not convert an educational guide into a personal decision by using the onboarding answers. Each calculator needs explicit inputs, validity dates and independent boundary tests.
 
-Run `node --test tests/*.mjs` from the site root. The tests cover routing data, all 80 use/age/history combinations including skips, source presence, related links, arithmetic and invalid inputs. Link checks inspect URL format only. Article source links live in `assets/js/buying-articles.js`.
+Run `node --test tests/*.mjs` from the site root. The tests cover routing data, use/age/history combinations including skipped answers, source presence, related links, arithmetic and invalid inputs. Link checks inspect URL format only. Article source links live in `assets/js/buying-articles.js`.

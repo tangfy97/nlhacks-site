@@ -1,22 +1,24 @@
 # nlhacks
 
-An English-language directory for living in the Netherlands. Unpublished guides show their Dutch terminology and related guides. Run `python3 -m http.server 4173` and open [the homepage](http://127.0.0.1:4173/). Static hosting needs no build or third-party services.
+An English-language directory for living in the Netherlands. Unpublished guides show their Dutch terminology and related guides. Run `python3 -m http.server 4173` and open [the homepage](http://127.0.0.1:4173/). Static hosting needs no build or third-party services. Agents and contributors start with [AGENTS.md](AGENTS.md).
 
 ## Structure
 
 - `index.html` contains the shared navigation and view shells.
-- `assets/css/styles.css` defines the Vellum design across all views.
+- `assets/css/styles.css` holds the design variables and shared styles. `assets/css/buying.css` styles the home-buying flow. [DESIGN.md](DESIGN.md) sets the rules for both.
+- `assets/js/dutch.js` lists the Dutch words used inside English copy and marks them for italics.
+- `assets/js/buying.js` runs the home-buying flow and `buying-reader.js` renders it. Questions live in `buyer-model.js`, steps and key tasks in `buying-steps.js`, guide text in `buying-articles.js` and `buying-flow.js`.
 - `assets/js/content.js` links topics, guides and checklist tasks by stable IDs.
 - `assets/js/glossary.js` builds the A–Z index, cross-links, search and spelling suggestions from existing guide data.
 - `assets/js/i18n.js` holds shared English interface strings. For future localization, translate the English fields and preserve Dutch names, acronyms, IDs and interpolation tokens. No translation engine is connected.
-- `assets/js/app.js` handles search, rendering, browser history and local storage. Saved guides, checklist progress and the Dutch display preference stay on the device.
-- Typography pairs a system serif with self-hosted [Public Sans](https://github.com/uswds/public-sans). The canal photograph is served locally from [Unsplash](https://images.unsplash.com/photo-1534351590666-13e3e96b5017).
+- `assets/js/app.js` handles search, rendering, browser history and local storage. Saved guides, checklist progress, home-buying answers and the Dutch display preference stay on the device.
+- Typography pairs [Source Serif 4](https://github.com/adobe-fonts/source-serif) headings with [Source Sans 3](https://github.com/adobe-fonts/source-sans) text, both self-hosted. The files are the Latin variable fonts served by Google Fonts. The canal photograph is served locally from [Unsplash](https://images.unsplash.com/photo-1534351590666-13e3e96b5017).
 
 ## Routes
 
-`#home`, `#guides`, `#topic/<id>`, `#guide/<id>`, `#search/<encoded-query>`, `#saved` and `#first-steps` work without server rewrites. Use `#first-steps/<stage-id>` to open a specific checklist stage. My move combines the checklist and saved guides. Print includes all stages, then restores the open ones.
+`#home`, `#guides`, `#topic/<id>`, `#guide/<id>`, `#search/<encoded-query>`, `#saved` and `#first-steps` work without server rewrites. Use `#first-steps/<stage-id>` to open a specific checklist stage. `#topic/mortgage` opens the home-buying self-check, or its result once finished. `#buying/check/<1-5>` opens one screen of the check, `#buying/step/<1-7>` one step, `#buying/step/<1-7>/<task>` one task and `#buying/guides/<1-7>` the guide list. Home-buying guides open in a panel over the current page; a direct visit opens the step they belong to. Earlier `#buying/checklist`, `#buying/terms` and `#buying/tools` links still work. My move combines the checklist and saved guides. Print includes all stages, then restores the open ones.
 
-Use `#glossary`, `#glossary/<letter>` or `#term/<slug>` for Dutch lookup. Press / for search and Escape to exit. Search checks both languages, then offers similar spellings on a miss. Run `node --test tests/*.mjs` to check lookup and data integrity.
+Use `#glossary`, `#glossary/<letter>` or `#term/<slug>` for Dutch lookup. Press / for search and Escape to exit. Search checks both languages, then offers similar spellings on a miss. Run `node --test tests/*.mjs` to check lookup, data integrity and the design rules.
 
 ## Publication
 

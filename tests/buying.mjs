@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buyingGuides, checklistGroups, vocabulary } from '../assets/js/buying-data.js';
-import { article, articles, buyingTerms, chapters, plan, questions, relatedGuides, tools } from '../assets/js/buyer-model.js';
+import { buyingGuides, vocabulary } from '../assets/js/buying-data.js';
+import { article, articles, buyingTerms, chapters, questions, relatedGuides, screens, tools, validAnswers } from '../assets/js/buyer-model.js';
+import { buyingSteps, keyTasks, stages, taskGuides } from '../assets/js/buying-steps.js';
 import { buyingRoute } from '../assets/js/buying.js';
 
 test('journey includes each guide once and resolves the full Dutch index', () => {
@@ -17,47 +18,67 @@ test('journey includes each guide once and resolves the full Dutch index', () =>
   }
 });
 
-test('each answer works independently and leaves the full checklist available', () => {
-  assert.equal(plan({}).picks.size, 0);
-  assert.equal(plan({age:-1, history:null}).picks.size, 0);
-  for (const question of questions) {
-    question.options.forEach(([label,guide], index) => {
-      const result = plan({[question.id]:index});
-      assert(buyingGuides.includes(guide), label);
-      assert.deepEqual([...result.picks.keys()], [guide]);
-      assert.deepEqual(new Set(result.groups), new Set(checklistGroups));
-    });
+const tasksFor = answers => buyingSteps(answers).flatMap(step => step.actions);
+
+test('saved answers keep known options and drop anything else', () => {
+  assert.deepEqual(validAnswers(null), {});
+  assert.deepEqual(validAnswers('text'), {});
+  assert.deepEqual(validAnswers({funding:1, age:9, history:-1, use:'0', stage:7}), {funding:1});
+  for (const {id, title, options} of questions) {
+    assert(title && options.length > 1);
+    options.forEach((_, i) => assert.deepEqual(validAnswers({[id]:i}), {[id]:i}));
   }
 });
 
-test('stage changes priorities without treating ownership history as age', () => {
-  const result = plan({stage:3, buyers:1, history:0, age:1});
-  assert.equal(result.groups[0].id, 'CHK-04');
-  assert.equal(result.chapter, chapters[3]);
-  assert.deepEqual([...result.picks.keys()], [19,6,1,12].map(article));
-  assert(!plan({history:0}).picks.has(article(4)));
-  assert(!plan({age:1}).picks.has(article(4)));
-  assert.equal(plan({}).groups[0].id, 'CHK-01');
-});
-
-test('tasks and previews link to real entries without invoking calculations', () => {
-  const tasks = checklistGroups.flatMap(group => group.tasks);
-  assert.equal(new Set(tasks.map(task => task.id)).size, 37);
-  assert(tasks.every(task => articles.has(task.ref)));
+test('every task points to a published guide', () => {
+  assert.equal(Object.keys(taskGuides).length, 33);
+  for (const number of Object.values(taskGuides)) assert(article(number));
   assert.equal(new Set(tools.map(tool => tool.id)).size, 9);
   assert(tools.every(tool => buyingGuides.includes(tool.guide)));
-  assert.equal(buyingRoute('topic/mortgage'), 'topic/mortgage');
-  assert.equal(buyingRoute('buying/unknown'), undefined);
 });
 
-test('young buyer prompts require an explicit main residence, irrespective of past ownership', () => {
+test('routes cover the check, steps, tasks and guide list', () => {
+  for (const hash of ['topic/mortgage','buying/check/1','buying/check/5','buying/step/1','buying/step/7','buying/step/1/01-4','buying/guides','buying/guides/3']) assert.equal(buyingRoute(hash), hash);
+  assert.equal(buyingRoute('buying/checklist'), 'topic/mortgage');
+  assert.equal(buyingRoute('buying/terms'), 'buying/guides');
+  assert.equal(buyingRoute('buying/tools'), 'buying/step/2');
+  for (const hash of ['buying/unknown','buying/check/6','buying/step/0','buying/step/8','buying/step/3extra','buying/guides/8']) assert.equal(buyingRoute(hash), undefined);
+});
+
+test('the check asks every question once, at most three to a screen', () => {
+  const asked = screens.flatMap(screen => screen.questions);
+  assert.deepEqual([...asked].sort(), questions.map(question => question.id).sort());
+  assert(screens.every(screen => screen.questions.length <= 3));
+  const age = questions.find(question => question.id === 'age');
+  assert(age.applies({use:0}) && !age.applies({use:2}) && !age.applies({use:0, property:2}));
+});
+
+test('every situation gets a short list of key tasks from its own steps', () => {
+  for (const funding of [undefined,0,1])
+  for (const property of [undefined,0,1,2])
+  for (const international of [undefined,0,1,2,3])
+  for (const buyers of [undefined,0,1])
+  stages.forEach(({from, to}, stage) => {
+    const answers = {funding, property, international, buyers, stage};
+    const steps = buyingSteps(answers);
+    const tasks = keyTasks(answers, steps);
+    assert(tasks.length >= 3 && tasks.length <= 10, `${JSON.stringify(answers)} ${tasks.length}`);
+    for (const task of tasks) {
+      assert(task.step >= from && task.step <= to);
+      assert(steps[task.step].actions.some(item => item.id === task.id));
+    }
+  });
+  assert(!keyTasks({stage:2}).some(task => task.id === 'CHK-04-4'));
+  assert(keyTasks({stage:3}).some(task => task.id === 'CHK-04-4'));
+});
+
+test('the young buyer exemption requires an explicit main residence, irrespective of past ownership', () => {
   for (const use of [undefined,0,1,2,3]) {
     for (const age of [undefined,0,1,2]) {
       for (const history of [undefined,0,1,2]) {
-        const {picks} = plan({use, age, history});
-        assert.equal(picks.has(article(4)), age === 1 && use === 0);
-        assert.equal(picks.has(article(11)), history === 0 && use === 0);
-        assert.equal(picks.has(article(7)), history === 1 || history === 2);
+        const tasks = tasksFor({use, age, history});
+        assert.equal(tasks.some(task => task.guide === 4), age === 1 && use === 0);
+        assert.equal(tasks.some(task => task.guide === 7), history === 1 || history === 2);
       }
     }
   }

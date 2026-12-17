@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Practical information about living in the Netherlands.">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>nlhacks · Living in the Netherlands</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="preload" href="assets/fonts/PublicSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/PublicSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/SourceSans3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/buying.css">
   <script type="module" src="assets/js/app.js"></script>
@@ -36,7 +36,7 @@
   <main class="site-main" id="main" tabindex="-1" data-page-kind="home">
     <div class="page-intro"><div class="container">
       <nav class="breadcrumb" id="breadcrumb" aria-label="Breadcrumb" data-i18n-aria="breadcrumb" hidden><a href="#home" data-i18n="home">Home</a><span id="breadcrumb-topic"></span></nav>
-      <div class="page-heading"><h1 id="page-title" tabindex="-1" data-i18n="homeTitle">Living in the Netherlands</h1><button id="personalise" hidden type="button"></button><p id="meaning" hidden></p></div>
+      <div class="page-heading"><h1 id="page-title" tabindex="-1" data-i18n="homeTitle">Living in the Netherlands</h1><p id="meaning" hidden></p></div>
         <form class="search-form" role="search" id="search-form">
           <label class="sr-only" for="search" data-i18n="searchLabel">Search guides</label>
           <input id="search" name="q" type="search" autocomplete="off" placeholder="Search" data-i18n-placeholder="searchPlaceholder" aria-controls="term-results guide-list">
@@ -47,6 +47,7 @@
     </div></div>
     <div class="page-content container">
 
+      <section id="buy-lead" aria-label="Buying a home" hidden></section>
       <section id="move" aria-labelledby="move-title" hidden>
         <div class="section-head"><h2 id="move-title">Moving checklist</h2><a href="#first-steps" id="move-count"></a></div>
         <nav id="stage-links" aria-label="Moving stages"></nav>
@@ -102,7 +103,6 @@
   </main>
 
   <dialog id="buy-topic" aria-labelledby="topic-heading"></dialog>
-  <dialog id="buyer-dialog" aria-labelledby="buyer-question"></dialog>
   <footer class="site-footer"><div class="footer-inner container"><a href="#home">nlhacks</a><a href="#glossary">Dutch A–Z</a><a href="#guides">Guides</a><span class="copyright">© <span id="year">2026</span> nlhacks</span></div></footer>
   <div class="sr-only" role="status" id="announcement" aria-atomic="true"></div>
 </body>
