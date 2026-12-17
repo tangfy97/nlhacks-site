@@ -4,6 +4,7 @@ import { buyingGuides, vocabulary } from '../assets/js/buying-data.js';
 import { article, articles, buyingTerms, chapters, relatedGuides, tools } from '../assets/js/buyer-model.js';
 import { allTasks, buyingStages, chips, dueDate, otherDates, questions, stages, taskGuides, validAnswers } from '../assets/js/buying-steps.js';
 import { buying, buyingRoute } from '../assets/js/buying.js';
+import { buyingText } from '../assets/js/buying-guides.js';
 import { coolingEnd } from '../assets/js/dates.js';
 import { plan, renderList, renderNext, renderSentence, when } from '../assets/js/list.js';
 
@@ -164,11 +165,10 @@ test('the list and sentence show what the answers need', () => {
   assert.match(renderNext(buying, {}, new Set(), '2027-01-01'), /is-quiet.*aria-label="See all \d+: Buying a home"/);
 });
 
-test('each published guide has text, attributed links and working onward routes', () => {
+test('every guide is a signpost with working onward routes', () => {
+  assert.deepEqual(new Set(Object.keys(buyingText)), new Set(articles.keys()));
   for (const guide of buyingGuides) {
-    assert(guide.sections.length >= 2 && guide.reviewedOn);
-    assert(guide.sections.every(section => section.title && section.body));
-    assert(guide.sources.length && guide.sources.every(source => new URL(source.url).protocol === 'https:'));
-    assert(relatedGuides(guide).every(next => buyingGuides.includes(next)));
+    assert(guide.intro && guide.reviewedOn && guide.groups.length && guide.watch.length, guide.ref);
+    assert(guide.related.map(article).every(next => next && next !== guide), guide.ref);
   }
 });

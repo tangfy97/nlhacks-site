@@ -15,7 +15,6 @@ A signpost, not an encyclopedia. It tells people what they need, when and where 
 - Write only what official sites do not: the order of things, which organisation to go to, the Dutch words and the mistakes that cost money or a right.
 - Do not copy amounts, rates, income limits or lists of exceptions. Link to the page that keeps them up to date, and avoid links to one year's news or form.
 - A time limit stays only if missing it costs someone something. Links and limits for moving live in `assets/js/official.js`, nowhere else. Show a date only when we know the day its limit starts.
-- The older home-buying guides still contain amounts. Remove them when you work on a guide. Do not add more.
 
 ## Rules that are easy to miss
 

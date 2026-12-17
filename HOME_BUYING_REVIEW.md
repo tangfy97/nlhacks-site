@@ -45,8 +45,16 @@ There are 36 tasks in four stages. New are income or savings abroad (CHK-06-5), 
 
 For a new build the notary holds back the last part of the price. The period in which a buyer has to object is in the Civil Code, but no official page that our weekly check can open states it. The task therefore gives no period and says to ask the notary.
 
+### Guides as signposts
+
+The 36 guides no longer explain the rules. Each says what something is and whether it applies, links to official pages by question and lists up to four mistakes. Amounts, rates, years and worked examples are gone, so the “Decision” column above describes text that no longer exists. Keep it as a record of what was checked.
+
+Links to one year's news, form or PDF were replaced by pages that the organisation keeps up to date. Every link was opened on 17 December 2026. The guides never state a tax rate, value limit or NHG limit.
+
+`buying-guides.js` replaces `buying-articles.js` and `buying-flow.js`. All links are now in `official.js`.
+
 ## Deferred
 
 Recheck tax-year changes before January publication. Outstanding areas include high-value home tax tables, Hillen factors, Box 3 changes, mortgage underwriting tables, student debts, foreign donors, local ordinances, individual leasehold valuations and lender exceptions. Do not convert an educational guide into a personal decision by using the onboarding answers. Each calculator needs explicit inputs, validity dates and independent boundary tests.
 
-Run `node --test tests/*.mjs` from the site root. The tests cover routing data, use/age/history combinations including skipped answers, source presence, related links, arithmetic and invalid inputs. Link checks inspect URL format only. Article source links live in `assets/js/buying-articles.js`.
+Run `node --test tests/*.mjs` from the site root. The tests cover routing data, use/age/history combinations including skipped answers, source presence, related links, arithmetic and invalid inputs. `node scripts/check-official.mjs` opens the links. Official links live in `assets/js/official.js`.

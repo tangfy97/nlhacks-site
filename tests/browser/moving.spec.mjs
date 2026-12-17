@@ -152,7 +152,7 @@ test('the sentence works with the keyboard alone', async ({ page, browserName })
   await expect(page.getByLabel('Reason for moving')).toBeFocused();
 });
 
-for (const id of ['residence-permit', 'bsn', 'health-insurance', 'civic-integration', 'allowances']) {
+for (const id of ['residence-permit', 'bsn', 'health-insurance', 'civic-integration', 'allowances', 'buy-11', 'buy-17', 'buy-35']) {
   test(`${id} shows an official link on the first screen`, async ({ page }) => {
     await page.goto('/#guide/' + id);
     const link = await page.locator('.official-links a').first().boundingBox();

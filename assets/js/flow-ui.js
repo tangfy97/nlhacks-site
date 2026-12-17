@@ -32,3 +32,17 @@ export function taskRow({id, label, how, documents, due, links, guide}, checked,
               ${guide ? `<li><a href="#guide/${guide.id}">${text(guide.title.en)} <small>Guide</small></a></li>` : ''}</ul></div>
         </details></div>`;
 }
+
+const officialLink = ({provider, label, url}) =>
+  `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer"><span>${text(label)}</span> <small>${text(provider)} ↗</small></a></li>`;
+
+function tableHtml({title, head, rows}, h) {
+  return `<section><${h}>${text(title)}</${h}><table aria-label="${escapeHTML(title)}"><thead><tr>${head.map(cell => `<th scope="col">${text(cell)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([name, ...cells]) => `<tr><th scope="row">${text(name)}</th>${cells.map(cell => `<td>${text(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
+}
+
+/** The body of every guide. `h` is the heading level for its parts. */
+export const signpostHtml = ({intro, groups, watch, table}, h = 'h2') => `<p class="guide-intro">${text(intro)}</p>
+    ${groups.map(({title, links}) => `<section><${h}>${text(title)}</${h}><ul class="official-links">${links.map(officialLink).join('')}</ul></section>`).join('')}
+    <section class="watch-list"><${h}>Watch out</${h}><ul>${watch.map(item => `<li>${text(item)}</li>`).join('')}</ul></section>
+    ${table ? tableHtml(table, h) : ''}`;

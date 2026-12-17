@@ -138,7 +138,10 @@ body:has(#buy-topic[open]) { overflow:hidden; }
 #buy-topic p { margin:0 0 16px; }
 #buy-topic details { border-top:1px solid var(--line); }
 #buy-topic summary { cursor:pointer; color:var(--link); padding:12px 0; }
-#buy-topic a:not(.term-row) { display:block; padding:8px 0; }
+#buy-topic details a:not(.term-row) { display:block; padding:8px 0; }
+#buy-topic section { margin-bottom:24px; }
+#buy-topic .watch-list h3 { margin-top:0; }
+#buy-topic .guide-checked { color:var(--muted); font-size:.9375rem; }
 
 #guide-body { overflow-wrap:anywhere; }
 .guide-intro { margin-bottom:26px; }

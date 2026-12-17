@@ -8,9 +8,9 @@ An English-language directory for living in the Netherlands. A guide without tex
 - `assets/css/styles.css` holds the design variables and shared styles. `assets/css/buying.css` styles both lists. [DESIGN.md](DESIGN.md) sets the rules for both.
 - `assets/js/dutch.js` lists the Dutch words used inside English copy and marks them for italics.
 - `assets/js/list.js` runs and renders the sentence and the dated list, for moving here and for buying a home. `moving.js` and `buying.js` describe the two for it, with their routes. `answers.js` checks saved answers and `dates.js` calculates deadlines.
-- `assets/js/buying-steps.js` holds the questions, stages, tasks and date rules for buying. `buying-reader.js` renders the guide list and the guide panel. Guide text lives in `buying-articles.js` and `buying-flow.js`.
+- `assets/js/buying-steps.js` holds the questions, stages, tasks and date rules for buying. `buying-reader.js` renders the guide list and the guide panel. `buying-guides.js` holds the guides.
 - `assets/js/moving-tasks.js` holds the same for moving, and `moving-guides.js` its guides. `passports.js` turns a country into the permit rules that apply and `letters.js` explains letters by sender.
-- `assets/js/official.js` holds every official link for living here and every time limit. Tasks and guides refer to them by key.
+- `assets/js/official.js` holds every official link and every time limit, for moving and for buying. Tasks and guides refer to them by key.
 - `assets/js/flow-ui.js` holds the task rows and the list of next tasks.
 - `assets/js/content.js` links topics and guides by stable IDs.
 - `assets/js/glossary.js` builds the A–Z index, cross-links, search and spelling suggestions from existing guide data.
@@ -34,9 +34,9 @@ Use `#glossary`, `#glossary/<letter>` or `#term/<slug>` for Dutch lookup. Press 
 
 ## Publication
 
-A guide for living here has an `intro`, `groups` of official links, up to four warnings in `watch` and, rarely, a `table`. The tests reject amounts, percentages and years in it, and any time limit that does not come from `official.js`. Home-buying guides still use `sections`, `sources` and their own `reviewedOn` date.
+A guide has an `intro`, `groups` of official links, up to four warnings in `watch` and, rarely, a `table`. The tests reject amounts, percentages and years in it, and any time limit that does not come from `official.js`.
 
-`node scripts/check-official.mjs` opens every official page, including those for home buying. It fails when a page is gone or no longer contains the words behind one of our limits. GitHub runs it every Monday (`.github/workflows/official-pages.yml`). When it fails, read the official page, then update `official.js`. Change `checkedOn` only after checking every limit. Pages that refuse scripts are listed, so you can open them yourself.
+`node scripts/check-official.mjs` opens every official page. It fails when a page is gone or no longer contains the words behind one of our limits. GitHub runs it every Monday (`.github/workflows/official-pages.yml`). When it fails, read the official page, then update `official.js`. Change `checkedOn` only after checking every limit. Pages that refuse scripts are listed, so you can open them yourself.
 
 ## Dutch terminology
 

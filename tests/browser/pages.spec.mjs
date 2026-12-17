@@ -7,6 +7,7 @@ const pages = {
   'buying list, everything answered': 'buying/step/5',
   'guide list': 'buying/guides',
   'guide panel': 'guide/buy-21',
+  'guide panel with many links': 'guide/buy-2',
   'guide with a table': 'guide/gp',
   'guide with many links': 'guide/residence-permit',
   'all guides': 'guides',
@@ -49,8 +50,7 @@ for (const [name, hash] of Object.entries(pages)) {
 
     const { violations } = await new AxeBuilder({ page })
       .options({ rules: { 'color-contrast-enhanced': { enabled: true }, 'target-size': { enabled: true },
-        // Axe takes the term links further down the panel for skip links, because every link before them is a # route.
-        ...(hash === 'guide/buy-21' ? { 'skip-link': { enabled: false } } : {}) } })
+      } })
       .analyze();
     const found = violations.map(({ id, help, nodes }) => `${id}: ${help}\n  ` + nodes.slice(0, 4).map(node => node.target + '  ' + node.html.slice(0, 120)).join('\n  '));
     expect(found.join('\n')).toBe('');

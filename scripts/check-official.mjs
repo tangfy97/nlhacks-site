@@ -1,6 +1,5 @@
 // Opens every official page the site sends people to. Fails when a page is gone
 // or no longer states a limit we repeat. Run it with: node scripts/check-official.mjs
-import { readFileSync } from 'node:fs';
 import { limits, links } from '../assets/js/official.js';
 
 const proofs = new Map();
@@ -9,8 +8,6 @@ for (const [key, [text, link, proof]] of Object.entries(limits)) {
   proofs.set(url, [...(proofs.get(url) ?? []), {key, text, proof}]);
 }
 const urls = new Set(Object.values(links).map(([, , url]) => url));
-for (const file of ['buying-articles.js', 'buying-steps.js'])
-  for (const [url] of readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8').matchAll(/https:\/\/[^'"\s]+/g)) urls.add(url);
 
 const plain = html => html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
   .replace(/&nbsp;|&#160;|&#xa0;/gi, ' ').replace(/\s+/g, ' ').toLowerCase();

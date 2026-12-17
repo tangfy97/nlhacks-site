@@ -2,15 +2,7 @@
 // official page: what this is and whether it applies, then links named after
 // the question they answer, then the mistakes that cost money or a right.
 // It does not explain the rules. Links and time limits come from official.js.
-import { checkedOn, limit, official } from './official.js';
-
-const guide = (intro, groups, watch, table) => ({
-  reviewedOn: checkedOn,
-  intro,
-  groups: groups.map(([title, ...keys]) => ({title, links: keys.map(official)})),
-  watch,
-  table,
-});
+import { limit, signpost as guide } from './official.js';
 
 export const guideText = {
   'residence-permit': guide(

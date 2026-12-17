@@ -6,6 +6,7 @@ import { translate } from './i18n.js';
 import { letters as mail } from './letters.js';
 import { escapeHTML } from './html.js';
 import { markDutch } from './dutch.js';
+import { signpostHtml } from './flow-ui.js';
 
 const $ = (selector) => document.querySelector(selector);
 const guideById = new Map(guides.map((guide) => [guide.id, guide]));
@@ -163,22 +164,11 @@ function updateArticleSave(id) {
   $('#article-save').setAttribute('aria-pressed', String(saved));
 }
 
-const officialLink = ({ provider, label, url }) =>
-  `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer"><span>${copy(label)}</span> <small>${copy(provider)} ↗</small></a></li>`;
-
-function tableHtml({ title, head, rows }) {
-  return `<section><h2>${copy(title)}</h2><table aria-label="${escapeHTML(title)}"><thead><tr>${head.map(cell => `<th scope="col">${copy(cell)}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map(([name, ...cells]) => `<tr><th scope="row">${copy(name)}</th>${cells.map(cell => `<td>${copy(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
-}
-
 function renderArticle(id) {
   const guide = guideById.get(id);
   $('#guide-status').textContent = guide.groups ? `Checked ${guide.reviewedOn}` : t('articleNotice');
   $('#guide-body').hidden = !guide.groups;
-  $('#guide-body').innerHTML = guide.groups ? `<p class="guide-intro">${copy(guide.intro)}</p>
-    ${guide.groups.map(({ title, links }) => `<section><h2>${copy(title)}</h2><ul class="official-links">${links.map(officialLink).join('')}</ul></section>`).join('')}
-    <section class="watch-list"><h2>Watch out</h2><ul>${guide.watch.map(item => `<li>${copy(item)}</li>`).join('')}</ul></section>
-    ${guide.table ? tableHtml(guide.table) : ''}` : '';
+  $('#guide-body').innerHTML = guide.groups ? signpostHtml(guide) : '';
   $('#guide-terms').innerHTML = termRows(guideTerms.get(id));
   $('#related-list').innerHTML = guideLinks(guides.filter(item => item.topic === guide.topic && item.id !== id));
   updateArticleSave(id);

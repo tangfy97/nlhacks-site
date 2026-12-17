@@ -1,11 +1,19 @@
 // Everything that can go out of date lives here: the official pages that the
-// moving guides and tasks send people to, and the few limits we state ourselves.
+// guides and tasks send people to, and the few limits we state ourselves.
 // Amounts, rates and income limits are never copied. We link to them instead.
 export const checkedOn = '17 December 2026';
 
 const rijk = 'https://www.rijksoverheid.nl/';
 const tax = 'https://www.belastingdienst.nl/wps/wcm/connect/';
 const ind = 'https://ind.nl/en/';
+const buy = rijk + 'themas/bouwen-en-wonen/huis-kopen/vraag-en-antwoord/huis-kopen/';
+const home = tax + 'nl/koopwoning/content/';
+const transferTax = tax + 'bldcontentnl/belastingdienst/prive/woning/overdrachtsbelasting/';
+const notaris = 'https://www.notaris.nl/wonen/';
+const kadaster = 'https://www.kadaster.nl/producten/woning/';
+const wijzer = 'https://www.wijzeringeldzaken.nl/';
+const afm = 'https://www.afm.nl/nl-nl/consumenten/themas/hypotheken/';
+
 export const links = {
   // Tasks, and the guides behind them
   permits: ['IND', 'All residence permits', ind + 'residence-permits'],
@@ -66,9 +74,104 @@ export const links = {
   holiday: ['IND', 'Working holiday permit', ind + 'residence-permits/au-pair-and-exchange/residence-permit-working-holiday'],
   company: ['KVK', 'Register your business', 'https://www.kvk.nl/en/registration/'],
 
-  // Buying a home. Its other links are in buying-steps.js and buying-articles.js.
-  cooling: ['Rijksoverheid', 'Cooling-off period', rijk + 'themas/werk/werkloos-worden/vraag-en-antwoord/huis-kopen/hoeveel-bedenktijd-heb-ik-na-het-kopen-van-een-woning'],
-  equity: ['Belastingdienst', 'Home equity', 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/woning/eigen-woning/u-verkoopt-een-huis/bijleenregeling/wanneer-geldt-bijleenregeling/wanneer-geldt-bijleenregeling'],
+  // Buying a home
+  buyPlan: ['Rijksoverheid', 'Checklist for buying a home', buy + 'checklist-woning-kopen'],
+  borrow: ['Rijksoverheid', 'How much you can borrow', buy + 'maximaal-bedrag-lenen-koopwoning'],
+  incomeTool: ['Wijzer in geldzaken', 'Income you need for a price', wijzer + 'rekenhulpen/bereken-hoeveel-je-moet-verdienen-om-een-huis-te-kopen/'],
+  borrowMonthly: ['Wijzer in geldzaken', 'Loan that fits your monthly budget', wijzer + 'rekenhulpen/rekenhulp-maximale-hypotheek-op-basis-van-maandlasten/'],
+  greenLoan: ['Rijksoverheid', 'Borrow more to save energy', buy + 'hogere-hypotheek-energiebesparende-maatregelen'],
+  flexIncome: ['AFM', 'If you have no permanent job', afm + 'hypotheek-betalen'],
+  rentOrBuy: ['Wijzer in geldzaken', 'Renting and buying compared', wijzer + 'verhuizen-en-wonen/checklist-woning-huren-of-kopen/'],
+  buyCosts: ['Rijksoverheid', 'Costs of buying and owning', buy + 'met-welke-kosten-krijg-ik-te-maken-als-ik-een-huis-koop'],
+  costTool: ['Wijzer in geldzaken', 'Work out your buying costs', wijzer + 'rekenhulpen/rekenhulp-kosten-koper/'],
+  security: ['Notaris.nl', 'Deposit and bank guarantee', notaris + 'een-woning-kopen/kosten-en-financiering/'],
+
+  // Papers and people
+  credit: ['BKR', 'View your credit record', 'https://www.mijnkredietregistratie.nl/en'],
+  creditCard: ['BKR', 'Credit record without a Dutch bank card', 'https://www.mijnkredietregistratie.nl/en/frequently-asked-questions/log-in/how-do-i-request-my-credit-summary-if-i-dont-have-a-bank-card'],
+  creditEffect: ['BKR', 'How your record affects a loan', 'https://www.mijnkredietregistratie.nl/en/frequently-asked-questions/your-registration-with-bkr/will-my-credit-registration-affect-my-new-loan-applications'],
+  duo: ['DUO', 'Get a student debt statement', 'https://duo.nl/particulier/studieschuld-terugbetalen/overzicht-studieschuld.jsp'],
+  studentDebt: ['Rijksoverheid', 'How a student debt counts', buy + 'hoe-zwaar-telt-mijn-studieschuld-mee-voor-mijn-hypotheek'],
+  studentTool: ['Wijzer in geldzaken', 'Work out the effect of a student debt', wijzer + 'rekenhulpen/rekenhulp-studieschuld-maximale-hypotheek/'],
+  wages: ['UWV', 'Download your employment record', 'https://www.uwv.nl/nl/arbeidsverleden-loongegevens/verzekeringsbericht'],
+  employer: ['NHG', 'Download the employer statement', 'https://www.nhg.nl/het-krijgen-van-nhg/werkgeversverklaring-nhg/'],
+  employerNot: ['NHG', 'When you do not need an employer statement', 'https://www.nhg.nl/faq/inkomensbepaling-loondienst/is-een-werkgeversverklaring-bij-een-inkomensbepaling-loondienst-verplicht/'],
+  adviser: ['AFM', 'What an adviser has to tell you', 'https://www.afm.nl/en/consumenten/themas/financieel-advies'],
+  compare: ['AFM', 'Compare advice and fees', 'https://www.afm.nl/en/consumenten/themas/financieel-advies/vergelijkingskaart'],
+  afm: ['AFM', 'Check an adviser’s licence', 'https://www.afm.nl/en/sector/registers/vergunningenregisters'],
+  notary: ['Notaris.nl', 'Find a notary by postcode', 'https://particulieren.notaris.nl/notariszoeker'],
+  interpreter: ['Bureau Wbtv', 'Find a sworn interpreter', 'https://www.bureauwbtv.nl/tolk-vertaler-zoeken/'],
+  together: ['Notaris.nl', 'Buying together', notaris + 'een-woning-kopen/samen-een-huis-kopen/'],
+  partnership: ['Notaris.nl', 'Agreements if you live together', 'https://www.notaris.nl/samen-verder/samenwonen/'],
+  familyAgree: ['Notaris.nl', 'Terms for a family loan', notaris + 'een-woning-kopen/familiehypotheek/'],
+
+  // Guarantees and kinds of mortgage
+  nhg: ['Rijksoverheid', 'What NHG does if you cannot pay', buy + 'nationale-hypotheek-garantie-nhg'],
+  nhgEnglish: ['NHG', 'The guarantee explained in English', 'https://www.nhg.nl/english-summary/'],
+  nhgLimit: ['Rijksoverheid', 'NHG price limit and fee', buy + 'maximaal-bedrag-hypotheek-ngh'],
+  nhgPermit: ['NHG', 'NHG with a temporary permit', 'https://www.nhg.nl/faq/de-klant/er-is-sprake-van-een-tijdelijke-verblijfsvergunning-komt-de-klant-dan-toch-in-aanmerking-voor-nhg/'],
+  svn: ['SVn', 'Starter loans by municipality', 'https://www.svn.nl/starterslening/'],
+  mortgageChoice: ['Wijzer in geldzaken', 'Choosing a mortgage', wijzer + 'Hypotheek/checklist-hypotheek/'],
+  fixedRate: ['AFM', 'Fixed rates, and taking yours with you', afm + 'hypotheekrente'],
+  interestOnly: ['AFM', 'Interest-only mortgages', afm + 'aflossingsvrije-hypotheek'],
+  refinance: ['AFM', 'What switching costs', afm + 'oversluiten'],
+  earlyFee: ['AFM', 'How the fee is worked out', afm + 'vervroegd-aflossen'],
+  switchQuestions: ['Wijzer in geldzaken', 'Questions before you switch', wijzer + 'Hypotheek/hypotheek-oversluiten/'],
+
+  // Tax
+  transferTax: ['Belastingdienst', 'Transfer tax rates', transferTax + 'tarieven_overdrachtsbelasting/het_tarief_van_de_overdrachtbelasting'],
+  taxBase: ['Belastingdienst', 'Value you pay transfer tax on', transferTax + 'over_welk_bedrag_betaalt_u_overdrachtsbelasting'],
+  exemption: ['Belastingdienst', 'Exemption for buyers under 35', transferTax + 'startersvrijstelling/'],
+  exemptionForm: ['Belastingdienst', 'Get the exemption declaration', tax + 'bldcontentnl/themaoverstijgend/programmas_en_formulieren/verklaring-overdrachtsbelasting-startersvrijstelling'],
+  equity: ['Belastingdienst', 'When the equity rule applies', tax + 'bldcontentnl/belastingdienst/prive/woning/eigen-woning/u-verkoopt-een-huis/bijleenregeling/wanneer-geldt-bijleenregeling/wanneer-geldt-bijleenregeling'],
+  equityTool: ['Belastingdienst', 'Work out your equity', home + 'ik-verkoop-mijn-huis-wanneer-geldt-de-bijleenregeling'],
+  twoHomes: ['Belastingdienst', 'If you own two homes for a while', home + 'tijdelijk-2-woningen-renteaftrek'],
+  taxChecklist: ['Belastingdienst', 'Make your own tax checklist', home + 'hulpmiddel-checklist-eigen-woning'],
+  interest: ['Belastingdienst', 'When interest is deductible', home + 'hypotheekrente-aftrekken'],
+  deductRate: ['Rijksoverheid', 'Highest deduction rate', buy + 'hypotheekrenteaftrek'],
+  deductCosts: ['Belastingdienst', 'Costs you can deduct', home + 'eigen-woning-aftrekbare-kosten'],
+  homeValue: ['Belastingdienst', 'Amount added to your income', home + 'hoe-werkt-eigenwoningforfait'],
+  buildAccount: ['Belastingdienst', 'Interest while your home is built', home + 'wat-aftrekken-met-nieuwbouwdepot'],
+  renovationAccount: ['Belastingdienst', 'Interest on money for renovations', home + 'wat-aftrekken-met-verbouwingsdepot'],
+  switchTax: ['Belastingdienst', 'Switching costs you can deduct', home + 'oversluitkosten-aftrekken'],
+  secondHome: ['Belastingdienst', 'Second homes in your tax return', tax + 'bldcontentnl/belastingdienst/prive/vermogen_en_aanmerkelijk_belang/vermogen/wat_zijn_uw_bezittingen_en_schulden/uw_bezittingen/2e_woning'],
+  gift: ['Belastingdienst', 'When you pay gift tax', tax + 'nl/schenken/content/ik-krijg-een-schenking-betaal-ik-schenkbelasting'],
+  giftParents: ['Belastingdienst', 'What parents can give tax-free', tax + 'nl/schenken/content/hoeveel-mag-ik-mijn-kind-belastingvrij-schenken'],
+  familyLoan: ['Belastingdienst', 'Interest on a family loan', home + 'renteaftrek-hypotheek-lening-eigen-woning-familie-bv-buitenlandse-bank'],
+
+  // The home and its address
+  bid: ['Notaris.nl', 'What to check before you bid', notaris + 'een-woning-kopen/een-bod-uitbrengen/'],
+  sellerDuty: ['Notaris.nl', 'What the seller has to tell you', notaris + 'een-woning-verkopen/informatieplicht-verkoper/'],
+  prices: ['Kadaster', 'Order local sale prices (paid)', kadaster + 'koopsominformatie'],
+  value: ['Kadaster', 'Ways to estimate a home’s value', 'https://www.kadaster.nl/situaties/woning/waarde-woning'],
+  woz: ['WOZ-waardeloket', 'Look up the WOZ value', 'https://www.wozwaardeloket.nl/'],
+  label: ['Energielabel', 'Look up an energy label', 'https://www.energielabel.nl/woningen/zoek-je-energielabel/'],
+  labelWhat: ['Government.nl', 'What an energy label shows', 'https://www.government.nl/themes/building-and-housing/energy-performance-certificates-for-homes-and-buildings'],
+  foundation: ['KCAF', 'Kinds of foundation survey', 'https://www.kcaf.nl/funderingsrisico-onderzoeken'],
+  foundationSigns: ['KCAF', 'Signs of foundation trouble', 'https://www.kcaf.nl/kennisbank/signalen-verzakking'],
+  foundationLoan: ['Rijksoverheid', 'Loan for foundation repairs', buy + 'kan-ik-een-lening-krijgen-voor-herstel-van-de-fundering-van-mijn-huis'],
+  soil: ['Bodemloket', 'Soil reports on a map', 'https://www.bodemloket.nl/kaart'],
+  flood: ['Overstroom ik?', 'How high water can get', 'https://www.overstroomik.nl/'],
+  planning: ['Omgevingsloket', 'Planning rules on a map', 'https://omgevingswet.overheid.nl/regels-op-de-kaart/'],
+  easements: ['Kadaster', 'Search for rights of way (paid)', kadaster + 'erfdienstbaarhedenonderzoek'],
+  lease: ['Notaris.nl', 'What leasehold means for you', notaris + 'een-woning-kopen/woning-met-erfpacht/'],
+  leaseDeed: ['Kadaster', 'Order the leasehold deed (paid)', 'https://www.kadaster.nl/producten/akte-en-onderzoek/akte-erfpacht-opvragen'],
+  flat: ['Notaris.nl', 'Buying an apartment', notaris + 'een-woning-kopen/appartement-kopen/'],
+  vve: ['Rijksoverheid', 'How an owners’ association works', buy + 'wat-houdt-een-vereniging-van-eigenaars-vve-in'],
+  vveReserve: ['Rijksoverheid', 'Savings the association must have', buy + 'vve-geld-reserveren-groot-onderhoud'],
+  newBuild: ['Notaris.nl', 'Buying a new build', notaris + 'een-woning-kopen/nieuwbouwwoning-kopen/'],
+  localRules: ['Volkshuisvesting Nederland', 'Rules against buying to let', 'https://www.volkshuisvestingnederland.nl/onderwerpen/opkoopbescherming'],
+  letting: ['Rijksoverheid', 'What to arrange before you let', rijk + 'themas/bouwen-en-wonen/woning-verhuren/woning-verhuren-wat-moet-ik-regelen'],
+  letFlat: ['Rijksoverheid', 'Letting an apartment', buy + 'mag-ik-mijn-appartement-verhuren'],
+
+  // From the agreement to the keys
+  agreement: ['Notaris.nl', 'Check the purchase agreement', notaris + 'een-woning-kopen/het-koopcontract/'],
+  cooling: ['Rijksoverheid', 'Cooling-off period', buy + 'hoeveel-bedenktijd-heb-ik-na-het-kopen-van-een-woning'],
+  afterSigning: ['Notaris.nl', 'What to arrange after signing', notaris + 'een-woning-kopen/vervolgstappen-na-koopcontract/'],
+  appointment: ['Notaris.nl', 'Your appointment at the notary', notaris + 'een-woning-kopen/afspraak-bij-de-notaris/'],
+  registered: ['Kadaster', 'How you are registered as the owner', 'https://www.kadaster.nl/situaties/regelen-via-de-notaris/akte-inschrijven-bij-koop-van-een-huis'],
+  afterBuying: ['Notaris.nl', 'Hidden defects after the purchase', notaris + 'een-woning-kopen/na-de-koop/'],
+  insurance: ['Wijzer in geldzaken', 'Building and contents insurance', wijzer + 'verhuizen-en-wonen/woonhuis-en-inboedelverzekering/'],
 
   // Only used in guides and letters
   euStay: ['IND', 'Staying with an EU, EEA or Swiss passport', ind + 'residence-permits/eu-eea-or-swiss-citizens/staying-in-the-netherlands-as-an-eu-eea-or-swiss-citizen'],
@@ -135,6 +238,15 @@ export const links = {
 };
 
 export const official = key => { const [provider, label, url] = links[key]; return {provider, label, url}; };
+
+/** A guide: what this is, official links by question, then what to watch out for. */
+export const signpost = (intro, groups, watch, table) => ({
+  reviewedOn: checkedOn,
+  intro,
+  groups: groups.map(([title, ...keys]) => ({title, links: keys.map(official)})),
+  watch,
+  table,
+});
 
 // A limit stays only if missing it costs someone money or a right. Each has the
 // official page that states it and the words to look for there, so

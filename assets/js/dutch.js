@@ -2,10 +2,10 @@
 // them in italics and marks the language, so readers and screen readers can tell.
 export const dutchWords = [
   // Names
-  'Belastingdienst', 'Betaalvereniging Nederland', 'De Nederlandsche Bank', 'Dienst Toeslagen', 'Fraudehelpdesk', 'Huurcommissie', 'Juridisch Loket', 'Kadaster', 'Mijn toeslagen', 'Regionale Belasting Groep', 'Zorginstituut', 'Notaris.nl', 'Omgevingsloket', 'Overheid.nl', 'Rijksoverheid', 'Staatscourant', 'Wijzer in geldzaken',
+  'Belastingdienst', 'Betaalvereniging Nederland', 'De Nederlandsche Bank', 'Dienst Toeslagen', 'Fraudehelpdesk', 'Huurcommissie', 'Juridisch Loket', 'Kadaster', 'Mijn toeslagen', 'Regionale Belasting Groep', 'Zorginstituut', 'Notaris.nl', 'Omgevingsloket', 'Overheid.nl', 'Rijksoverheid', 'Staatscourant', 'Wijzer in geldzaken', 'Bodemloket', 'Bureau Wbtv', 'Energielabel', 'Overstroom ik?', 'Volkshuisvesting Nederland', 'WOZ-waardeloket',
   'Mijn DUO', 'Mijn UWV', 'Regels op de kaart', 'Persoonlijke gegevens', 'Inkomensbepaling Loondienst', 'Nationale Hypotheek Garantie', 'Opiumwet',
   // Abbreviations
-  'AFM', 'BKR', 'BSN', 'DigiD', 'DUO', 'NHG', 'SVn', 'UWV', 'VvE',
+  'AFM', 'BKR', 'KCAF', 'WOZ', 'BSN', 'DigiD', 'DUO', 'NHG', 'SVn', 'UWV', 'VvE',
   'BPM', 'BRP', 'CAK', 'GGD', 'GVVA', 'IND', 'KvK', 'LRK', 'MVV', 'NVWA', 'RDW', 'RIVM', 'RNI', 'RVO', 'RvIG', 'SVB', 'TWV', 'UBN',
   // Words for living here
   'afvalstoffenheffing', 'basisbetaalrekening', 'briefadres', 'eigen risico', 'huisarts', 'huisartsenpost', 'huurtoeslag', 'kinderbijslag',
@@ -17,7 +17,7 @@ export const dutchWords = [
   'k.k.', 'koop-/aannemingsovereenkomst', 'koopovereenkomst', 'kosten koper', 'leveringsakte', 'lijst van zaken', 'lineaire hypotheek',
   'meerjarenonderhoudsplan', 'nota van afrekening', 'notaris', 'omgevingsplan', 'ontbindende voorwaarden', 'opkoopbescherming', 'opstalverzekering',
   'overbruggingshypotheek', 'overdrachtsbelasting', 'splitsingsakte', 'starterslening', 'startersvrijstelling', 'taxatie', 'te voldoen',
-  'vereniging van eigenaars', 'vergelijkingskaart', 'verhuizing doorgeven', 'vragenlijst', 'vrij op naam', 'waarborgsom', 'werkgeversverklaring',
+  'vereniging van eigenaars', 'vergelijkingskaart', 'verhuizing doorgeven', 'vragenlijst', 'voorlopig koopcontract', 'vrij op naam', 'waarborgsom', 'werkgeversverklaring',
 ];
 const escape = word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const forms = dutchWords.flatMap(word => /^[a-z]/.test(word) ? [word, word[0].toUpperCase() + word.slice(1)] : [word]);

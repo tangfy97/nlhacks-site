@@ -7,13 +7,15 @@ import { allTasks, chips, dueDate, movingStages, otherDates, questions, stages, 
 import { limits, links } from '../assets/js/official.js';
 import { plan, renderList, renderSentence, when } from '../assets/js/list.js';
 import { moving, movingRoute } from '../assets/js/moving.js';
-import { buyingStages } from '../assets/js/buying-steps.js';
+import { allTasks as buyingTasks } from '../assets/js/buying-steps.js';
 import { countries, group } from '../assets/js/passports.js';
 import { guideText } from '../assets/js/moving-guides.js';
+import { buyingText } from '../assets/js/buying-guides.js';
 import { guides } from '../assets/js/content.js';
 
 const ids = answers => movingStages(answers).flatMap(stage => stage.tasks.map(task => task.id));
 const find = (answers, id) => movingStages(answers).flatMap(stage => stage.tasks).find(task => task.id === id);
+const allText = {...guideText, ...buyingText};
 const guideIds = new Set(guides.map(guide => guide.id));
 const everything = chips.items.map(item => item.id);
 
@@ -171,14 +173,15 @@ test('every letter explains itself and leads somewhere', () => {
   for (const {id, meaning, how, links, guide} of letters) assert(meaning && how && links.length && guideIds.has(guide), id);
 });
 
-test('guides for living here point to official pages', () => {
-  for (const [id, guide] of Object.entries(guideText)) {
-    assert(guideIds.has(id), id);
+test('guides point to official pages', () => {
+  for (const id of Object.keys(guideText)) assert(guideIds.has(id), id);
+  for (const [id, guide] of Object.entries(allText)) {
     assert(guide.reviewedOn && guide.intro && guide.watch.length, id);
     for (const {title, links} of guide.groups) {
       assert(title && links.length, id);
-      assert.equal(new Set(links.map(link => link.url)).size, links.length, id);
     }
+    const urls = guide.groups.flatMap(({links}) => links.map(link => link.url));
+    assert.equal(new Set(urls).size, urls.length, id + ' repeats a link');
     if (guide.table) assert(guide.table.rows.every(row => row.length === guide.table.head.length), id);
   }
   for (const guide of guides.filter(guide => guide.topic !== 'mortgage')) assert(guideText[guide.id], guide.id);
@@ -186,12 +189,12 @@ test('guides for living here point to official pages', () => {
 
 // The site guides people to the right page. It does not copy what is on it.
 test('guides stay short and copy no amounts, rates or years', () => {
-  for (const [id, {intro, watch, table}] of Object.entries(guideText)) {
+  for (const [id, {intro, watch, table}] of Object.entries(allText)) {
     const words = [intro, ...watch, ...(table?.rows.flat() ?? [])].join(' ').split(/\s+/).length;
     assert(words <= 130, `${id} has ${words} words. Link to the official page instead of explaining it.`);
     assert(watch.length <= 4, `${id} has more than four warnings`);
   }
-  for (const file of ['moving-guides.js', 'moving-tasks.js', 'buying-steps.js', 'letters.js']) {
+  for (const file of ['moving-guides.js', 'buying-guides.js', 'moving-tasks.js', 'buying-steps.js', 'letters.js']) {
     const source = readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8').replace(/30%( ruling|-regeling)/g, '');
     assert.deepEqual(source.match(/€\s?\d[\d.,]*|\d\s?%|\b20\d\d\b/g) ?? [], [], `${file}: link to the official page instead`);
     assert.deepEqual(source.match(/\b(\d+|one|two|three|four|five|six|eight|twelve) (day|week|month|year)s?\b/gi) ?? [], [], `${file}: put time limits in official.js`);
@@ -199,9 +202,9 @@ test('guides stay short and copy no amounts, rates or years', () => {
 });
 
 test('every official link and limit is used, and every limit names its source', () => {
-  const used = new Set([...Object.values(guideText).flatMap(guide => guide.groups.flatMap(group => group.links)),
-    ...letters.flatMap(letter => letter.links), ...buyingStages({history: 'now'}).flatMap(s => s.tasks.flatMap(t => t.links)), ...[...everyAnswer()].flatMap(a => movingStages(a).flatMap(s => s.tasks.flatMap(t => t.links)))].map(link => link.url));
-  const source = ['moving-guides.js', 'moving-tasks.js', 'letters.js', 'passports.js', 'buying-steps.js'].map(file => readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8')).join();
+  const used = new Set([...Object.values(allText).flatMap(guide => guide.groups.flatMap(group => group.links)),
+    ...letters.flatMap(letter => letter.links), ...buyingTasks.flatMap(task => task.links), ...[...everyAnswer()].flatMap(a => movingStages(a).flatMap(s => s.tasks.flatMap(t => t.links)))].map(link => link.url));
+  const source = ['moving-guides.js', 'moving-tasks.js', 'letters.js', 'passports.js', 'buying-steps.js', 'buying-guides.js'].map(file => readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8')).join();
   for (const [key, [provider, label, url]] of Object.entries(links)) {
     assert(provider && label && url.startsWith('https://'), key);
     assert(used.has(url) || Object.values(limits).some(limit => limit[1] === key), `${key} is not used`);

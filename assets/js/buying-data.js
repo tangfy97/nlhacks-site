@@ -1,5 +1,5 @@
-import { articlesByRef } from './buying-articles.js';
-// Stable research IDs. Only reviewed entries have article bodies.
+import { buyingText } from './buying-guides.js';
+// Stable research IDs. The text of each guide is in buying-guides.js.
 export const vocabulary = {
   "TERM-OVB": { nl: "Overdrachtsbelasting (OVB)", en: "Property transfer tax" },
   "TERM-STARTERSVRIJSTELLING": { nl: "Startersvrijstelling", en: "Transfer tax exemption for buyers under 35" },
@@ -105,7 +105,7 @@ export const buyingGuides = [
   { id: "buy-35", ref: "ART-035", title: { en: "Home insurance" }, dutch: "Woonverzekeringen", termIds: ["TERM-OPSTAL", "TERM-VVE"] },
   { id: "buy-36", ref: "ART-036", title: { en: "Regional differences" }, dutch: "Regionale verschillen", termIds: ["TERM-ERFPACHT", "TERM-OPKOOPBESCHERMING", "TERM-NOTARIS"] },
 ].map(guide => ({
-  ...guide, ...articlesByRef[guide.ref], topic: 'mortgage',
+  ...guide, ...buyingText[guide.ref], topic: 'mortgage',
   keywords: 'buy house property ' + (guide.id === 'mortgage' ? 'hypotheek loan borrowing' : ''),
   terms: guide.termIds.map(id => vocabulary[id]).filter(term => term.nl !== guide.dutch),
 }));

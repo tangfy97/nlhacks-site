@@ -71,9 +71,9 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 - **Chip** (`.chip`): a small option with its native checkbox or radio, for choosing from a short set. Selected means an orange border, `--lead` background, heavier text and the native mark.
 - **Task row** (`.task`): a checkbox and an expandable title. One task is open at a time. The body holds what to do, what to prepare, official links, then one guide. The title has its date beside it, or below it on phones. The first official link is the orange button of the open task.
 - **Next tasks** (`.gap-list`): on the homepage, the task and, at the end of the row, its deadline. On phones that moves under the task.
-- **Signpost guide** (living here): two or three sentences on what it is and whether it applies, rows of official links, then at most four warnings under “Watch out”. The first official link shows on the first screen of a phone. At most 130 words besides the links.
+- **Signpost guide** (every guide): two or three sentences on what it is and whether it applies, rows of official links, then at most four warnings under “Watch out”. The first official link shows on the first screen of a phone. At most 130 words besides the links.
 - **Official link row** (`.official-links`): a label that names the visitor’s question, then the organisation and ↗. Group the rows once there are more than five.
-- **Guide panel** (`#buy-topic`): slides in from the right over the current page. Closing returns to the same place and focus.
+- **Guide panel** (`#buy-topic`): shows a signpost guide about buying a home, then its Dutch words and the other guides of that stage. It slides in from the right over the current page. Closing returns to the same place and focus.
 - **Icons**: inline SVG, line style, `currentColor`. No emoji and no icon library.
 
 ## Page rules
