@@ -40,16 +40,19 @@ export function taskRow({id, label, how, documents, due, links, guide}, checked,
         </details></div>`;
 }
 
-const officialLink = item =>
-  `<li><a ${outside(item)}><span>${text(item.label)}</span> ${source(item)}</a></li>`;
+const officialLink = item => item.company
+  ? `<li><a ${outside(item)}><span>${text(item.provider)}</span> <small>${text(item.label)}${item.lang === 'nl' ? ', in Dutch' : ''} ↗</small></a></li>`
+  : `<li><a ${outside(item)}><span>${text(item.label)}</span> ${source(item)}</a></li>`;
 
-function tableHtml({title, head, rows}, h) {
-  return `<section><${h}>${text(title)}</${h}><table aria-label="${escapeHTML(title)}"><thead><tr>${head.map(cell => `<th scope="col">${text(cell)}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map(([name, ...cells]) => `<tr><th scope="row">${text(name)}</th>${cells.map(cell => `<td>${text(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
+// A table of figures ends with the pages that state them.
+function tableHtml({title, head, rows, source: from = []}, h) {
+  return `<section><${h}>${text(title)}</${h}><table ${from.length ? 'class="figures" ' : ''}aria-label="${escapeHTML(title)}"><thead><tr>${head.map(cell => `<th scope="col">${text(cell)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([name, ...cells]) => `<tr><th scope="row">${text(name)}</th>${cells.map(cell => `<td>${text(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    ${from.length ? `<p class="table-source">Source: ${from.map(item => `<a ${outside(item)}>${text(item.label)} ${source(item)}</a>`).join(' · ')}</p>` : ''}</section>`;
 }
 
 /** The body of every guide. `h` is the heading level for its parts. */
-export const signpostHtml = ({intro, groups, watch, table}, h = 'h2') => `<p class="guide-intro">${text(intro)}</p>
+export const signpostHtml = ({intro, groups, watch, tables = []}, h = 'h2') => `<p class="guide-intro">${text(intro)}</p>
     ${groups.map(({title, links}) => `<section><${h}>${text(title)}</${h}><ul class="official-links">${links.map(officialLink).join('')}</ul></section>`).join('')}
     <section class="watch-list"><${h}>Watch out</${h}><ul>${watch.map(item => `<li>${text(item)}</li>`).join('')}</ul></section>
-    ${table ? tableHtml(table, h) : ''}`;
+    ${tables.map(table => tableHtml(table, h)).join('')}`;

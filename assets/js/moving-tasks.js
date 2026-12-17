@@ -116,7 +116,7 @@ export function movingStages(answers = {}) {
       home === 'host' ? 'Your host’s signed consent and a copy of their ID.' : 'Purchase deed.', ['brp'], 'bsn')
       : task('home', 'Find a home', 'Start early',
         'Ask your employer or university for help first. Before you pay, check who owns the home, whether you can register there and what the rent includes.',
-        'Budget, moving date and proof of income.', [reason === 'study' && 'studentHome', 'rentSteps', 'owner'], 'renting'),
+        'ID, your contract or a werkgeversverklaring (employer’s statement), recent payslips or bank statements, and a reference from your last landlord.', [reason === 'study' && 'studentHome', 'rentSteps', 'owner'], 'renting'),
     task('budget', 'Set money aside for the first month', 'Before you travel',
       home === 'host' || home === 'own' ? 'Plan for travel, insurance and local taxes. Your first salary may arrive weeks after you do.'
         : `Plan for the first rent and a deposit of up to ${limit.deposit}, plus travel, furniture and insurance. Your first salary may arrive weeks after you do.`,
@@ -157,8 +157,8 @@ export function movingStages(answers = {}) {
       'Many nationalities are exempt. If yours is not, book with the GGD (public health service).',
       'Passport, permit and the TB form from your application.', ['tb'], 'residence-permit'),
     (!short || employed) && task('bank', 'Choose a bank account', 'Before your first salary or rent payment',
-      'A euro account from another EU country works for salary and rent. For a Dutch account, check first whether the bank needs your BSN.',
-      'ID, Dutch address and BSN if you have it.', ['iban', 'basicAccount'], 'bank-account'),
+      'Some banks open an account in their app before you have a BSN, if you hand it in later. A euro account from another EU country also works for salary and rent.',
+      'Passport or ID card, residence permit if you have one, Dutch address and BSN if you have it.', ['iban', 'basicAccount'], 'bank-account'),
     brings('car') && task('car', 'Register your car', 'Before you drive it here',
       'Once you live here, you usually cannot drive with foreign plates. Apply for any tax exemption before the RDW inspects the car.',
       'Original registration papers, ID and proof of insurance.', ['plates', 'carImport', 'carTax'], 'car'),

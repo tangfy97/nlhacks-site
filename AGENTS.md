@@ -13,7 +13,10 @@ Read before you change anything:
 A signpost, not an encyclopedia. It tells people what they need, when and where to arrange it, then sends them to the official page. The official page explains the rules.
 
 - Write only what official sites do not: the order of things, which organisation to go to, the Dutch words and the mistakes that cost money or a right.
-- Do not copy amounts, rates, income limits or lists of exceptions. Link to the page that keeps them up to date, and avoid links to one year's news or form.
+- Give the figures people ask for most: salary limits for permits, tax rates, the minimum wage and tax-free allowances. Each lives in `figures` in `assets/js/official.js` with its year and the official page that states it, and shows in a table with that page under it. Do not copy anything else: fees, benefit amounts and lists of exceptions stay on the official page.
+- Update the figures every 1 December, or as soon as the new year's figure is published. `node scripts/check-official.mjs` lists the ones that are due. Never guess a figure that is not published yet: keep the old one with its year.
+- Name companies (banks, rental sites) only with a link to their own page, which must state what the link says. List them alphabetically, never rank them, and write no prices for them. Comparison sites count as companies.
+- Our own app MaskCopy (`maskcopy` in `official.js`) may appear where people send copies of their ID. Its label always says it is ours.
 - A time limit stays only if missing it costs someone something. Links and limits for moving live in `assets/js/official.js`, nowhere else. Show a date only when we know the day its limit starts.
 
 ## Rules that are easy to miss

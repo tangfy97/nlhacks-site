@@ -1,6 +1,8 @@
 // Everything that can go out of date lives here: the official pages that the
-// guides and tasks send people to, and the few limits we state ourselves.
-// Amounts, rates and income limits are never copied. We link to them instead.
+// guides and tasks send people to, the few limits we state ourselves, and the
+// figures people ask for most: salary limits, tax rates and tax-free allowances.
+// Each figure names its year and the page that states it, and is checked again
+// every 1 December. Companies are named only with a link to their own page.
 export const checkedOn = '17 December 2026';
 
 const rijk = 'https://www.rijksoverheid.nl/';
@@ -413,6 +415,50 @@ export const links = {
   voteProxy: ['Government.nl', 'Let someone vote for you', faq + 'elections/can-i-let-someone-else-cast-my-vote-for-me'],
   leaveList: ['NetherlandsWorldwide', 'Checklist for moving abroad', 'https://www.netherlandsworldwide.nl/moving-abroad'],
   leavePermit: ['IND', 'If you have a permit', ind + 'end-of-your-stay-in-the-netherlands/leaving-the-netherlands'],
+
+  // Pages that state a yearly figure. Their address may carry the year.
+  sponsors: ['IND', 'Public register of recognised sponsors', ind + 'public-register-recognised-sponsors'],
+  taxRates: ['Belastingdienst', 'Income tax rates', tax + 'nl/voorlopige-aanslag/content/voorlopige-aanslag-tarieven-en-heffingskortingen', 'nl'],
+  travelAllowance: ['Belastingdienst', 'Tax-free travel allowance', tax + 'bldcontentnl/belastingdienst/prive/auto_en_vervoer/u_reist_naar_uw_werk/eigen_vervoer/u_reist_met_eigen_vervoer_naar_uw_werk', 'nl'],
+  payrollTables: ['Belastingdienst', 'Payroll tax figures for the year (PDF)', 'https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2027-lh2091b71fd.pdf', 'nl'],
+  minimumWageNow: ['Rijksoverheid', 'Minimum wage this year', rijk + 'themas/werk/minimumloon/bedragen-minimumloon/bedragen-minimumloon-2027', 'nl'],
+  holidayPayRule: ['Rijksoverheid', 'How much holiday pay you get', rijk + 'themas/werk/vakantiedagen-en-vakantiegeld/vakantiegeld/vraag-en-antwoord/vakantiedagen-en-vakantiegeld/hoe-hoog-is-mijn-vakantiegeld', 'nl'],
+  chain: ['Rijksoverheid', 'When a temporary contract becomes permanent', rijk + 'themas/werk/arbeidsovereenkomst-en-cao/plannen-kabinet-voor-meer-balans-tussen-vast-werk-en-flexwerk/vraag-en-antwoord/arbeidsovereenkomst-en-cao/wanneer-verandert-mijn-tijdelijke-arbeidscontract-in-een-vast-contract', 'nl'],
+  trial: ['Rijksoverheid', 'How long a trial period lasts', rijk + 'themas/werk/arbeidsovereenkomst-en-cao/vraag-en-antwoord/arbeidsovereenkomst-en-cao/hoelang-duurt-een-proeftijd', 'nl'],
+  endTemp: ['Rijksoverheid', 'Payment when a temporary contract is not renewed', rijk + 'documenten/vraag-en-antwoord/ontslag/moet-ik-als-werkgever-ook-een-transitievergoeding-betalen-als-ik-een-tijdelijk-contract-niet-verleng', 'nl'],
+  agentFees: ['Volkshuisvesting Nederland', 'Who pays the letting agent', 'https://www.volkshuisvestingnederland.nl/onderwerpen/huren-en-wonen/wet-goed-verhuurderschap/regelgeving-bemiddelingskosten', 'nl'],
+  tenantData: ['Autoriteit Persoonsgegevens', 'What a letting agent may ask you', 'https://www.autoriteitpersoonsgegevens.nl/en/themes/finances/income-and-credit-worthiness/requesting-data-about-your-income'],
+  workRecord: ['UWV', 'Download your work and pay record', 'https://www.uwv.nl/nl/arbeidsverleden-loongegevens/verzekeringsbericht', 'nl'],
+
+  // Companies, on their own pages. Guides list them alphabetically and never rank them.
+  abnOpen: ['ABN AMRO', 'Start without a BSN, in the app', 'https://www.abnamro.nl/en/personal/payments/open-an-account/your-own-account.html'],
+  bunqOpen: ['bunq', 'Open in the app with a video selfie', 'https://www.bunq.com/'],
+  ingOpen: ['ING', 'Start without a BSN, in the app', 'https://www.ing.nl/en/personal/payments/bank-accounts/open-an-account'],
+  knabOpen: ['Knab', 'Open in the app with your passport or ID card', 'https://www.knab.nl/particulier/betalen/bankrekening-openen', 'nl'],
+  revolutIban: ['Revolut', 'A Dutch IBAN once you live here', 'https://help.revolut.com/en-NL/help/transfers/inbound-transfers/how-to-receive-money-from-another-bank/what-account-details-should-i-use-to-transfer-money-to-my-revolut-account/switching-to-a-dutch-iban/'],
+  funda: ['Funda', 'Homes to rent', 'https://www.funda.nl/huur/', 'nl'],
+  housingAnywhere: ['HousingAnywhere', 'Rooms and homes for months at a time', 'https://housinganywhere.com/'],
+  huurwoningen: ['Huurwoningen', 'Homes to rent', 'https://www.huurwoningen.nl/', 'nl'],
+  kamernet: ['Kamernet', 'Rooms, studios and flats', 'https://kamernet.nl/en'],
+  pararius: ['Pararius', 'Homes to rent', 'https://www.pararius.com/'],
+  duwo: ['DUWO', 'Rooms for students', 'https://www.duwo.nl/en/'],
+  holland2stay: ['Holland2Stay', 'Homes to rent', 'https://holland2stay.com/'],
+  studentExperience: ['Student Experience', 'Furnished studios for students and young professionals', 'https://studentexperience.com/nl/', 'nl'],
+  zorgwijzer: ['Zorgwijzer', 'Compare health insurance', 'https://www.zorgwijzer.nl/zorgverzekering-vergelijken', 'nl'],
+  poliswijzer: ['Poliswijzer', 'Compare health insurance', 'https://www.poliswijzer.nl/zorgverzekering', 'nl'],
+  pricewiseHealth: ['Pricewise', 'Compare health insurance', 'https://www.pricewise.nl/zorgverzekering/zorgverzekering-vergelijken/', 'nl'],
+  pricewise: ['Pricewise', 'Compare energy, internet and phone plans', 'https://www.pricewise.nl/', 'nl'],
+  overstappenHealth: ['Overstappen.nl', 'Compare health insurance', 'https://www.overstappen.nl/zorgverzekering/', 'nl'],
+  overstappen: ['Overstappen.nl', 'Compare energy, internet and phone plans', 'https://www.overstappen.nl/', 'nl'],
+  bellen: ['Bellen.com', 'Compare SIM-only plans', 'https://www.bellen.com/vergelijken/sim-only', 'nl'],
+  mobiel: ['Mobiel.nl', 'Compare SIM-only plans', 'https://www.mobiel.nl/sim-only', 'nl'],
+  easyswitch: ['EasySwitch', 'Compare energy contracts', 'https://www.easyswitch.nl/energie-vergelijken/', 'nl'],
+  gaslicht: ['Gaslicht.com', 'Compare energy contracts', 'https://www.gaslicht.com/', 'nl'],
+  // Our own app. Say so wherever it appears.
+  maskcopy: ['MaskCopy', 'Our free iPhone app: hide your BSN and document numbers on a copy', 'https://apps.apple.com/nl/app/maskcopy-safe-document-copies/id6832059753'],
+
+  compareTips: ['ACM ConsuWijzer', 'Comparison sites do not show every insurer', acm + 'vergelijken-en-overstappen/zorg-en-zorgverzekeringen/zorgverzekeringen-vergelijken-tips', 'nl'],
+  energyQuit: ['ACM ConsuWijzer', 'Fees and notice when you leave', acm + 'elektriciteit-en-gas/overstappen-vergelijken-en-verhuizen/energiecontract-opzeggen-alles-over-opzegvergoeding-en-opzegtermijn', 'nl'],
 };
 
 // These sites refuse scripts, so check-official.mjs cannot open the pages. A guide
@@ -421,27 +467,32 @@ export const links = {
 export const unopened = new Set([
   'assess', 'bailiff', 'cancelBuy', 'childBenefit', 'contractCheck', 'contractExtend', 'coupleForms', 'death',
   'debtBill', 'debtHelp', 'defects', 'dismissed', 'divorce', 'divorceMoney', 'endRent', 'evict', 'faulty',
-  'fineObject', 'finePay', 'heirs', 'inherit', 'keepHome', 'lawHelp', 'lawyer', 'legalAdvice', 'legalAid',
+  'fineObject', 'funda', 'holland2stay', 'huurwoningen', 'pararius', 'finePay', 'heirs', 'inherit', 'keepHome', 'lawHelp', 'lawyer', 'legalAdvice', 'legalAid',
   'longSick', 'neighbours', 'noIncome', 'online', 'parenting', 'pensionAbroad', 'pensionBuy', 'prenup', 'property',
   'rentDebt', 'resign', 'separate', 'settlement', 'sickBenefit', 'sickDismiss', 'sickPay', 'statePension',
   'studentInsure', 'transition', 'unemployed', 'upkeep', 'workInsure',
 ]);
 
-export const official = key => { const [provider, label, url, lang = 'en'] = links[key]; return {provider, label, url, lang}; };
+// Companies are named first, so a list of them reads as a list of names.
+export const companies = new Set(['abnOpen', 'bunqOpen', 'ingOpen', 'knabOpen', 'revolutIban', 'funda', 'housingAnywhere', 'huurwoningen', 'kamernet', 'pararius',
+  'duwo', 'holland2stay', 'studentExperience', 'zorgwijzer', 'poliswijzer', 'pricewiseHealth', 'pricewise', 'overstappenHealth', 'overstappen', 'bellen', 'mobiel', 'easyswitch', 'gaslicht', 'maskcopy']);
+export const official = key => { const [provider, label, url, lang = 'en'] = links[key]; return {provider, label, url, lang, company: companies.has(key)}; };
 
-/** A guide: what this is, official links by question, then what to watch out for. */
+/** A guide: what this is, official links by question, then what to watch out for.
+ * `table` is one table or a list of them. A table of figures names its `source` links. */
 export const signpost = (intro, groups, watch, table) => ({
   // Only a date we can stand behind: every page it links to has been opened.
   reviewedOn: groups.some(([, ...keys]) => keys.some(key => unopened.has(key))) ? undefined : checkedOn,
   intro,
   groups: groups.map(([title, ...keys]) => ({title, links: keys.map(official)})),
   watch,
-  table,
+  tables: [table ?? []].flat().map(({source = [], ...rest}) => ({...rest, source: source.map(official)})),
 });
 
 // A limit stays only if missing it costs someone money or a right. Each has the
 // official page that states it and the words to look for there, so
-// scripts/check-official.mjs can tell when the rule changes.
+// scripts/check-official.mjs can tell when the rule changes. null: the page is
+// filled in by a script, so a person reads it.
 export const limits = {
   stay: ['4 months', 'brp', 'longer than 4 months'],
   register: ['5 days', 'brp', 'within 5 days of arriving'],
@@ -479,5 +530,51 @@ export const limits = {
   voteLocal: ['5 years', 'voteLocal', 'at least five years'],
   deregister: ['5 days', 'leaveList', 'in the 5 days before you leave'],
   licence: ['185 days', 'licenceUse', 'first 185 days'],
+  abnBsn: ['120 days', 'abnOpen', 'within 120 days'],
+  ingBsn: ['90 days', 'ingOpen', null],
+  ingAddress: ['90 days', 'ingOpen', null],
+  blueContract: ['6 months', 'blueCard', 'valid for at least 6 months'],
+  graduate: ['3 years', 'permitIncome', 'within 3 years after'],
+  chain: ['3 contracts', 'chain', 'meer dan 3 tijdelijke contracten'],
+  chainYears: ['3 years', 'chain', 'langer dan 3 jaar'],
+  chainBreak: ['6 months', 'chain', 'maximaal 6 maanden tussen de contracten'],
+  noTrial: ['6 months', 'trial', '6 maanden of korter'],
+  trialShort: ['1 month', 'trial', 'maximaal 1 maand of 2 maanden'],
+  trialLong: ['2 months', 'trial', 'maximaal 1 maand of 2 maanden'],
+  trialYears: ['2 years', 'trial', 'voor 2 jaar of langer'],
+  holidayPay: ['8%', 'holidayPayRule', 'minimaal 8%'],
+  expatNew: ['27%', 'expatChanges', 'verlaagd naar maximaal 27%'],
+  switchBy: ['31 December', 'switchInsurer', 'by 31 december, the new insurer will cancel'],
+  newBy: ['1 February', 'switchInsurer', 'until 1 february to take out a new one'],
+  phoneNotice: ['1 month', 'simCancel', 'opzegtermijn van 1 maand'],
+  energyNotice: ['1 month', 'energyQuit', 'is maximaal 1 maand'],
 };
 export const limit = Object.fromEntries(Object.entries(limits).map(([key, [text]]) => [key, text]));
+
+// Figures that change every year: [text, page that states it, words to look for
+// there, the year it applies to]. A PDF has no words to look for, so read it.
+// Every 1 December: open each page, update the figure and its year, and keep the
+// old one only until the new year has started.
+export const figures = {
+  skilled: ['€5,942', 'permitIncome', '5.942,00', 2026],
+  skilledYoung: ['€4,357', 'permitIncome', '4.357,00', 2026],
+  skilledGraduate: ['€3,122', 'permitIncome', '3.122,00', 2026],
+  blueCard: ['€5,942', 'permitIncome', '5.942,00', 2026],
+  blueGraduate: ['€4,754', 'permitIncome', '4.754,00', 2026],
+  researcher: ['€1,635.90', 'permitIncome', '1.635,90', 2026],
+  band1: ['€39,337', 'taxRates', '39.337', 2027],
+  band2: ['€80,819', 'taxRates', '80.819', 2027],
+  rate1: ['35.84%', 'taxRates', '35,84%', 2027],
+  rate2: ['38.02%', 'taxRates', '38,02%', 2027],
+  rate3: ['49.50%', 'taxRates', '49,50%', 2027],
+  perKm: ['€0.25', 'travelAllowance', '0,25', 2027],
+  homeDay: ['€2.50', 'payrollTables', null, 2027],
+  minimumWage: ['€15.29', 'minimumWageNow', '15,29', 2027],
+  expatSalary: ['€53,887', 'payrollTables', null, 2027],
+  expatYoung: ['€40,961', 'payrollTables', null, 2027],
+  deductible: ['€400', 'deductible', 'vanaf 2027 is dat € 400', 2027],
+  allowanceSingle: ['€43,017', 'healthAllowance', '43.017', 2027],
+  allowanceCouple: ['€54,290', 'healthAllowance', '54.290', 2027],
+};
+export const figure = Object.fromEntries(Object.entries(figures).map(([key, [text]]) => [key, text]));
+export const year = Object.fromEntries(Object.entries(figures).map(([key, [, , , when]]) => [key, when]));

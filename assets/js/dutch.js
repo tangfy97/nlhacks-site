@@ -2,7 +2,7 @@
 // them in italics and marks the language, so readers and screen readers can tell.
 export const dutchWords = [
   // Names
-  'Belastingdienst', 'Betaalvereniging Nederland', 'De Nederlandsche Bank', 'Dienst Toeslagen', 'Fraudehelpdesk', 'Huurcommissie', 'Juridisch Loket', 'Kadaster', 'Mijn toeslagen', 'Regionale Belasting Groep', 'Zorginstituut', 'Notaris.nl', 'Omgevingsloket', 'Overheid.nl', 'Rijksoverheid', 'Staatscourant', 'Wijzer in geldzaken', 'Bodemloket', 'Bureau Wbtv', 'Energielabel', 'Overstroom ik?', 'Volkshuisvesting Nederland', 'WOZ-waardeloket',
+  'Belastingdienst', 'Betaalvereniging Nederland', 'De Nederlandsche Bank', 'Dienst Toeslagen', 'Fraudehelpdesk', 'Huurcommissie', 'Juridisch Loket', 'Kadaster', 'Mijn toeslagen', 'Regionale Belasting Groep', 'Zorginstituut', 'Notaris.nl', 'Omgevingsloket', 'Overheid.nl', 'Rijksoverheid', 'Staatscourant', 'Wijzer in geldzaken', 'Bodemloket', 'Bureau Wbtv', 'Energielabel', 'Overstroom ik?', 'Volkshuisvesting Nederland', 'Autoriteit Persoonsgegevens', 'Huurwoningen', 'Zorgwijzer', 'Poliswijzer', 'Overstappen.nl', 'Gaslicht.com', 'Mobiel.nl', 'Bellen.com', 'WOZ-waardeloket',
   'Mijn DUO', 'Mijn UWV', 'Regels op de kaart', 'Persoonlijke gegevens', 'Inkomensbepaling Loondienst', 'Nationale Hypotheek Garantie', 'Opiumwet',
   // Abbreviations
   'AFM', 'BKR', 'KCAF', 'WOZ', 'BSN', 'DigiD', 'DUO', 'NHG', 'SVn', 'UWV', 'VvE',
@@ -14,7 +14,7 @@ export const dutchWords = [
   // Words for life after the move
   'ACM ConsuWijzer', 'Afvalwijzer', 'Denk vooruit', 'Discriminatie.nl', 'Geldfit', 'Het Begint met Taal', 'Oefenen.nl', 'Staatsexamens Nt2', 'Taalhuis', 'VluchtelingenWerk', 'Kiesraad', 'Mijnpensioenoverzicht', 'Scholen op de kaart', 'Slachtofferhulp', 'Veilig Thuis', 'Verloren of Gevonden',
   'AOW', 'APK', 'BSO', 'CBR', 'CJIB', 'GGZ', 'IDW', 'KVK', 'aangifte', 'bedrijfsarts', 'cao', 'deurwaarder', 'gastouder', 'grofvuil', 'kinderdagverblijf', 'melding', 'milieustraat',
-  'proeftijd', 'statiegeld', 'vakantiegeld', 'vaststellingsovereenkomst', 'zzp’er',
+  'proeftijd', 'statiegeld', 'vakantiegeld', 'verzekeringsbericht', 'vaststellingsovereenkomst', 'zzp’er',
   // Words for buying a home
   '30%-regeling', 'aankoopmakelaar', 'annuïteitenhypotheek', 'bankgarantie', 'bedenktijd', 'bijleenregeling', 'bouwkundige keuring', 'bouwrente',
   'canon', 'energielabel', 'erfpacht', 'financieringsvoorbehoud', 'gemeente', 'hypotheek', 'hypotheekadviseur', 'hypotheekakte', 'inboedelverzekering',

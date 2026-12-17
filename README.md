@@ -11,7 +11,7 @@ An English-language directory for living in the Netherlands. A guide without tex
 - `assets/js/buying-steps.js` holds the questions, stages, tasks and date rules for buying. `buying-reader.js` renders the guide list and the guide panel. `buying-guides.js` holds the guides.
 - `assets/js/motion.js` holds the movement between pages and in lists. A new module also needs a `modulepreload` line in `index.html`; a test checks this.
 - `assets/js/moving-tasks.js` holds the same for moving, and `moving-guides.js` its guides. `life-guides.js` holds the guides for later: work, family, getting around, money, help, and staying or leaving. A new guide needs an entry in `content.js` as well. `passports.js` turns a country into the permit rules that apply and `letters.js` explains letters by sender.
-- `assets/js/official.js` holds every official link and every time limit, for moving and for buying. Tasks and guides refer to them by key.
+- `assets/js/official.js` holds every official link, every time limit and every yearly figure, for moving and for buying, and the pages of the companies we name. Tasks and guides refer to them by key.
 - `assets/js/flow-ui.js` holds the task rows and the list of next tasks.
 - `assets/js/content.js` links topics and guides by stable IDs.
 - `assets/js/glossary.js` builds the A–Z index and cross-links from existing guide data. `search.js` finds guides, tasks, topics and terms, with everyday words in `alike`, and corrects spelling.
@@ -37,9 +37,11 @@ Use `#glossary`, `#glossary/<letter>` or `#term/<slug>` for Dutch lookup. Press 
 
 ## Publication
 
-A guide has an `intro`, `groups` of official links, up to four warnings in `watch` and, rarely, a `table`. The tests reject amounts, percentages and years in it, and any time limit that does not come from `official.js`.
+A guide has an `intro`, `groups` of official links, up to four warnings in `watch` and, rarely, one or more tables of at most six rows. A table of figures names its `source` links, which show under it. The tests reject amounts, percentages and years written into a guide, and any time limit or figure that does not come from `official.js`.
 
-`node scripts/check-official.mjs` opens every official page. It fails when a page is gone or no longer contains the words behind one of our limits. GitHub runs it every Monday (`.github/workflows/official-pages.yml`). When it fails, read the official page, then update `official.js`. Change `checkedOn` only after checking every limit. It also warns, without failing, when a page is in another language than its link says: links to Dutch pages end with `'nl'`.
+**Yearly figures.** `figures` in `official.js` holds each figure as `[text, link, words on that page, year]`. Every 1 December, open each page, write the new figure and year, and run the checks. From 1 December the checker lists every figure still for an earlier year. A figure from a PDF, or from a page that a script fills in, has `null` instead of words: read it yourself. The page of a yearly figure may carry the year in its address; replace it with next year's.
+
+`node scripts/check-official.mjs` opens every official page. It fails when a page is gone or no longer contains the words behind one of our limits or figures. GitHub runs it every Monday (`.github/workflows/official-pages.yml`). When it fails, read the official page, then update `official.js`. Change `checkedOn` only after checking every limit. It also warns, without failing, when a page is in another language than its link says: links to Dutch pages end with `'nl'`.
 
 Some sites refuse scripts. Their keys are in `unopened` in `official.js`, and guides that link to them show no check date. To bring a date back, open those pages in a browser, check that they still answer the question in the label, then take the keys out.
 

@@ -1,6 +1,6 @@
 // Guides for life after the move: work, family, getting around, money, help,
 // and staying or leaving. Same form and same rules as moving-guides.js.
-import { limit, signpost as guide } from './official.js';
+import { figure, limit, signpost as guide, year } from './official.js';
 
 export const lifeText = {
   // Residence
@@ -86,10 +86,11 @@ export const lifeText = {
     'Prepaid is the easiest start: you have no contract to cancel. Compare plans once you know how long you will stay.',
     [
       ['Get a number', 'simChoose', 'simNumber'],
+      ['Compare plans', 'bellen', 'mobiel', 'overstappen', 'pricewise'],
       ['Change or stop', 'simCancel'],
     ], [
       'Ask your new provider to move your number before you cancel the old contract yourself.',
-      'Leaving a plan before its end date usually means paying for the months that are left.',
+      `Once the fixed period is over, you can cancel at any time with at most ${limit.phoneNotice} notice. Leaving earlier usually means paying for the months that are left.`,
       'DigiD and your bank send codes to your phone. Change your number there before you lose the old one.',
     ]),
 
@@ -97,10 +98,11 @@ export const lifeText = {
     'You choose your own energy and internet supplier. Water comes from one company per region. Ask your landlord first what is already included in the rent.',
     [
       ['Before you move in', 'energy', 'energyFirms', 'water'],
-      ['Change or cancel', 'energyMove', 'energyCancel'],
+      ['Compare suppliers', 'easyswitch', 'gaslicht', 'overstappen', 'pricewise'],
+      ['Change or cancel', 'energyMove', 'energyCancel', 'energyQuit'],
     ], [
       'Write down the meter readings on the day you get the keys, with a photo. Otherwise you may pay for someone else’s use.',
-      `You can cancel a new energy contract within ${limit.withdraw}. After that, ending a fixed contract early can cost money.`,
+      `You can cancel a new energy contract within ${limit.withdraw}. After that, a variable contract ends with at most ${limit.energyNotice} notice and no fee. Leaving a fixed one early can cost a fee.`,
       'Do not agree to a contract at the door or on the phone.',
     ]),
 
@@ -134,27 +136,40 @@ export const lifeText = {
 
   // Work
   'work-contract': guide(
-    'Read the contract before you sign, and ask for a version you understand. A cao (collective agreement) for your industry can give you more than the contract says.',
+    'Read the contract before you sign, in a version you understand. A cao (collective agreement) for your industry can give you more than the contract says.',
     [
-      ['Check the contract', 'contract', 'contractCheck', 'cao', 'contractExtend', 'agency'],
-      ['What an employer can ask for', 'diploma', 'conduct'],
+      ['Check the contract', 'contract', 'contractCheck', 'cao', 'trial', 'chain', 'contractExtend', 'endTemp', 'agency'],
+      ['What an employer can ask for', 'diploma', 'conduct', 'maskcopy'],
     ], [
-      'During a proeftijd (trial period) both sides can stop at once. Wait until it is over before you take on a long rental.',
-      'A non-compete clause can stop you from joining a similar company. Ask to have it removed before you sign.',
-      'Does your permit depend on this employer? Check the contract against its conditions first.',
+      `A proeftijd (trial period) lasts at most ${limit.trialShort}, or ${limit.trialLong} in a permanent contract or one of ${limit.trialYears} or more. None in a contract of ${limit.noTrial} or less. Either side can stop at once.`,
+      `After more than ${limit.chain}, or more than ${limit.chainYears} of temporary contracts with one employer, the next one is permanent. A break of ${limit.chainBreak} or less does not reset it.`,
+      'If your employer does not renew a temporary contract, you still get a transition payment.',
+      'Ask to remove a non-compete clause. If your permit depends on this employer, check the contract against its conditions.',
     ]),
 
   pay: guide(
-    'Your salary is agreed before tax. Your employer takes off tax and contributions and pays you the rest. Once a year you also get vakantiegeld (holiday pay), unless it is already part of your salary.',
+    `Your salary is agreed before tax. Your employer takes off tax and contributions and pays you the rest. Most people also get vakantiegeld (holiday pay) of at least ${limit.holidayPay} of their gross salary in May or June, unless it is already part of the monthly pay.`,
     [
-      ['Check your pay', 'payslip', 'minimumWage', 'deductions', 'holidayPay'],
+      ['Check your pay', 'payslip', 'minimumWage', 'minimumWageNow', 'deductions', 'holidayPay', 'holidayPayRule'],
+      ['Tax and allowances', 'taxRates', 'travelAllowance', 'payrollTables'],
       ['Time off', 'holidayDays', 'leaveTypes'],
       ['If it is not right', 'workHelp', 'legalAdvice'],
     ], [
+      'A 13th month comes only from your contract or cao. When you compare offers, ask whether it and holiday pay are included.',
+      'The tax rates include national insurance. Tax credits lower what you actually pay.',
       'Holiday days expire. Ask by when you have to use them.',
-      'When you compare offers, ask whether holiday pay is included.',
-      'If your employer pays late, ask for your money in writing.',
       'Keep every payslip and yearly income statement. You need them for tax, a mortgage and benefits.',
+    ], [
+      {title: `Income tax in ${year.rate1}, below state pension age`, head: ['Taxable income per year', 'Rate'], source: ['taxRates'], rows: [
+        [`Up to ${figure.band1}`, figure.rate1],
+        [`${figure.band1} to ${figure.band2}`, figure.rate2],
+        [`Over ${figure.band2}`, figure.rate3],
+      ]},
+      {title: `Pay figures for ${year.minimumWage}`, head: ['What', 'Amount'], source: ['minimumWageNow', 'travelAllowance', 'payrollTables'], rows: [
+        ['Minimum wage, 21 and over', `${figure.minimumWage} an hour`],
+        ['Tax-free travel allowance, at most', `${figure.perKm} per km`],
+        ['Tax-free home-working allowance, at most', `${figure.homeDay} per day`],
+      ]},
     ]),
 
   'sick-leave': guide(

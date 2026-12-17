@@ -2,20 +2,29 @@
 // official page: what this is and whether it applies, then links named after
 // the question they answer, then the mistakes that cost money or a right.
 // It does not explain the rules. Links and time limits come from official.js.
-import { limit, signpost as guide } from './official.js';
+import { figure, limit, signpost as guide, year } from './official.js';
 
 export const guideText = {
   'residence-permit': guide(
     `With an EU, EEA or Swiss passport you do not need one. Everyone else needs a permit to stay longer than ${limit.shortStay}. Your employer, your university or a family member here usually applies for you.`,
     [
       ['Find your permit', 'skilled', 'blueCard', 'student', 'partner', 'business', 'orientation', 'permits', 'euStay'],
-      ['Before you apply', 'mvv', 'permitIncome', 'permitFees', 'permitTime'],
+      ['Before you apply', 'sponsors', 'mvv', 'permitIncome', 'permitFees', 'permitTime'],
       ['After the decision', 'biometrics', 'collect', 'tb', 'permitChange'],
     ], [
+      `For a highly skilled migrant permit, your employer has to be a recognised sponsor. A Blue Card needs no sponsor, but a contract of at least ${limit.blueContract} and a higher-education degree.`,
+      'The amount on the day you apply counts, and it changes every 1 January. Holiday pay does not count. A 13th month counts only if it is paid monthly.',
       'You may also need an MVV (entry visa). Wait for the decision before you travel.',
-      'Amounts change every year. Check them on the day you apply.',
       `Report a new job, a lost job or the end of a relationship within ${limit.permitChange}.`,
-    ]),
+    ],
+    {title: `Gross salary per month in ${year.skilled}`, head: ['Permit', 'At least'], source: ['permitIncome'], rows: [
+      ['Highly skilled migrant, 30 or older', figure.skilled],
+      ['Highly skilled migrant, under 30', figure.skilledYoung],
+      [`Highly skilled migrant, during an orientation year or within ${limit.graduate} of graduating`, figure.skilledGraduate],
+      ['European Blue Card', figure.blueCard],
+      [`European Blue Card, within ${limit.graduate} of graduating`, figure.blueGraduate],
+      ['Scientific researcher or doctor in training, without holiday pay', figure.researcher],
+    ]}),
 
   documents: guide(
     'Collect originals before you leave: birth certificates for everyone, and any marriage, divorce, adoption or custody papers. Some also need a translation, or a stamp that proves they are real.',
@@ -60,12 +69,15 @@ export const guideText = {
     'Ask your employer or university first. Private rentals are usually the quickest. Social housing often has a waiting list of years, so register early.',
     [
       ['Find a home', 'rentSteps', 'studentHome', 'social'],
+      ['Search sites', 'funda', 'housingAnywhere', 'huurwoningen', 'kamernet', 'pararius'],
+      ['Housing providers', 'duwo', 'holland2stay', 'studentExperience'],
+      ['What an agent asks for', 'tenantData', 'workRecord', 'agentFees', 'maskcopy'],
       ['Check before you pay', 'fraud', 'owner', 'rentCheck', 'rentCosts'],
     ], [
-      'Never pay before you, or someone you trust, has seen the home.',
-      'Stop if the price is far below similar homes, or if you have to pay at once to a foreign account.',
-      'Ask whether you can register at the address before you sign.',
-      'A landlord cannot ask for key money or charge you for the contract.',
+      'Have PDFs ready: ID, recent payslips or a bank statement showing your salary, and a reference from your last landlord. Many agents also want a werkgeversverklaring (employer’s statement), and later your verzekeringsbericht from UWV.',
+      'An agent may not ask for your BSN, so black it out on copies of your ID. Ask whether you can register at the address before you sign.',
+      'An agent who works for the landlord cannot charge you. Nor can a landlord ask for key money or contract costs.',
+      'Never pay before you, or someone you trust, has seen the home. Stop if you must pay at once to a foreign account.',
     ]),
 
   'rental-contract': guide(
@@ -92,11 +104,18 @@ export const guideText = {
     [
       ['Do you need it?', 'insure', 'workInsure', 'studentInsure', 'assess', 'cakFine'],
       ['Choose a policy', 'cover', 'premium', 'deductible', 'switchInsurer'],
+      ['Compare policies', 'overstappenHealth', 'poliswijzer', 'pricewiseHealth', 'zorgwijzer', 'compareTips'],
     ], [
       `Take it out within ${limit.insure} of the day you have to be insured, often the day you move or start work. After that, you pay earlier medical bills yourself.`,
+      `You can switch every year. Take out a new policy by ${limit.switchBy} and the new insurer cancels the old one. If you cancel yourself, you have until ${limit.newBy}.`,
       'Children need their own registration with an insurer, newborns too.',
       `Act on a letter from the CAK within ${limit.cakLetter}, even if you think you are exempt.`,
-    ]),
+    ],
+    {title: `Health insurance in ${year.deductible}`, head: ['What', 'Amount'], source: ['deductible', 'healthAllowance'], rows: [
+      ['Deductible for adults, at most', figure.deductible],
+      ['Income for healthcare allowance, single, at most', figure.allowanceSingle],
+      ['Income for healthcare allowance, with a partner, at most', figure.allowanceCouple],
+    ]}),
 
   gp: guide(
     'The huisarts (GP) is the first person you call about your health, and refers you to a specialist. Call practices near your home and ask whether they take new patients.',
@@ -122,7 +141,11 @@ export const guideText = {
     ], [
       'A student policy or insurance from abroad does not count.',
       `You get it in advance. Report changes within ${limit.allowanceChange}, or you may have to pay it back.`,
-    ]),
+    ],
+    {title: `Income limits in ${year.allowanceSingle}`, head: ['Household', 'Income per year, at most'], source: ['healthAllowance'], rows: [
+      ['Single', figure.allowanceSingle],
+      ['With a partner', figure.allowanceCouple],
+    ]}),
 
   'tax-return': guide(
     'For the year you moved you file a special return, the M-aangifte (migration return). You can do it online with DigiD or on paper.',
@@ -138,8 +161,13 @@ export const guideText = {
     [['Check and apply', 'expat', 'expatSalary', 'expatChanges', 'expatForm', 'licenceSwap']], [
       `Apply within ${limit.expat} of your first working day. Later, you lose the months before.`,
       'The salary limit applies to what is left after the tax-free part.',
-      'The rules change often. Check them before you plan around the money.',
-    ]),
+      'Started on the scheme before these rules? The old part and salary limit can still apply to you.',
+    ],
+    {title: `The scheme in ${year.expatSalary}`, head: ['Rule', 'Amount'], source: ['expatChanges', 'payrollTables'], rows: [
+      ['Tax-free part, at most', limit.expatNew],
+      ['Taxable salary per year, at least', figure.expatSalary],
+      ['Under 30 with a master’s degree, at least', figure.expatYoung],
+    ]}),
 
   allowances: guide(
     'You may get help with health insurance, rent or children. Most of it comes from the Dienst Toeslagen (benefits office). Child benefit comes from the SVB.',
@@ -160,9 +188,15 @@ export const guideText = {
     ]),
 
   'bank-account': guide(
-    'A euro account from another EU country works for your salary and rent. A Dutch card and app do make daily life easier.',
-    [['Know your rights', 'iban', 'basicAccount', 'basicWhat']], [
-      'Banks have different rules about opening an account without a BSN. Ask before you apply.',
+    'A euro account from another EU country works for your salary and rent. A Dutch account makes paying in shops and online easier, and several banks open one in their app in minutes.',
+    [
+      ['Open an account', 'abnOpen', 'bunqOpen', 'ingOpen', 'knabOpen', 'revolutIban'],
+      ['Know your rights', 'iban', 'basicAccount', 'basicWhat'],
+      ['Send a copy of your ID', 'maskcopy'],
+    ], [
+      `ABN AMRO and ING let you start without a BSN. Hand it in within ${limit.abnBsn} at ABN AMRO or ${limit.ingBsn} at ING.`,
+      `ABN AMRO’s app needs a Dutch address from the start. With a passport from outside the EEA, ING needs it within ${limit.ingAddress}.`,
+      'A current account usually costs a monthly fee. Each bank’s page shows its price.',
       'Have your ID, Dutch address and residence document ready. The bank can ask where your money comes from.',
     ]),
 

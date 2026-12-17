@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { lastDay, validDate } from '../assets/js/dates.js';
 import { letters } from '../assets/js/letters.js';
 import { allTasks, chips, dueDate, movingStages, otherDates, questions, stages, validAnswers } from '../assets/js/moving-tasks.js';
-import { checkedOn, limits, links, unopened } from '../assets/js/official.js';
-import { outside, source } from '../assets/js/flow-ui.js';
+import { checkedOn, companies, figures, limits, links, unopened } from '../assets/js/official.js';
+import { outside, signpostHtml, source } from '../assets/js/flow-ui.js';
 import { plan, renderList, renderSentence, when } from '../assets/js/list.js';
 import { moving, movingRoute } from '../assets/js/moving.js';
 import { allTasks as buyingTasks } from '../assets/js/buying-steps.js';
@@ -184,7 +184,7 @@ test('guides point to official pages', () => {
     }
     const urls = guide.groups.flatMap(({links}) => links.map(link => link.url));
     assert.equal(new Set(urls).size, urls.length, id + ' repeats a link');
-    if (guide.table) assert(guide.table.rows.every(row => row.length === guide.table.head.length), id);
+    for (const table of guide.tables) assert(table.rows.every(row => row.length === table.head.length) && table.head.every(Boolean), id);
   }
   for (const guide of guides.filter(guide => guide.topic !== 'mortgage')) assert(allText[guide.id], guide.id);
 });
@@ -207,9 +207,10 @@ test('links to pages in Dutch say so', () => {
 
 // The site guides people to the right page. It does not copy what is on it.
 test('guides stay short and copy no amounts, rates or years', () => {
-  for (const [id, {intro, watch, table}] of Object.entries(allText)) {
-    const words = [intro, ...watch, ...(table?.rows.flat() ?? [])].join(' ').split(/\s+/).length;
+  for (const [id, {intro, watch, tables}] of Object.entries(allText)) {
+    const words = [intro, ...watch].join(' ').split(/\s+/).length;
     assert(words <= 130, `${id} has ${words} words. Link to the official page instead of explaining it.`);
+    for (const table of tables) assert(table.rows.length <= 6, `${id}: a table of more than six rows belongs on the official page`);
     assert(watch.length <= 4, `${id} has more than four warnings`);
   }
   for (const file of ['moving-guides.js', 'life-guides.js', 'buying-guides.js', 'moving-tasks.js', 'buying-steps.js', 'letters.js']) {
@@ -226,12 +227,39 @@ test('every official link and limit is used, and every limit names its source', 
   for (const [key, [provider, label, url]] of Object.entries(links)) {
     assert(provider && label && url.startsWith('https://'), key);
     assert(used.has(url) || Object.values(limits).some(limit => limit[1] === key), `${key} is not used`);
-    assert.doesNotMatch(label + url, /20(2[4-9]|3\d)/, `${key} goes out of date. Find the page that is kept up to date.`);
+    // A yearly figure's own page may carry the year. It is replaced every 1 December.
+    if (!Object.values(figures).some(item => item[1] === key)) assert.doesNotMatch(label + url, /20(2[4-9]|3\d)/, `${key} goes out of date. Find the page that is kept up to date.`);
   }
   for (const [key, [text, link, proof]] of Object.entries(limits)) {
-    assert(text && links[link] && proof === proof.toLowerCase(), key);
+    assert(text && links[link] && (proof === null || proof === proof.toLowerCase()), key);
     assert(source.includes('limit.' + key) || source.includes('limits.' + key) || source.includes(`deadline: {limit: '${key}'`), `${key} is not used`);
   }
+  // A figure says its year and where it comes from, and a table of figures shows that page.
+  const shown = new Set(Object.values(allText).flatMap(guide => guide.tables.flatMap(table => table.source.map(link => link.url))));
+  for (const [key, [text, link, proof, year]] of Object.entries(figures)) {
+    assert(text && links[link] && (proof === null || proof === proof.toLowerCase()) && Number.isInteger(year), key);
+    assert(source.includes('figure.' + key), `${key} is not used`);
+    assert(shown.has(links[link][2]), `${key}: show ${link} under its table`);
+  }
+});
+
+test('a table of figures names its year and shows its source', () => {
+  const html = signpostHtml(allText.pay);
+  assert.match(html, /Income tax in 20\d\d/);
+  assert.match(html, /<p class="table-source">Source: <a href="https:\/\/www\.belastingdienst\.nl\//);
+  for (const table of Object.values(allText).flatMap(guide => guide.tables))
+    if (table.rows.some(row => /€|%/.test(row.join()))) assert(/20\d\d/.test(table.title) && table.source.length, table.title);
+});
+
+test('companies are listed by name, alphabetically, and never in a task', () => {
+  for (const key of companies) assert(links[key], key);
+  for (const [id, guide] of Object.entries(allText)) for (const {links: items} of guide.groups) {
+    const names = items.filter(item => item.company).map(item => item.provider);
+    assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'en', {sensitivity: 'base'})), id);
+  }
+  const tasks = [...everyAnswer()].flatMap(a => movingStages(a).flatMap(s => s.tasks.flatMap(t => t.links)));
+  assert(!tasks.some(link => link.company));
+  assert.match(signpostHtml(allText['bank-account']), /<span>ABN AMRO<\/span> <small>Start without a <i lang="nl"/);
 });
 
 test('what is late or due soon comes first', () => {

@@ -87,7 +87,9 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 - **Chip** (`.chip`): a small option with its checkbox, for choosing from a short set. Selected means an orange border, `--lead` background, heavier text and a tick. Senders of letters allow one choice and need no mark; their heavier text and the answer below show which one is open.
 - **Task row** (`.task`): a checkbox and an expandable title. One task is open at a time. The body holds what to do, what to prepare, official links, then one guide. The title has its date beside it, or below it on phones. The first official link is the orange button of the open task.
 - **Next tasks** (`.gap-list`): on the homepage, the task and, at the end of the row, its deadline. On phones that moves under the task.
-- **Signpost guide** (every guide): two or three sentences on what it is and whether it applies, rows of official links, then at most four warnings under “Watch out”. The first official link shows on the first screen of a phone. At most 130 words besides the links.
+- **Signpost guide** (every guide): two or three sentences on what it is and whether it applies, rows of official links, then at most four warnings under “Watch out”. The first official link shows on the first screen of a phone. At most 130 words besides the links and tables.
+- **Table of figures**: after the warnings, a heading that names the year, at most six rows, then one muted line “Source:” with the official page of every figure. Tabular figures. Never a figure without its year and source.
+- **Company links** look like official links, with the company as the source. They sit in their own group, alphabetically, and say only what the company's own page states. Our own app, MaskCopy, uses the same row and says it is ours.
 - **Official link row** (`.official-links`): a label that names the visitor’s question, then the organisation and ↗, with “in Dutch” if the page is. Group the rows once there are more than five.
 - **Guide panel** (`#buy-topic`): shows a signpost guide about buying a home, then its Dutch words and the other guides of that stage. It slides in from the right over the current page. Closing returns to the same place and focus.
 - **Icons**: inline SVG, line style, `currentColor`. No emoji and no icon library.
@@ -158,5 +160,5 @@ Motion answers two questions: where did this come from, and what did my answer c
 - Black on white with thick rules and solid orange banners. Too harsh.
 - Heavy, tightly tracked sans-serif headings. They look like a generated template.
 - Long pages that show every step, guide and link at once.
-- Guides that explain the rules, with tables of amounts and the official links at the bottom. They read like an encyclopedia and went out of date twice a year.
+- Guides that explain the rules, with long tables of amounts and the official links at the bottom. They read like an encyclopedia and went out of date twice a year. Now a guide has only the figures people ask for most, with their year and source, updated every 1 December.
 - A self-check of five screens before anything useful appears. Every entrance felt like a test, and changing one answer meant walking through it again.

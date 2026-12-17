@@ -182,6 +182,10 @@ body:has(#buy-topic[open]) { overflow:hidden; }
 #guide-body :is(th,td):first-child { padding-inline-start:0; }
 #guide-body tbody th { font-weight:400; }
 #guide-body table { overflow-wrap:break-word; }
+#guide-body .figures :is(th,td):last-child { white-space:nowrap; text-align:end; }
+.table-source { margin-top:10px; color:var(--muted); font-size:.9375rem; line-height:1.5; }
+.table-source a { color:var(--link); }
+.table-source small { font-size:inherit; color:var(--muted); }
 
 @media print {
   [data-page-kind] :is(.flow-side,.plan-links,.flow-storage,.list-progress,.task-body,.calculator) { display:none; }
