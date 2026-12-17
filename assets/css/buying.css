@@ -49,7 +49,20 @@
 /* Homepage entries */
 #leads { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:24px; margin:8px 0 40px; }
 #leads section { padding:28px 32px 32px; border-radius:var(--radius); background:var(--hover); }
-#leads #move-lead { grid-column:1/-1; background:var(--lead); }
+/* Moving here is on the water. It brings its own set of the same colours. */
+#leads #move-lead {
+  --page:var(--water); --hover:var(--water-hover); --lead:var(--water-hover); --ink:var(--water-ink); --muted:var(--water-muted); --link:var(--water-ink);
+  --line:var(--water-line); --control:var(--water-control); --accent:var(--water-accent);
+  position:relative; grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:28px 72px; align-items:start;
+  margin-bottom:24px; padding:44px 0 52px; border-radius:0; background:var(--page); color:var(--ink); color-scheme:dark;
+  box-shadow:0 0 0 100vmax var(--page); clip-path:inset(0 -100vmax);
+}
+#move-lead .clause { display:block; padding-block:7px; line-height:1.5; }
+#move-lead .clause::after { display:none; }
+#move-lead .sentence { font-size:1.3rem; }
+#leads #move-lead h2 { font-size:clamp(1.8rem,3vw,2.4rem); }
+#leads #move-lead .gap-list { margin-top:0; }
+.barge { position:absolute; right:0; bottom:26px; width:230px; }
 #leads h2 { font:var(--title-weight) clamp(1.5rem,2.5vw,2rem)/1.25 var(--book); letter-spacing:var(--title-track); margin:0 0 12px; }
 #leads p { margin-bottom:16px; }
 #leads .gap-list { margin:20px 0 26px; }
@@ -281,6 +294,9 @@ body:has(#buy-topic[open]) { overflow:hidden; }
   .library { columns:1; }
   #leads { grid-template-columns:minmax(0,1fr); gap:14px; margin:0 0 26px; }
   #leads section { padding:20px; }
+  #leads #move-lead { display:block; padding:30px 0 34px; margin-bottom:8px; }
+  #move-lead .next { margin-top:26px; }
+  .barge { width:128px; bottom:30px; }
   #leads .button { padding-inline:22px; }
   .gap-list a { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 16px; }
   .gap-list .icon { grid-column:2; grid-row:1; }

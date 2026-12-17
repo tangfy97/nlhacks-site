@@ -12,7 +12,7 @@ These rules are decided. Follow them for any change to the interface, and update
 
 ## Colour
 
-All colours are variables at the top of `assets/css/styles.css`. Never write a colour value anywhere else in the CSS, apart from the dialog backdrop.
+All colours are variables at the top of `assets/css/styles.css`. Never write a colour value anywhere else in the CSS, apart from the dialog backdrop. The paint of the houses and the barge lives with the drawing in `assets/js/houses.js`.
 
 | Variable | Light | Dark | Use |
 |---|---|---|---|
@@ -22,11 +22,23 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 | `--muted` | `#3e4e64` | `#b0bccb` | Secondary text |
 | `--line` | `#d0d9e3` | `#374559` | Decorative dividers |
 | `--control` | `#74849a` | `#8494aa` | Borders of inputs, options and switches |
-| `--link` | `#1f4577` | `#a9c8f2` | Links, guide group headings |
-| `--fill` | `#ff9138` | `#f79a52` | Primary button, group rule |
+| `--link` | `#1f4577` | `#a9c8f2` | Links |
+| `--fill` | `#ff9138` | `#f79a52` | Primary button, name board of the open house |
 | `--on-fill` | `#241a12` | `#241a12` | Text on `--fill` |
-| `--lead` | `#ffedde` | `#33291f` | First homepage panel, selected option |
+| `--lead` | `#ffedde` | `#33291f` | Selected option, new task |
 | `--accent` | `#b34700` | `#ffb27a` | Focus ring, arrows, selected border, progress |
+| `--sky` | `#d5e6f3` | `#1d2c42` | Sky behind the houses |
+| `--street` | `#8496ab` | `#5d708a` | Kerb under the houses |
+| `--window` | `#43597a` | `#33465f` | Dark window |
+| `--lit` | `#ffcf7d` | `#ffcf7d` | Lit window: open or under the pointer |
+| `--sign` | `#f7f9fb` | `#f7f9fb` | Shop window behind a sign |
+| `--water` | `#1b3450` | `#10263c` | Canal behind “Moving here” |
+| `--water-hover` | `#2a4868` | `#1e3a56` | Hover on the water |
+| `--water-ink` | `#f3f7fb` | `#f3f7fb` | Text on the water |
+| `--water-muted` | `#cbd8e6` | `#cbd8e6` | Secondary text on the water |
+| `--water-line` | `#48637f` | `#48637f` | Dividers on the water |
+| `--water-control` | `#9db1c8` | `#9db1c8` | Control borders on the water |
+| `--water-accent` | `#ffb27a` | `#ffb27a` | Arrows and focus on the water |
 
 - Orange is the Dutch national colour and the only accent. It means “act here” or “you are here”. Deep blue carries everything else, so orange stays noticeable.
 - Text on orange is always dark. White on orange is too faint.
@@ -60,7 +72,7 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 
 - Content is at most 1160px wide, with side margins of 56px, 36px up to 1100px and 20px up to 650px. A list is at most 720px wide.
 - Corners use `--radius` (8px). Full rounding is for the switch; the small keyboard hint uses 4px.
-- Group with space first, then a 1px `--line` rule. Guide groups have a 2px orange rule on top. No gradients or nested cards. Only something that floats over the page, such as the open list of choices, has a shadow (`--float`).
+- Group with space first, then a 1px `--line` rule. No gradients or nested cards. Only something that floats over the page, such as the open list of choices, has a shadow (`--float`).
 - Rows that lead somewhere answer the pointer with `--wash` across their whole width, and their arrow moves 3px.
 - Beside a list, the sentence stays in view on large screens. On phones the count and progress stay at the top instead.
 - Interactive targets are at least 44px high. Rows are 64 to 68px.
@@ -68,7 +80,8 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 
 ## Components
 
-- **Primary button** (`.button`): orange fill, dark label, at least 54px high. One per screen. Other actions are text links beside it. The second homepage panel uses `.is-quiet`, with a border instead of a fill.
+- **Primary button** (`.button`): orange fill, dark label, at least 54px high. One per screen. Other actions are text links beside it. The homepage panel for buying a home uses `.is-quiet`, with a border instead of a fill.
+- **House** (`.house`): one canal house per topic, and the button that opens its guides. The topic's name is real text on a large board across the front, never small lettering in the drawing. The shop window shows one plain sign. Windows stay few and dark, so the board and the sign are what you read; light in the windows and an orange board mean “open”. Each topic keeps its colour, gable and sign everywhere. A new topic needs all three in `houses.js`.
 - **Sentence** (`.sentence`): what we ask, written as one sentence people complete. Each answer is a real `<select>` laid over the words it changes, or a date field. With a mouse, the choices open in a styled list where the browser supports it; phones keep their own picker. An open answer has a dashed line and says what to choose; never fill in a guess. A part that depends on another answer appears right after it. On phones, and beside the list, each part has its own line.
 - **Chip** (`.chip`): a small option with its checkbox, for choosing from a short set. Selected means an orange border, `--lead` background, heavier text and a tick. Senders of letters allow one choice and need no mark; their heavier text and the answer below show which one is open.
 - **Task row** (`.task`): a checkbox and an expandable title. One task is open at a time. The body holds what to do, what to prepare, official links, then one guide. The title has its date beside it, or below it on phones. The first official link is the orange button of the open task.
@@ -80,7 +93,9 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 
 ## Page rules
 
-**Home** is a practical index. Order: headline with search and the canal photograph, the moving sentence with the next three tasks, letters by sender beside the panel for buying a home, the guide groups. The photograph is hidden on phones. Guide groups fill three columns from top to bottom, and two at 860px. On phones only the group names show, and each one opens its own list: every guide at once made the page three times as long.
+**Home** is a practical index. Order: headline with search, the street of topics, the moving sentence with the next three tasks on the water, letters by sender beside the panel for buying a home. Above 1000px the ten houses stand side by side and one is always open, with its guides under the street. Below that the street becomes a list of small houses and each one opens in place, all closed at first. Never make the street scroll sideways: people miss what is off the screen.
+
+**Pages of a topic** show its house, lit, at the end of the title. It is decoration and has no link.
 
 **Moving here** and **Buying a home** work the same way and share one module, `list.js`. Each is one page: the sentence beside the list it changes. No screens to go through and nothing to finish.
 
@@ -106,11 +121,12 @@ Motion answers two questions: where did this come from, and what did my answer c
 
 - **Between pages** (`turn`): the words you clicked travel to become the title of the next page, and Back sends them home. The header stays still, the orange line slides to the current item, and the rest fades with 8px of movement. The title takes 380ms, the rest 260ms.
 - **An answer changes a list** (`reflow`): tasks that stay slide to their new place in 320ms. New ones light up in `--lead` and fade back. The number in the heading rolls up or down (`count`).
+- **Houses**: under the pointer a house lifts 6px and its windows light up. Opening one lights it and its guides move in by 6px.
 - **Folding parts**: open in 320ms and close in 200ms, to their own height.
 - **Guide panel**: slides in from the right, fully opaque, in 400ms and out in 250ms. A see-through panel mixed two texts.
 - **Ticking**: the mark draws itself, the line fades through the title and the bar grows.
 - **Controls**: 150ms. Pressing a button scales it to 0.96.
-- **First visit to the homepage**: headline, search and panels arrive 60 to 80ms apart. Only once per visit, and never on other pages.
+- **First visit to the homepage**: the houses rise from behind the street one after another, 30ms apart, and the barge moors. Only once per visit, and never on other pages.
 - Typing never waits for motion. Search results change at once.
 - A new action takes over from one that is still moving.
 - Everything works the same without support for a feature, and nothing moves when the visitor asks for reduced motion. Put CSS motion inside `prefers-reduced-motion:no-preference`.

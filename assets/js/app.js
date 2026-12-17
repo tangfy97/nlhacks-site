@@ -4,7 +4,8 @@ import { createMoving, movingRoute } from './moving.js';
 import { topics, guides } from './content.js';
 import { translate } from './i18n.js';
 import { letters as mail } from './letters.js';
-import { reflow, resize, turn } from './motion.js';
+import { enter, reflow, resize, turn } from './motion.js';
+import { house, smallHouse } from './houses.js';
 import { escapeHTML } from './html.js';
 import { markDutch } from './dutch.js';
 import { signpostHtml } from './flow-ui.js';
@@ -128,15 +129,36 @@ function renderLetter(id) {
 let openLetter;
 $('#letter-lead').addEventListener('change', ({ target }) => { openLetter = target.value; resize($('#letter'), () => renderLetter(openLetter)); });
 
+// On a wide screen the houses stand side by side, so one is always open. In the
+// list on a phone each one opens and closes in its own place.
+const street = matchMedia('(min-width: 1001px)');
+let openTopic = street.matches ? topics[0].id : undefined;
+function openHouse(button) {
+  const list = $('#' + button.getAttribute('aria-controls'));
+  const opening = list.hidden;
+  if (!opening && street.matches) return;
+  if (street.matches) for (const other of document.querySelectorAll('#topic-grid [aria-expanded=true]')) {
+    other.setAttribute('aria-expanded', 'false');
+    $('#' + other.getAttribute('aria-controls')).hidden = true;
+  }
+  button.setAttribute('aria-expanded', String(opening));
+  list.hidden = !opening;
+  openTopic = opening ? button.dataset.topic : undefined;
+  if (opening) enter(list, street.matches ? 6 : -6);
+}
+$('#topic-grid').addEventListener('click', ({ target }) => { const button = target.closest('.house'); if (button) openHouse(button); });
+street.addEventListener('change', () => {
+  if (street.matches) openTopic ??= topics[0].id;
+  if (shownHash === '#home') renderHome();
+});
+
 function renderHome() {
   moving.renderHome();
   $('#letter-senders').innerHTML = mail.map(({ id, sender }) => `<label class="chip"><input type="radio" name="letter" value="${id}" ${id === openLetter ? 'checked' : ''}><span lang="nl" translate="no" data-text="${sender}">${sender}</span></label>`).join('');
   renderLetter(openLetter);
   buying.renderHome();
-  $('#topic-grid').innerHTML = topics.map((topic) => `<section class="topic-group" aria-labelledby="topic-${topic.id}">
-    <h2 id="topic-${topic.id}"><a class="topic-heading-link" href="#topic/${topic.id}"><span>${copy(topic.title[language])}</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></h2>
-    <ul>${guides.filter((guide) => guide.topic === topic.id && (!guide.ref || ['buying', 'mortgage', 'buying-costs'].includes(guide.id))).map((guide) => `<li><a href="${guide.id === 'buying' ? '#topic/mortgage' : '#guide/' + guide.id}">${guideLabel(guide)}</a></li>`).join('')}</ul>
-  </section>`).join('');
+  $('#topic-grid').innerHTML = topics.map(({ id, title }, i) => `<h2 style="--i:${i + 1}"><button class="house" type="button" data-topic="${id}" aria-expanded="${id === openTopic}" aria-controls="guides-${id}">${house(id)}${smallHouse(id)}<span class="house-name">${copy(title[language])}</span></button></h2>
+    <ul id="guides-${id}" ${id === openTopic ? '' : 'hidden'}>${guides.filter((guide) => guide.topic === id && (!guide.ref || ['buying', 'mortgage', 'buying-costs'].includes(guide.id))).map((guide) => `<li><a href="${guide.id === 'buying' ? '#topic/mortgage' : '#guide/' + guide.id}">${guideLabel(guide)}</a></li>`).join('')}</ul>`).join('');
 }
 
 function renderDirectory(route) {
@@ -231,11 +253,14 @@ function renderView(hash, { focus = false, scroll = false, restore = false } = {
   $('#breadcrumb-topic').innerHTML = route.term ? '<a href="#glossary">Dutch A–Z</a>' : route.guide ?
     `<a href="#topic/${guideById.get(route.guide).topic}">${escapeHTML(topicById.get(guideById.get(route.guide).topic).title[language])}</a>` : '';
   $('#leads').hidden = !home;
+  // The house of a topic stands beside the titles of its pages.
+  const topic = route.topic ?? guideById.get(route.guide)?.topic;
+  $('#title-house').hidden = !topic;
+  $('#title-house').innerHTML = topic ? house(topic) : '';
   $('#search-form').hidden = !(home || searching);
   $('#examples').hidden = !(home || (searching && !route.query));
   $('#term-results').hidden = true;
-  $('#directory-tools').hidden = !home;
-  $('#all-guides').hidden = !home;
+  $('#directory-tools').hidden = true;
   $('#result-count').hidden = true;
   if (search.value !== (route.query ?? '')) search.value = route.query ?? '';
   $('#clear-search').hidden = !search.value;

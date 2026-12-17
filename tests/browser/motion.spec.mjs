@@ -24,7 +24,7 @@ test('a title travels to its page, and Back returns to the same place', async ({
 test('a second click during a page turn wins', async ({ page }) => {
   await page.goto('/#home');
   await page.evaluate(() => {
-    document.querySelector('#topic-grid a[href="#topic/work"]').click();
+    document.querySelector('#topic-grid a[href^="#guide/"]').click();
     document.querySelector('.site-footer a[href="#glossary"]').click();
   });
   await expect(page.locator('#page-title')).toHaveText('Dutch A–Z');

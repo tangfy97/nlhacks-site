@@ -248,7 +248,7 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
 
   function renderHome() {
     wanted = undefined;
-    home.innerHTML = `<h2>${topic.title}</h2>${topic.quiet ? '' : renderSentence(topic, answers)}<div class="next">${renderNext(topic, answers, done)}</div>`;
+    home.innerHTML = `<div><h2>${topic.title}</h2>${topic.quiet ? '' : renderSentence(topic, answers)}</div><div class="next">${renderNext(topic, answers, done)}</div>${topic.picture ?? ''}`;
   }
 
   return {render, focusPage, renderHome};

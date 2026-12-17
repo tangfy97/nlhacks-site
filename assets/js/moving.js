@@ -1,7 +1,9 @@
+import { barge } from './houses.js';
 import { createList } from './list.js';
 import { allTasks, chips, dueDate, movingStages, otherDates, questions, stages, validAnswers } from './moving-tasks.js';
 
 export const moving = {
+  picture: barge,
   title: 'Moving here', hash: '#first-steps', taskHash: (stage, id) => `#first-steps/${stages[stage].id}/${id}`,
   questions, chips, otherDates, stages, stagesFor: movingStages, allTasks, validAnswers, dueDate,
   // After arrival, what belongs before the move folds away, unless it still has a date.

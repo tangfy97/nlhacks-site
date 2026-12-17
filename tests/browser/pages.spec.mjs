@@ -87,13 +87,24 @@ test('a page still shows if the script fails', async ({ page }) => {
   await expect(page.locator('footer')).toBeVisible();
 });
 
-test('the homepage leads to every topic without listing every guide on a phone', async ({ page }) => {
+test('the homepage leads to every topic one house at a time', async ({ page }) => {
   await page.goto('/#home');
-  const groups = page.locator('#topic-grid h2 a');
-  await expect(groups).toHaveCount(10);
-  const phone = page.viewportSize().width <= 650;
-  await expect(page.locator('#topic-grid li a:visible')).toHaveCount(phone ? 0 : await page.locator('#topic-grid li a').count());
-  await page.getByRole('link', { name: 'Work', exact: true }).click();
+  await expect(page.locator('#topic-grid .house')).toHaveCount(10);
+  const street = page.viewportSize().width > 1000;
+  const open = page.locator('#topic-grid ul:visible');
+  await expect(open).toHaveCount(street ? 1 : 0);
+  const work = page.getByRole('button', { name: 'Work', exact: true });
+  await work.focus();
+  await page.keyboard.press('Enter');
+  await expect(work).toHaveAttribute('aria-expanded', 'true');
+  await expect(open).toHaveCount(1);
+  // Side by side, one house always stays open. In the list it closes again.
+  await work.click();
+  await expect(open).toHaveCount(street ? 1 : 0);
+  if (!street) await work.click();
+  await page.goto('/#glossary');
+  await page.goBack();
+  await expect(work).toHaveAttribute('aria-expanded', 'true');
   await page.getByRole('link', { name: /Losing your job/ }).click();
   await expect(page.locator('#page-title')).toHaveText('Losing your job');
 });

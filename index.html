@@ -9,7 +9,6 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preload" href="assets/fonts/SourceSans3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/images/folio.webp" as="image" media="(min-width: 651px)">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/buying.css">
   <script>
@@ -30,6 +29,7 @@
   <link rel="modulepreload" href="assets/js/dutch.js">
   <link rel="modulepreload" href="assets/js/flow-ui.js">
   <link rel="modulepreload" href="assets/js/glossary.js">
+  <link rel="modulepreload" href="assets/js/houses.js">
   <link rel="modulepreload" href="assets/js/html.js">
   <link rel="modulepreload" href="assets/js/i18n.js">
   <link rel="modulepreload" href="assets/js/letters.js">
@@ -68,6 +68,7 @@
     <div class="page-intro"><div class="container">
       <nav class="breadcrumb" id="breadcrumb" aria-label="Breadcrumb" data-i18n-aria="breadcrumb" hidden><a href="#home" data-i18n="home">Home</a><span id="breadcrumb-topic"></span></nav>
       <div class="page-heading"><h1 id="page-title" tabindex="-1" data-i18n="homeTitle">Living in the Netherlands</h1><p id="meaning" hidden></p></div>
+      <div id="title-house" hidden></div>
         <form class="search-form" role="search" id="search-form">
           <label class="sr-only" for="search" data-i18n="searchLabel">Search guides</label>
           <input id="search" name="q" type="search" autocomplete="off" placeholder="Search" data-i18n-placeholder="searchPlaceholder" aria-controls="term-results guide-list">
@@ -78,6 +79,11 @@
     </div></div>
     <div class="page-content container">
 
+    <section class="home-view" data-view="home" aria-labelledby="page-title">
+      <div class="topic-grid" id="topic-grid"></div>
+
+      <noscript><p>Enable JavaScript to browse the guides.</p></noscript>
+    </section>
       <div id="leads" hidden><section id="move-lead"></section>
         <section id="letter-lead"><fieldset class="chips"><legend><h2>I got a letter from</h2></legend><div id="letter-senders"></div></fieldset><div id="letter" role="status"></div></section>
         <section id="buy-lead"></section></div>
@@ -87,18 +93,11 @@
       </nav>
       <section id="term-results" aria-label="Dutch terms" hidden></section>
       <div class="directory-tools" id="directory-tools" hidden>
-        <a id="all-guides" href="#guides"><span data-i18n="allGuides">All guides</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
         <span id="result-count" class="result-count" hidden></span>
         <label><input checked id="dutch" type="checkbox" role="switch"><span data-i18n="showDutch">Dutch terms</span></label>
       </div>
     <section data-view="moving" id="moving-hub" hidden aria-labelledby="page-title"></section>
     <section data-view="buying" id="buying-hub" hidden aria-labelledby="page-title"></section>
-    <section class="home-view" data-view="home" aria-labelledby="page-title">
-      <div class="topic-grid" id="topic-grid"></div>
-
-      <noscript><p>Enable JavaScript to browse the guides.</p></noscript>
-    </section>
-
     <section class="directory-view" data-view="directory" aria-labelledby="page-title" hidden>
       <ul class="guide-list" id="guide-list"></ul>
       <div class="empty-state" id="empty-state" hidden><p id="empty-message"></p><div id="suggestions"></div><a href="#glossary">Dutch A–Z</a> <a class="text-link" href="#guides" data-i18n="allGuides">All guides</a></div>
