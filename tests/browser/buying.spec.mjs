@@ -45,12 +45,13 @@ test('signing folds the earlier steps and gives dates', async ({ page }) => {
   await expect(row(page, '04-4').locator('.task-when')).toHaveText('By 11 Jan 2027');
 });
 
+const later = new Date().getFullYear() + 3;
 test('one contract date fills in every task that needs it', async ({ page }) => {
   await save(page, { stage: 'signed', property: 'newHouse' });
   await page.goto('/#buying/step/6/07-4');
   await expect(row(page, '07-4').locator('details')).toHaveAttribute('open', '');
-  await row(page, '07-4').getByLabel('Handover day').fill('2090-03-01');
-  for (const id of ['07-2', '07-4']) await expect(row(page, id).locator('.task-when')).toHaveText('By 1 Mar 2090');
+  await row(page, '07-4').getByLabel('Handover day').fill(`${later}-03-01`);
+  for (const id of ['07-2', '07-4']) await expect(row(page, id).locator('.task-when')).toHaveText(`By 1 Mar ${later}`);
   await expect(row(page, '07-4').getByLabel('Handover day')).toBeFocused();
 });
 

@@ -46,7 +46,7 @@ document.addEventListener('keydown', event => {
   }
 });
 search.addEventListener('focus', () => setMenu(false));
-matchMedia('(max-width: 650px)').addEventListener('change', () => setMenu(false));
+matchMedia('(max-width: 40.625em)').addEventListener('change', () => setMenu(false));
 let announcementTimer;
 
 function announce(message) {
@@ -125,13 +125,18 @@ function renderLetter(id) {
     `<li><a ${outside(link)}>${copy(link.label)} ${source(link)}</a></li>`).join('')}
     <li><a href="#guide/${item.guide}">${copy(guideById.get(item.guide).title[language])} <small>Guide</small></a></li></ul></div>` : '';
 }
-let openLetter;
-$('#letter-lead').addEventListener('change', ({ target }) => { openLetter = target.value; resize($('#letter'), () => renderLetter(openLetter)); });
+// What is open on the homepage stays open after a reload, for as long as the tab lives.
+const tab = {
+  get(key) { try { return sessionStorage.getItem(key) ?? undefined; } catch { return undefined; } },
+  set(key, value) { try { if (value) sessionStorage.setItem(key, value); else sessionStorage.removeItem(key); } catch { /* It only matters after a reload. */ } },
+};
+let openLetter = mail.find(({ id }) => id === tab.get('nlhacks-letter'))?.id;
+$('#letter-lead').addEventListener('change', ({ target }) => { openLetter = target.value; tab.set('nlhacks-letter', openLetter); resize($('#letter'), () => renderLetter(openLetter)); });
 
 // On a wide screen the houses stand side by side, so one is always open. In the
 // list on a phone each one opens and closes in its own place.
-const street = matchMedia('(min-width: 1001px)');
-let openTopic = street.matches ? topics[0].id : undefined;
+const street = matchMedia('(min-width: 62.5625em)');
+let openTopic = topicById.has(tab.get('nlhacks-house')) ? tab.get('nlhacks-house') : street.matches ? topics[0].id : undefined;
 function openHouse(button) {
   const list = $('#' + button.getAttribute('aria-controls'));
   const opening = list.hidden;
@@ -143,6 +148,7 @@ function openHouse(button) {
   button.setAttribute('aria-expanded', String(opening));
   list.hidden = !opening;
   openTopic = opening ? button.dataset.topic : undefined;
+  tab.set('nlhacks-house', openTopic);
   sail();
   if (!opening) return;
   // The guides move, the water under them does not.
@@ -388,9 +394,31 @@ function setSearchQuery(query) {
   navigate(query.trim() ? `#search/${encodeURIComponent(query)}` : '#search', { replace: replacingSearch, focus: false });
 }
 
+// Guides saved in another tab, or on the page of a guide, count here too.
+function readSaved() {
+  if (storage.get('nlhacks-saved') === null) return;
+  const stored = storage.readSet('nlhacks-saved', guideById);
+  state.saved.clear();
+  for (const id of stored) state.saved.add(id);
+}
+function sync() {
+  moving.sync();
+  buying.sync();
+  const before = [...state.saved].join();
+  readSaved();
+  if (before === [...state.saved].join()) return;
+  const route = readRoute(shownHash.slice(1));
+  renderNavigation(route);
+  if (route.view === 'directory') renderDirectory(route);
+  if (route.guide) updateArticleSave(route.guide);
+}
+addEventListener('storage', sync);
+addEventListener('pageshow', (event) => { if (event.persisted) sync(); });
+
 function toggleSaved(id, button) {
   if (!guideById.has(id)) return;
   const wasSaved = state.saved.has(id);
+  readSaved();
   if (wasSaved) state.saved.delete(id); else state.saved.add(id);
   storage.set('nlhacks-saved', JSON.stringify([...state.saved]));
   const route = readRoute(shownHash.slice(1));

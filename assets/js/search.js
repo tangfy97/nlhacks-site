@@ -12,8 +12,11 @@ const alike = {
   mold: 'mould', license: 'licence', garbage: 'waste', trash: 'waste', rubbish: 'waste', flat: 'apartment', mortgages: 'mortgage',
   doctor: 'gp', physician: 'gp', cops: 'police', fired: 'dismissed', bicycle: 'bike', cell: 'phone', gas: 'energy', electricity: 'energy',
   wifi: 'internet', kindergarten: 'childcare', daycare: 'childcare', pets: 'pet', drugs: 'medicine', medication: 'medicine', medicines: 'medicine', prescription: 'medicine',
-  cat: 'pet', dogs: 'dog', cats: 'pet',
+  cat: 'pet', dogs: 'dog', cats: 'pet', advisor: 'adviser', advisors: 'adviser', translate: 'translation', burglary: 'burglar', burgled: 'burglar', robbed: 'robbery',
 };
+// Words that only hold a question together: “how do I register”.
+const filler = new Set('i a an the my me we our it is are am was be do does did how what where when which who can should must need want have has had got get to of in on at for from and or with about please'.split(' '));
+const telling = words => { const left = words.filter(word => !filler.has(word)); return left.length ? left : words; };
 const stem = word => word.length > 4 ? word.replace(/(?:ies)$/, 'y').replace(/(?<=[^s])s$/, '') : word;
 const same = (word, other) => word === other || stem(word) === stem(other);
 
@@ -41,22 +44,23 @@ function score(fields, query) {
   return {total, exact, close};
 }
 
-const bodyOf = ({intro = '', groups = [], watch = []}) => [intro, ...groups.flatMap(({title, links}) => [title, ...links.map(link => link.label)]), ...watch].join(' ');
+// Each passage by itself. Two words that sit in different corners of a guide say nothing about it.
+const bodyOf = ({intro = '', groups = [], watch = []}) => [intro, ...groups.flatMap(({title, links}) => links.map(link => title + ' ' + link.label)), ...watch];
 // Guides about buying a home are many. Others go first when they fit as well.
 const guideIndex = [...guides].sort((a, b) => (a.topic === 'mortgage') - (b.topic === 'mortgage')).map(guide => {
   const names = guideTerms.get(guide.id);
-  return {item: guide, fields: index([[8, guide.title.en + ' ' + guide.dutch], [5, guide.keywords ?? ''], [4, names.map(term => term.nl + ' ' + term.en).join(' '), names.map(term => term.nl)]]), body: index([[1, bodyOf(guide)]])};
+  return {item: guide, fields: index([[8, guide.title.en + ' ' + guide.dutch], [5, guide.keywords ?? ''], [4, names.map(term => term.nl + ' ' + term.en).join(' '), names.map(term => term.nl)]]), body: bodyOf(guide).map(passage => index([[1, passage]]))};
 });
 const taskIndex = [moving, buying].flatMap(list => list.allTasks.map(task => ({
-  item: {href: list.taskHash(task.stage, task.id), label: task.label, list: list.title}, fields: index([[8, task.label]]), body: index([[1, task.how]]),
+  item: {href: list.taskHash(task.stage, task.id), label: task.label, list: list.title}, fields: index([[8, task.label]]), body: [index([[1, task.how]])],
 })));
 const termIndex = terms.map(term => ({item: term, fields: index([[8, term.nl, [term.nl]], [5, term.en]])}));
 
 // A topic, for people who type the name of one.
 const topicIndex = topics.map(topic => ({item: topic, fields: index([[8, topic.title.en]])}));
 
-function find(entries, query, fieldsOf = entry => entry.fields) {
-  const hits = entries.map(entry => ({item: entry.item, ...score(fieldsOf(entry), query)})).filter(hit => hit.total);
+function find(entries, query, passagesOf = () => [[]]) {
+  const hits = entries.map(entry => ({item: entry.item, ...passagesOf(entry).map(passage => score([...entry.fields, ...passage], query)).filter(Boolean).sort((a, b) => b.exact - a.exact || b.total - a.total)[0]})).filter(hit => hit.total);
   const exact = hits.filter(hit => hit.exact);
   return (exact.length ? hits.filter(hit => hit.close) : hits).sort((a, b) => b.exact - a.exact || b.total - a.total);
 }
@@ -66,18 +70,19 @@ const named = ({nl}, query) => [nl, nl.replace(/\s*\(.*\)/, ''), /\((.*)\)/.exec
 
 /** `term` is the Dutch word someone typed in full. It answers the question by itself. */
 export function search(text) {
-  const query = split(text);
+  const typed = split(text);
+  const query = telling(typed);
   if (!query.length) return {topics: [], guides: [], tasks: [], terms: []};
   // What is inside a guide or task counts when no title, keyword or term fits.
   const look = entries => {
     const heads = find(entries, query);
-    const inside = heads.some(hit => hit.exact) ? [] : find(entries, query, entry => [...entry.fields, ...entry.body]).filter(hit => hit.exact);
+    const inside = heads.some(hit => hit.exact) ? [] : find(entries, query, entry => entry.body).filter(hit => hit.exact);
     return inside.length ? inside : heads;
   };
   const found = look(guideIndex);
   const tasks = found.length ? find(taskIndex, query).filter(hit => hit.exact) : look(taskIndex);
   const words = find(termIndex, query).map(hit => hit.item);
-  const term = words.find(item => named(item, query.join(' ')));
+  const term = words.find(item => named(item, typed.join(' ')) || named(item, query.join(' ')));
   return {
     term,
     topics: find(topicIndex, query).filter(hit => hit.exact).map(hit => hit.item),
@@ -104,12 +109,13 @@ const vocabulary = [...new Set([...topicIndex, ...guideIndex, ...taskIndex, ...t
 
 /** The query with its mistyped words replaced, if that finds something. */
 export function correction(text) {
-  const fixed = split(text).map(word => {
+  const typed = telling(split(text));
+  const fixed = typed.map(word => {
     if (word.length < 4 || vocabulary.includes(word) || alike[word]) return word;
     const reach = word.length < 8 ? 1 : 2;
     return vocabulary.map(other => [distance(word, other), other]).filter(([far]) => far <= reach).sort(([a], [b]) => a - b)[0]?.[1] ?? word;
   }).join(' ');
-  if (fixed === split(text).join(' ')) return;
+  if (fixed === typed.join(' ')) return;
   const found = search(fixed);
   return found.topics.length || found.guides.length || found.tasks.length || found.terms.length ? fixed : undefined;
 }

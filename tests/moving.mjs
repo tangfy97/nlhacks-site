@@ -233,3 +233,12 @@ test('every official link and limit is used, and every limit names its source', 
     assert(source.includes('limit.' + key) || source.includes('limits.' + key) || source.includes(`deadline: {limit: '${key}'`), `${key} is not used`);
   }
 });
+
+test('what is late or due soon comes first', () => {
+  const answers = {passport: 'CN', reason: 'family', arrival: '2026-11-20', bring: ['dog', 'goods']};
+  const {missing, urgent} = plan(moving, answers, new Set(), '2026-12-17');
+  assert.deepEqual(missing.slice(0, 2).map(task => task.id), ['bsn', 'dog']);
+  assert(urgent.every(task => task.date <= '2026-12-31'));
+  assert(missing.every(task => task.stage > 0), 'nothing is left under “Before you move” after arrival');
+  assert.equal(plan(moving, answers, new Set(['bsn', 'dog']), '2026-12-17').urgent.length, 0);
+});

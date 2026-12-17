@@ -6,6 +6,8 @@ export const moving = {
   questions, chips, otherDates, stages, stagesFor: movingStages, allTasks, validAnswers, dueDate,
   // After arrival, what belongs before the move folds away, unless it still has a date.
   isPast: (task, {arrival}, now) => Boolean(arrival) && arrival <= now && task.stage === 0 && !task.deadline,
+  // What still has a date then belongs to settling in.
+  stageOf: ({stage, deadline}, {arrival}, now) => stage === 0 && deadline && arrival && arrival <= now ? 2 : stage,
   pastLabel: 'Before you moved',
 };
 

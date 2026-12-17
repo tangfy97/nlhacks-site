@@ -41,7 +41,7 @@ const head = ({title, description, path}) => `<!doctype html>
 </head>`;
 
 const nav = [['/guide/', 'Guides'], ['/#glossary', 'Dutch A–Z'], ['/#first-steps', 'Moving here'], ['/#topic/mortgage', 'Buying a home']];
-const page = ({title, crumbs = '', topic, body, current, ...rest}) => `${head({title, ...rest})}
+const page = ({title, crumbs = '', topic, body, current, script = '', ...rest}) => `${head({title, ...rest})}
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
@@ -63,7 +63,7 @@ const page = ({title, crumbs = '', topic, body, current, ...rest}) => `${head({t
 ${body}
     </div>
   </main>
-  <footer class="site-footer"><div class="footer-inner container"><a href="/">nlhacks</a><a href="/#glossary">Dutch A–Z</a><a href="/guide/">Guides</a><a href="/#about">About</a><span class="copyright">© nlhacks</span></div></footer>
+  <footer class="site-footer"><div class="footer-inner container"><a href="/">nlhacks</a><a href="/#glossary">Dutch A–Z</a><a href="/guide/">Guides</a><a href="/#about">About</a><span class="copyright">© nlhacks</span></div></footer>${script}
 </body>
 </html>
 `;
@@ -75,10 +75,10 @@ function guidePage(guide) {
   const topic = topicOf.get(guide.topic);
   const others = guide.ref ? relatedGuides(guide) : guides.filter(item => item.topic === guide.topic && item !== guide);
   return page({
-    title: guide.title.en, description: guide.intro, path: pageOf(guide), topic: topic.id, current: 'Guides',
+    title: guide.title.en, description: guide.intro, path: pageOf(guide), topic: topic.id, current: 'Guides', script: '\n  <script src="/assets/save.js"></script>',
     crumbs: `<span id="breadcrumb-topic"><a href="/#topic/${topic.id}">${escapeHTML(topic.title.en)}</a></span>`,
     body: `    <article class="article-view">
-      <div class="article-tools">${guide.reviewedOn ? `<p>Checked ${guide.reviewedOn}</p>` : '<span></span>'}<a href="/#guide/${guide.id}">Save this guide</a></div>
+      <div class="article-tools">${guide.reviewedOn ? `<p>Checked ${guide.reviewedOn}</p>` : '<span></span>'}<button class="text-button" type="button" data-guide="${guide.id}" hidden>Save</button></div>
       <div id="guide-body">${signpostHtml(guide)}</div>
       <div class="article-layout">
         <section class="article-terms"><h2>Dutch terms</h2><div id="guide-terms">${termRows(guideTerms.get(guide.id), '/')}</div></section>

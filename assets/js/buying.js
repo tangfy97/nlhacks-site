@@ -91,5 +91,5 @@ export function createBuying(helpers) {
   }
 
   const hashFor = id => `${libraryHash}/${chapters.findIndex(chapter => chapter.guides.some(guide => guide.id === id)) + 1}`;
-  return {render, focusPage, openTopic, closeTopic, renderHome: list.renderHome, hashFor};
+  return {render, focusPage, openTopic, closeTopic, renderHome: list.renderHome, sync: list.sync, hashFor};
 }

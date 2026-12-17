@@ -160,3 +160,45 @@ for (const id of ['residence-permit', 'bsn', 'health-insurance', 'civic-integrat
     expect(link.y + link.height).toBeLessThanOrEqual(height);
   });
 }
+
+test('ticks made in two tabs are both kept', async ({ page, context }) => {
+  const other = await context.newPage();
+  await page.goto('/#first-steps');
+  await other.goto('/#first-steps');
+  await row(page, 'permit').getByRole('checkbox').check();
+  await expect(row(other, 'permit').getByRole('checkbox')).toBeChecked();
+  await row(other, 'documents').getByRole('checkbox').check();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nlhacks-checklist')).sort())).toEqual(['documents', 'permit']);
+});
+
+test('a date with an unlikely year says what to enter', async ({ page }) => {
+  await page.goto('/#first-steps');
+  const date = hub(page).getByLabel('Arrival date');
+  await date.fill('1950-01-01');
+  await date.blur();
+  await expect(hub(page).locator('.date-note')).toContainText('Enter a year from 2000');
+  await expect(date).toHaveAttribute('aria-invalid', 'true');
+  await date.fill('2026-01-01');
+  await expect(hub(page).locator('.date-note')).toHaveCount(0);
+});
+
+test('on a phone a finished sentence folds to one line above the list', async ({ page }) => {
+  await save(page, { passport: 'DE', reason: 'job', stay: 'long', home: 'rent', arrival: '2026-11-20' });
+  await page.goto('/#first-steps');
+  const fold = hub(page).locator('.side-fold');
+  if (page.viewportSize().width > 900) { await expect(fold).toBeHidden(); return; }
+  await expect(fold).toContainText('Germany');
+  await expect(hub(page).locator('.sentence')).toBeHidden();
+  await fold.click();
+  await expect(hub(page).locator('.sentence')).toBeVisible();
+});
+
+test('only a ticked task is struck through with forced colours', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium can imitate forced colours.');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/#first-steps');
+  const line = id => row(page, id).locator('.task-title').evaluate(title => getComputedStyle(title).textDecorationLine);
+  expect(await line('documents')).toBe('none');
+  await row(page, 'documents').getByRole('checkbox').check();
+  expect(await line('documents')).toBe('line-through');
+});

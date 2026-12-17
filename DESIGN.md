@@ -76,14 +76,14 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 - Beside a list, the sentence stays in view on large screens. On phones the count and progress stay at the top instead.
 - Interactive targets are at least 44px high. Rows are 64 to 68px.
 - The navigation lists the four main entrances. On phones they open from Menu in two columns.
-- Every page works at 320px wide without sideways scrolling, including long Dutch compounds.
+- Every page works at 320px wide without sideways scrolling, including long Dutch compounds, and with text at twice its size. Write breakpoints in `em` (1000px is 62.5em), so that large text gets the layout of a narrower screen.
 
 ## Components
 
 - **Primary button** (`.button`): orange fill, dark label, at least 54px high. One per screen. Other actions are text links beside it. The homepage panel for buying a home uses `.is-quiet`, with a border instead of a fill.
 - **House** (`.house`): one canal house per topic, and the button that opens its guides. The topic's name is real text on a large board across the front, never small lettering in the drawing. The shop window shows one plain sign. Windows stay few and dark, so the board and the sign are what you read; light in the windows and an orange board mean “open”. Each topic keeps its colour, gable and sign everywhere. A new topic needs all three in `houses.js`.
 - **Canal** (`.canal`): the water in front of the houses, with their reflections and one barge. The barge lies at the open house and its guides are listed on the water below, so the barge means “you are here”. Clicking a house or the water sends it there, and it can be pulled along; the houses themselves are the keyboard route, so the canal is hidden from screen readers. Reflections stay faint and fade before the first line of text. On phones the water and the barge come to the house that is open. There is one barge and one stretch of water on the site.
-- **Sentence** (`.sentence`): what we ask, written as one sentence people complete. Each answer is a real `<select>` laid over the words it changes, or a date field. With a mouse, the choices open in a styled list where the browser supports it; phones keep their own picker. An open answer has a dashed line and says what to choose; never fill in a guess. A part that depends on another answer appears right after it. On phones, and beside the list, each part has its own line.
+- **Sentence** (`.sentence`): what we ask, written as one sentence people complete. Each answer is a real `<select>` laid over the words it changes, or a date field. With a mouse, the choices open in a styled list where the browser supports it; phones keep their own picker. An open answer has a dashed line and says what to choose; never fill in a guess. A part that depends on another answer appears right after it. On phones, and beside the list, each part has its own line. Up to 900px a finished sentence folds to its first three answers when the page opens, so the list comes first. With more than three extras chosen, it names two and counts the rest.
 - **Chip** (`.chip`): a small option with its checkbox, for choosing from a short set. Selected means an orange border, `--lead` background, heavier text and a tick. Senders of letters allow one choice and need no mark; their heavier text and the answer below show which one is open.
 - **Task row** (`.task`): a checkbox and an expandable title. One task is open at a time. The body holds what to do, what to prepare, official links, then one guide. The title has its date beside it, or below it on phones. The first official link is the orange button of the open task.
 - **Next tasks** (`.gap-list`): on the homepage, the task and, at the end of the row, its deadline. On phones that moves under the task.
@@ -96,13 +96,13 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 
 **Home** is a practical index. Order: headline with search, the street of topics, the canal, the moving sentence with the next three tasks, letters by sender beside the panel for buying a home. Above 1000px the ten houses stand side by side and one is always open, with its guides on the water. Below that the street becomes a list of small houses and each one opens in place, all closed at first. Never make the street scroll sideways: people miss what is off the screen.
 
-**Titles of inner pages** stand in the same sky as the homepage, above the same kerb. Text there is `--ink`. Pages of a topic show its house, lit, at the end of the title. It is decoration and has no link. Moving here, Buying a home and search have no such band: the sentence, the list or the results are what people came for.
+**Titles of inner pages** stand in the same sky as the homepage, above the same kerb. Text there is `--ink`. Pages of a topic show its house, lit, at the end of the title. It is decoration and has no link. Moving here, Buying a home and search have no title there, because the sentence, the list or the results are what people came for. They keep the sky in the header with the kerb right below it.
 
-**Own page of a guide** (`/guide/<name>/`) looks the same as the guide in the app and works without JavaScript. On phones its header keeps only Guides and search.
+**Own page of a guide** (`/guide/<name>/`) looks the same as the guide in the app and works without JavaScript. Only Save needs a script (`assets/save.js`), so the button appears once that runs. On phones its header keeps only Guides and search.
 
 **All guides** stands by topic: the small house with its name, then plain links in two columns, one on phones.
 
-**Search** shows the Dutch word someone typed in full, or the topic they named, then guides, tasks and other Dutch words. Match whole words before parts of words: “car” is not “childcare”. A mistake gets one suggestion.
+**Search** shows the Dutch word someone typed in full, or the topic they named, then guides, tasks and other Dutch words. Match whole words before parts of words: “car” is not “childcare”. Ignore words that only hold a question together, and never match two words from different corners of a guide. A mistake gets one suggestion.
 
 **Unknown addresses** say so and offer search. Never show the homepage instead.
 
@@ -113,6 +113,9 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 - *Ask only what changes the list.* A test checks that every option does. Ask for facts people know, such as their country, and derive the category, such as the permit rules.
 - *Options do not overlap and cover everyone.* The last one is “Something else” where a list cannot be complete. Ask one thing per question: kind of home, use and ownership are separate.
 - *Dates.* Show a real date only when its limit and the day it starts are both known. A limit that starts on a day only one task needs, or a date from a contract, is asked for inside that task. Otherwise show the rule in words. When a rule can be read two ways, show the earlier day. Say in words that a date has passed.
+- *Order.* What is late or due within two weeks stands at the top under “Do first”, earliest first, and comes first on the homepage. The rest follows the order in which things happen.
+- *Dates people type.* A year that cannot be right gets a short note under the field once they leave it. The list ignores that date.
+- *Two tabs.* Read what the browser holds before saving, so that a tick in one tab never undoes one in another.
 - *What is behind someone folds away*: after arrival, tasks from before the move; after signing and after the transfer, the earlier stages of buying.
 - A task that only fits some people stays hidden for everyone else. Never present the list as advice on eligibility, affordability or readiness to buy.
 
@@ -147,7 +150,7 @@ Motion answers two questions: where did this come from, and what did my answer c
 - Use native elements first: links, buttons, `fieldset`, `details`, `dialog`.
 - Keep the 3px orange focus ring visible on every control.
 - After moving to a new screen, focus its heading. After going back, focus the link that was used, or the heading if it is gone.
-- Support increased contrast, reduced transparency and forced colours.
+- Support increased contrast, reduced transparency and forced colours. Never hide a line or border by making it transparent: forced colours show it.
 
 ## Tried and rejected
 

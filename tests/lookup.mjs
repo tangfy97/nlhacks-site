@@ -53,3 +53,8 @@ test('a miss offers the right spelling without inventing an entry', () => {
   assert.equal(correction('insurence'), 'insurance');
   assert.equal(correction('xyz'), undefined);
 });
+
+test('search answers a question, not only a keyword', () => {
+  for (const [query, id] of [['burglary', 'crime'], ['blue envelope', 'tax-return'], ['i got a fine', 'fines'], ['how do I register', 'bsn'], ['digid app', 'digid'], ['lost job', 'losing-your-job'], ['move out', 'ending-rental']]) assert.equal(ids(query)[0], id, query);
+  assert(!ids('lost passport').includes('residence-permit'), 'two words far apart in a guide are not a match');
+});

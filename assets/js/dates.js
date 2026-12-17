@@ -8,6 +8,9 @@ const format = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
 
 export const validDate = value => Boolean(parse(value));
 export const today = () => format(new Date());
+/** The years an answer may lie in. A home that is still being built can take a few. */
+export const years = () => [2000, new Date().getFullYear() + 5];
+export const likelyDate = value => validDate(value) && Number(value.slice(0, 4)) <= years()[1];
 
 /**
  * The last day of a period such as '4 months' that starts on a given day.

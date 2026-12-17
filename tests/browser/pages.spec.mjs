@@ -42,7 +42,7 @@ for (const [name, hash] of Object.entries(pages)) {
     });
     // The longest answers, after signing and with a limit that has passed.
     if (hash === 'buying/step/5') await page.addInitScript(() => localStorage.setItem('nlhacks-buying-answers', JSON.stringify({
-      stage: 'signed', signed: '2026-01-05', transfer: '2090-03-01', financing: '2026-02-01', buyers: 'together', property: 'flat', use: 'live', age: 'young', funding: 'mortgage',
+      stage: 'signed', signed: '2026-01-05', transfer: `${new Date().getFullYear() + 3}-03-01`, financing: '2026-02-01', buyers: 'together', property: 'flat', use: 'live', age: 'young', funding: 'mortgage',
       history: 'before', facts: ['permit', 'records', 'money', 'ruling', 'debt', 'family', 'language'] })));
     // The longest answers, after arrival and with a limit that has passed.
     if (hash === 'first-steps/arrival') await page.addInitScript(() => localStorage.setItem('nlhacks-moving-answers', JSON.stringify({
@@ -109,14 +109,16 @@ test('search puts guides before terms and corrects spelling', async ({ page }) =
   await expect(page.locator('#moving-hub')).toBeVisible();
 });
 
-test('a guide has its own page that leads into the app', async ({ page }) => {
+test('a guide has its own page with a Save button that saves', async ({ page }) => {
   await page.goto('/#guide/gp');
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://nlhacks.loc.cc/guide/gp/');
   await page.goto('/guide/gp/');
   await expect(page).toHaveTitle('Registering with a GP · nlhacks');
-  await page.getByRole('link', { name: 'Save this guide' }).click();
-  await expect(page.locator('#article-save')).toBeVisible();
-  await expect(page.locator('#page-title')).toHaveText('Registering with a GP');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Remove from saved' })).toBeVisible();
+  await page.goto('/#saved');
+  await expect(page.locator('#guide-list li')).toHaveCount(1);
+  await expect(page.locator('#guide-list')).toContainText('Registering with a GP');
 });
 
 test('the menu on a phone is closed until you open it', async ({ page }) => {
@@ -184,4 +186,26 @@ test('the barge lies at the open house', async ({ page }) => {
   expect(Math.abs(await middle(boat) - await middle(house('Work')))).toBeLessThan(2);
   await expect(page.locator('#topic-grid ul:visible')).toHaveCount(1);
   await expect(page.getByRole('link', { name: /Losing your job/ })).toBeVisible();
+});
+
+test('the house and the letter someone opened are still open after a reload', async ({ page }) => {
+  await page.goto('/#home');
+  await page.getByRole('button', { name: 'Money', exact: true }).click();
+  await page.getByRole('radio', { name: 'CJIB' }).check({ force: true });
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Money', exact: true })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#letter')).toContainText('fine');
+});
+
+test('text at twice its size stays inside the page', async ({ playwright, baseURL, browserName }, { project }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium can start with a larger font setting.');
+  const browser = await playwright.chromium.launch({ args: ['--blink-settings=defaultFontSize=32'] });
+  const page = await browser.newPage({ viewport: project.use.viewport, reducedMotion: 'reduce' });
+  for (const path of ['#home', '#guides', '#guide/gp', '#guide/buy-21', '#glossary', '#term/notaris', '#search/rent', '#first-steps', '#topic/mortgage', '#buying/guides', 'guide/gp/']) {
+    await page.goto('about:blank');
+    await page.goto(`${baseURL}/${path}`);
+    expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize)), path).toBe(34);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+  }
+  await browser.close();
 });

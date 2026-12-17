@@ -1,4 +1,4 @@
-import { showDate, today } from './dates.js';
+import { addDays, likelyDate, showDate, today, years } from './dates.js';
 import { chevron, gapList, taskRow, text } from './flow-ui.js';
 import { guides } from './content.js';
 import { escapeHTML } from './html.js';
@@ -12,6 +12,7 @@ import { count, enter, reflow } from './motion.js';
 //   allTasks, validAnswers             what saved data may contain
 //   dueDate(task, answers)             the last day, if it is known
 //   isPast(task, answers, now)         what is behind someone
+//   stageOf(task, answers, now)        optional: a later stage it moves to
 //   pastLabel                          the heading it folds away under
 //   after(stage, answers)              optional content below a stage
 const guideById = new Map(guides.map(guide => [guide.id, guide]));
@@ -22,10 +23,15 @@ export function plan(topic, answers, done, now = today(), wanted) {
   // A task opened by link still shows if the answers would leave it out.
   const extra = topic.allTasks.find(task => task.id === wanted);
   if (extra && !steps.some(stage => stage.tasks.some(task => task.id === wanted))) steps[extra.stage].tasks.push(extra);
-  const tasks = steps.flatMap((stage, index) => stage.tasks.map(task => ({...task, stage: index, date: topic.dueDate(task, answers)})));
+  const tasks = steps.flatMap((stage, index) => stage.tasks.map(task => ({...task, stage: index, date: topic.dueDate(task, answers)})))
+    .map(task => ({...task, stage: topic.stageOf?.(task, answers, now) ?? task.stage, home: task.stage})).sort((a, b) => a.stage - b.stage || b.home - a.home);
   const past = tasks.filter(task => task.id !== wanted && topic.isPast(task, answers, now));
   const current = tasks.filter(task => !past.includes(task));
-  return {past, current, missing: current.filter(task => !done.has(task.id)), now};
+  // What is late or due soon comes before the order in which things happen.
+  const soon = addDays(now, 14);
+  const open = current.filter(task => !done.has(task.id));
+  const urgent = open.filter(task => task.date && task.date <= soon).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  return {past, current, urgent, missing: [...urgent, ...open.filter(task => !urgent.includes(task))], now};
 }
 
 /** The date if we know it, or the rule in words if we do not. */
@@ -49,12 +55,25 @@ export function renderSentence({questions}, answers) {
 const lower = label => label[0].toLowerCase() + label.slice(1);
 function packed({id, none, items}, answers) {
   const chosen = items.filter(item => answers[id]?.includes(item.id)).map(({label}) => lower(label));
-  return chosen.length ? new Intl.ListFormat('en', {type: 'conjunction'}).format(chosen) : none;
+  // The options below show every choice, so a long list stays short here.
+  const named = chosen.length > 3 ? [...chosen.slice(0, 2), `${chosen.length - 2} more`] : chosen;
+  return chosen.length ? new Intl.ListFormat('en', {type: 'conjunction'}).format(named) : none;
 }
 
 const renderChips = (chips, answers, open) => `<details class="more" ${open ? 'open' : ''}><summary><span class="clause-start">${chips.lead}</span> <span class="pick"><span class="packed">${packed(chips, answers)}</span>${chevron}</span></summary>
     <form><fieldset class="chips" aria-label="${chips.lead}">${chips.items.map(({id, label}) =>
     `<label class="chip"><input type="checkbox" name="${chips.id}" value="${id}" ${answers[chips.id]?.includes(id) ? 'checked' : ''}><span>${label}</span></label>`).join('')}</fieldset></form></details>`;
+
+/** The first answers in a short line, once there are no questions left. */
+function summary({questions, chips}, answers) {
+  const asked = questions.filter(question => applies(question, answers));
+  if (!asked.every(({id}) => answers[id])) return;
+  // A date without its question says little, so dates are only counted.
+  const said = asked.filter(({type}) => type !== 'date').slice(0, 3).map(({id, options}) => options.find(option => option.id === answers[id]).say);
+  const rest = asked.length - said.length + (answers[chips.id]?.length ?? 0);
+  const line = new Intl.ListFormat('en', {type: 'conjunction'}).format([...said, ...(rest ? [`${rest} more`] : [])]);
+  return text(line[0].toUpperCase() + line.slice(1));
+}
 
 const things = count => `${count} ${count === 1 ? 'thing' : 'things'} to arrange`;
 
@@ -70,11 +89,12 @@ function rows({otherDates}, tasks, {answers, done, openTask}, now) {
 }
 
 export function renderList(topic, state, wanted, now) {
-  const {past, current, missing, now: day} = plan(topic, state.answers, state.done, now, wanted);
+  const {past, current, urgent, missing, now: day} = plan(topic, state.answers, state.done, now, wanted);
   const left = past.filter(task => !state.done.has(task.id)).length;
   const withGuide = tasks => tasks.map(task => ({...task, guide: topic.guideOf ? topic.guideOf(task) : guideById.get(task.guide)}));
-  return `${topic.stages.map((stage, index) => {
-    const tasks = current.filter(task => task.stage === index);
+  return `${urgent.length ? `<section data-stage="urgent"><h3>Do first</h3>${rows(topic, withGuide(urgent), state, day)}</section>` : ''}
+    ${topic.stages.map((stage, index) => {
+    const tasks = current.filter(task => task.stage === index && !urgent.includes(task));
     return tasks.length ? `<section data-stage="${stage.id}"><h3>${stage.label}</h3>${rows(topic, withGuide(tasks), state, day)}${topic.after?.(stage, state.answers) ?? ''}</section>` : '';
   }).join('')}
     ${past.length ? `<details class="past"><summary>${topic.pastLabel}${left ? ` (${left} not ticked)` : ''}</summary>${rows(topic, withGuide(past), state, day)}</details>` : ''}
@@ -157,7 +177,26 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
     storage.set(answerKey, JSON.stringify(answers));
   }
 
+  // Another tab may have changed the same list, so start from what the browser holds.
+  function readAgain() {
+    if (storage.get(doneKey) !== null) {
+      const stored = storage.readSet(doneKey, new Set(topic.allTasks.map(task => task.id)));
+      done.clear();
+      for (const id of stored) done.add(id);
+    }
+    const stored = storage.get(answerKey);
+    if (stored !== null) try { answers = topic.validAnswers(JSON.parse(stored)); } catch { /* Keep what is on the screen. */ }
+  }
+  function sync() {
+    const before = JSON.stringify([answers, [...done].sort()]);
+    readAgain();
+    if (before === JSON.stringify([answers, [...done].sort()])) return;
+    if (hub.hasChildNodes()) render({task: wanted});
+    if (home.hasChildNodes()) renderHome();
+  }
+
   function changeAnswer(root, {name, value, type}) {
+    readAgain();
     undo = undefined;
     if (type === 'checkbox') save({...answers, [name]: [...root.querySelectorAll(`[name=${name}]:checked`)].map(item => item.value)});
     else save({...answers, [name]: value});
@@ -172,6 +211,7 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
 
   // Typing a date fires once per part, so change only the text it affects.
   function changeDate(target) {
+    readAgain();
     save({...answers, [target.name]: target.value});
     const {current, past, now: day} = now();
     for (const input of hub.querySelectorAll(`.task-ask [name=${target.name}]`)) {
@@ -183,6 +223,7 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
   }
 
   function tick(target) {
+    readAgain();
     if (target.checked) done.add(target.value); else done.delete(target.value);
     storage.set(doneKey, JSON.stringify([...done]));
     const row = target.closest('.task');
@@ -199,9 +240,24 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
     announce(`${target.getAttribute('aria-label')} ${target.checked ? 'done' : 'not done'}`);
   }
 
+  // A year is typed digit by digit, so wait until someone leaves the field.
+  function checkDate(input, leaving) {
+    const wrong = Boolean(input.value) && !likelyDate(input.value);
+    const note = input.parentElement.querySelector('.date-note');
+    if (!wrong) { note?.remove(); input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); return; }
+    if (!leaving || note) return;
+    const [first, last] = years();
+    input.insertAdjacentHTML('afterend', `<span class="date-note" id="note-${input.name}">Enter a year from ${first} to ${last}</span>`);
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', 'note-' + input.name);
+    announce(`Enter a year from ${first} to ${last}`);
+  }
+
   for (const root of [hub, home]) {
+    root.addEventListener('focusout', ({target}) => { if (target.type === 'date') checkDate(target, true); });
     root.addEventListener('submit', event => { if (event.target.matches('.sentence, .more form')) event.preventDefault(); });
     root.addEventListener('change', ({target}) => {
+      if (target.type === 'date') checkDate(target);
       if (target.closest('.sentence, .chips')) changeAnswer(root, target);
       else if (target.matches('.task-ask input')) changeDate(target);
       else if (target.matches('.task input[type=checkbox]')) tick(target);
@@ -209,6 +265,16 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
   }
   hub.addEventListener('click', ({target}) => {
     if (target.closest('[data-print]')) window.print();
+    const fold = target.closest('.side-fold');
+    if (fold) {
+      const opening = fold.getAttribute('aria-expanded') !== 'true';
+      const line = summary(topic, answers);
+      // With a question open again there is nothing to fold to.
+      if (!opening && !line) return;
+      fold.setAttribute('aria-expanded', String(opening));
+      fold.querySelector('span').innerHTML = opening ? 'Show less' : line;
+      return;
+    }
     if (!target.closest('[data-clear], [data-undo]')) return;
     const old = answers;
     const clearing = Boolean(target.closest('[data-clear]'));
@@ -227,9 +293,12 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
     wanted = route.task;
     const {missing} = now();
     openTask = route.task ?? missing.find(task => topic.stages[task.stage].id === route.stage)?.id ?? (missing.some(task => task.id === openTask) ? openTask : missing[0]?.id);
+    const line = summary(topic, answers);
     hub.innerHTML = `<div class="flow">
-      <div class="flow-side"><p class="flow-title">${topic.title}</p>${renderSentence(topic, answers)}${renderChips(topic.chips, answers, matchMedia('(min-width: 901px)').matches)}
-        <div class="side-actions"><button class="text-button" type="button" data-clear>Clear answers</button><button class="text-button" type="button" data-undo>Undo</button></div></div>
+      <div class="flow-side"><p class="flow-title">${topic.title}</p>
+        ${line ? `<button class="side-fold" type="button" aria-expanded="false" aria-controls="${hub.id}-answers"><span>${line}</span>${chevron}</button>` : ''}
+        <div class="side-answers" id="${hub.id}-answers">${renderSentence(topic, answers)}${renderChips(topic.chips, answers, matchMedia('(min-width: 56.3125em)').matches)}
+        <div class="side-actions"><button class="text-button" type="button" data-clear>Clear answers</button><button class="text-button" type="button" data-undo>Undo</button></div></div></div>
       <div class="flow-main"><div class="flow-head"><h2 tabindex="-1" class="flow-heading"></h2><progress class="list-progress" aria-label="Done"></progress></div>
         <div class="list"></div>
         <div class="plan-links"><button class="text-button" type="button" data-print>Print list</button>${topic.more ?? ''}</div>
@@ -251,5 +320,5 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
     home.innerHTML = `<div><h2>${topic.title}</h2>${topic.quiet ? '' : renderSentence(topic, answers)}</div><div class="next">${renderNext(topic, answers, done)}</div>`;
   }
 
-  return {render, focusPage, renderHome};
+  return {render, focusPage, renderHome, sync};
 }
