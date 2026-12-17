@@ -49,7 +49,7 @@ function stepRail(steps, done, current, here) {
 }
 function stepSide(steps, {answers, done, checked}, current, page) {
   return `<div class="flow-side"><p class="flow-title">Buying a home</p>
-    <a class="rail-plan" href="${planHash}" ${page === 'plan' ? 'aria-current="page"' : ''}>${checked ? `What’s missing<span class="rail-count">${gaps(answers, done, steps).missing.length || '✓'}</span>` : 'Check what’s missing'}</a>
+    <a class="rail-plan" href="${planHash}" ${page === 'plan' ? 'aria-current="page"' : ''}>${checked ? `What’s missing<span class="rail-count">${gaps(answers, done, steps).missing.length || '✓'}</span>` : 'All steps'}</a>
     ${stepRail(steps, done, current, checked ? stageOf(answers).step : -1)}
     <a class="rail-plan" href="${libraryHash}" ${page === 'library' ? 'aria-current="page"' : ''}>All guides</a></div>`;
 }
@@ -71,7 +71,7 @@ export function renderPlan(steps, state) {
       ${gapList(missing.map(task => ({href:stepHash(task.step, task.id), label:task.label, note:steps[task.step].label})))}
       ${doneList(tasks.filter(task => done.has(task.id)).map(task => ({href:stepHash(task.step, task.id), label:task.label})))}
       <div class="plan-steps"><h3>All steps</h3>${stepRail(steps, done, -1, here)}</div>
-      <div class="plan-links"><a href="${checkHash(0)}">Change answers</a><button class="text-button" type="button" data-clear>Clear answers</button><a class="plan-library" href="${libraryHash}">All guides</a></div>
+      <div class="plan-links"><a href="${checkHash(0)}">${state.checked ? 'Change answers' : 'Fit the steps to you'}</a>${state.checked ? '<button class="text-button" type="button" data-clear>Clear answers</button>' : ''}<a class="plan-library" href="${libraryHash}">All guides</a></div>
       <p class="flow-storage">Answers and progress stay in this browser.</p>
     </div></div>`;
 }
@@ -83,7 +83,7 @@ export function renderStep(steps, index, state) {
   return `<div class="flow">
     ${stepSide(steps, state, index)}
     <div class="flow-main">
-      ${topbar(`<a href="${planHash}">${back}${state.checked ? 'What’s missing' : 'Check what’s missing'}</a><span>Step ${index + 1} of ${steps.length}</span>`, index + 1, steps.length)}
+      ${topbar(`<a href="${planHash}">${back}${state.checked ? 'What’s missing' : 'All steps'}</a><span>Step ${index + 1} of ${steps.length}</span>`, index + 1, steps.length)}
       <h2 tabindex="-1" class="flow-heading">${text(title)}</h2>
       <div class="tasks">${actions.map(item => taskRow({...item, guide:article(item.guide)}, done.has(item.id), item.id === openTask)).join('')}</div>
       <p class="watch-out"><strong>Watch out</strong> ${text(trap)}</p>
@@ -99,7 +99,7 @@ export function renderLibrary(steps, state) {
   return `<div class="flow">
     ${stepSide(steps, state, -1, 'library')}
     <div class="flow-main">
-      ${topbar(`<a href="${planHash}">${back}${state.checked ? 'What’s missing' : 'Check what’s missing'}</a>`, 0, 1)}
+      ${topbar(`<a href="${planHash}">${back}${state.checked ? 'What’s missing' : 'All steps'}</a>`, 0, 1)}
       <h2 tabindex="-1" class="flow-heading">All guides</h2>
       <div class="library">${chapters.map(({label, guides}, i) => `<section data-chapter="${i}"><h3 tabindex="-1">${state.esc(label)}</h3>
         <ul>${guides.map(guide => `<li><a href="#guide/${guide.id}">${text(guide.title.en)}</a></li>`).join('')}</ul></section>`).join('')}</div>

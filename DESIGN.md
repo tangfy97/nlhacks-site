@@ -5,7 +5,7 @@ These rules are decided. Follow them for any change to the interface, and update
 ## Principles
 
 1. **One next step.** Each screen has one thing to do, and it is the most visible thing on the screen.
-2. **Detail last.** Nobody should meet a wall of documents. Ask a little, show what is missing, then open one step at a time. Full guides sit one link away from the task they explain.
+2. **Answer first.** Show something useful before asking anything, and let each answer change it on the spot. Never put a questionnaire in front of the content. Open one task at a time. Full guides sit one link away from the task they explain.
 3. **The layout explains itself.** Use grouping, order, spacing and familiar controls before words. Leave out subtitles, helper text, captions and secondary labels unless they say something the layout cannot.
 4. **Easy to read for a long time.** Clear contrast without harshness: no pure black on pure white, no beige on beige, no small grey text.
 5. **Dutch is visibly Dutch.** See “Dutch words” below.
@@ -68,9 +68,11 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 ## Components
 
 - **Primary button** (`.button`): orange fill, dark label, at least 54px high. One per screen. Other actions are text links beside it. Full width on phones inside the guided flows. The second homepage panel uses `.is-quiet`, with a border instead of a fill.
+- **Sentence** (`.sentence`): what we ask, written as one sentence people complete. Each answer is a real `<select>` laid over the words it changes, or a date field. An open answer has a dashed line and says what to choose; never fill in a guess. A part that depends on another answer appears right after it. On phones, and beside the list, each part has its own line.
+- **Chip** (`.chip`): a small option with its native checkbox or radio, for choosing from a short set. Selected looks like an option card.
 - **Option card** (`.choice`): a real radio or checkbox inside a bordered row. Selected means an orange border, `--lead` background, heavier text and the native mark. Two columns, three for three short options, one for lists.
 - **Numbered rail** (`.rail`): the same on the check and on the steps. The current step has an orange circle, done steps have a tick. On screens up to 900px a progress line replaces it.
-- **Task row** (`.task`): a checkbox and an expandable title. One task is open at a time. The body holds what to do, what to prepare, official links, then one guide.
+- **Task row** (`.task`): a checkbox and an expandable title. One task is open at a time. The body holds what to do, what to prepare, official links, then one guide. In the moving list the title has its date beside it, or below it on phones, and the first official link is the orange button of the open task.
 - **Missing list** (`.gap-list`): the task and, at the end of the row, its step or deadline. On phones that moves under the task.
 - **Signpost guide** (living here): two or three sentences on what it is and whether it applies, rows of official links, then at most four warnings under “Watch out”. The first official link shows on the first screen of a phone. At most 130 words besides the links.
 - **Official link row** (`.official-links`): a label that names the visitor’s question, then the organisation and ↗. Group the rows once there are more than five.
@@ -79,15 +81,23 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 
 ## Page rules
 
-**Home** is a practical index. Order: headline with search and the canal photograph, panels for moving here and buying a home, six guide groups. Each panel shows the result once its check is finished. The photograph is hidden on phones. Groups become two columns at 860px and one at 650px.
+**Home** is a practical index. Order: headline with search and the canal photograph, the moving sentence with the next three tasks, letters by sender beside the panel for buying a home, six guide groups. The photograph is hidden on phones. Groups become two columns at 860px and one at 650px.
 
-**Moving here** and **Buying a home** are guided flows. They share `flow-ui.js`, the same styles and three layers:
+**Moving here** is one page: the sentence beside the list it changes. No screens to go through and nothing to finish.
 
-1. *Check*: five screens with up to three questions each, then what is already done. Every question can be skipped. Answers save as they are chosen.
-2. *Result*: leads with the number of things missing and one button to the first. It counts tasks up to the visitor's stage. Never present it as advice on eligibility, affordability or readiness.
-3. *Steps*: one page each, three for moving and seven for buying.
+- *Ask only what changes the list.* A test checks that every option does. Ask for facts people know, such as their country, and derive the category, such as the permit rules.
+- *Options do not overlap and cover everyone.* The last one is “Something else” where a list cannot be complete.
+- *Dates.* Show a real date only when its limit and the day it starts are both known. Most limits start on arrival. A limit that starts on another day asks for that day inside its task. Otherwise show the rule in words. When a rule can be read two ways, show the earlier day. Say in words that a date has passed.
+- *After arrival*, tasks from before the move fold away under “Before you moved”.
+- A task that only fits some people stays hidden for everyone else. Never present the list as advice on eligibility.
 
-In the moving flow, answers decide which tasks appear. A task that only fits some people stays hidden for everyone else. Each task leads with its deadline.
+**Letters.** People know who sent a letter before they know what it says, so they start with the sender. Say what it usually is, what to do, then link to the official page.
+
+**Buying a home** still has an earlier form, and will move to the same interaction. It opens on the result, without a check first:
+
+1. *Result*: the number of things missing and one button to the first. Never present it as advice on affordability or readiness.
+2. *Steps*: seven pages, one each.
+3. *Check*: optional, five screens with up to three questions each. Every question can be skipped.
 
 Guides never appear in full inside a flow. Link to them from a task or from All guides.
 
@@ -115,3 +125,4 @@ Guides never appear in full inside a flow. Link to them from a task or from All 
 - Heavy, tightly tracked sans-serif headings. They look like a generated template.
 - Long pages that show every step, guide and link at once.
 - Guides that explain the rules, with tables of amounts and the official links at the bottom. They read like an encyclopedia and went out of date twice a year.
+- A self-check of five screens before anything useful appears. Every entrance felt like a test, and changing one answer meant walking through it again.

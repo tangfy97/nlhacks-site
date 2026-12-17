@@ -55,14 +55,22 @@ export function doneList(items) {
     `<li><a href="${href}">${text(label)}</a></li>`).join('')}</ul></details>` : '';
 }
 
-export function taskRow({id, label, how, documents, due, links, guide}, checked, open) {
+/**
+ * `when` shows beside the title. `ask` adds a date that only this task needs.
+ * With `action`, the first official link becomes the button of the open task.
+ */
+export function taskRow({id, label, how, documents, due, links, guide}, checked, open, {when, late, ask, action} = {}) {
+  const [first, ...rest] = links;
+  const link = ({provider, label, url}) => `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${text(label)} <small>${text(provider)} ↗</small></a></li>`;
   return `<div class="task">
         <label><input type="checkbox" value="${id}" ${checked ? 'checked' : ''} aria-label="${escapeHTML(label)}"></label>
         <details name="step-tasks" data-task="${id}" ${open ? 'open' : ''}>
-          <summary><span>${text(label)}</span></summary>
-          <div class="task-body">${due ? `<p class="task-due"><strong>${text(due)}</strong></p>` : ''}<p>${text(how)}</p>
+          <summary><span class="task-title">${text(label)}</span>${when ? `<span class="task-when ${late ? 'is-late' : ''}">${text(when)}</span>` : ''}</summary>
+          <div class="task-body">${due && due !== when ? `<p class="task-due"><strong>${text(due)}</strong></p>` : ''}<p>${text(how)}</p>
+            ${ask ? `<label class="task-ask"><span>${ask.label}</span><input type="date" name="${ask.name}" value="${ask.value ?? ''}"></label>` : ''}
             <p class="task-prepare"><strong>Prepare</strong> ${text(documents)}</p>
-            <ul>${links.map(({provider, label, url}) => `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${text(label)} <small>${text(provider)} ↗</small></a></li>`).join('')}
+            ${action ? `<a class="button" href="${escapeHTML(first.url)}" target="_blank" rel="noopener noreferrer"><span>${text(first.label)}</span> <small>${text(first.provider)} ↗</small></a>` : ''}
+            <ul>${(action ? rest : links).map(link).join('')}
               ${guide ? `<li><a href="#guide/${guide.id}">${text(guide.title.en)} <small>Guide</small></a></li>` : ''}</ul></div>
         </details></div>`;
 }

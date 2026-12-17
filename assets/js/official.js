@@ -60,7 +60,13 @@ export const links = {
   licenceSwap: ['RDW', 'Exchange your licence', 'https://www.rdw.nl/en/driving-licence/foreign-driving-licence/exchanging-a-foreign-driving-licence'],
   integrate: ['Government.nl', 'Civic integration', 'https://www.government.nl/themes/migration-and-travel/integration-in-the-netherlands/civic-integration-act'],
   mForm: ['Belastingdienst', 'Return for the year you moved', tax + 'en/individuals/content/partly-living-outside-the-netherlands-m-tax-return'],
-  // Only used in guides
+  transfer: ['IND', 'Transfer within a company', ind + 'residence-permits/work/intra-corporate-transferee-residence-permit-directive-201466eu'],
+  paidWork: ['IND', 'Other paid work', ind + 'residence-permits/work/paid-employment-residence-permit-only'],
+  auPair: ['IND', 'Au pair permit', ind + 'residence-permits/au-pair-and-exchange/residence-permit-au-pair'],
+  holiday: ['IND', 'Working holiday permit', ind + 'residence-permits/au-pair-and-exchange/residence-permit-working-holiday'],
+  company: ['KVK', 'Register your business', 'https://www.kvk.nl/en/registration/'],
+
+  // Only used in guides and letters
   euStay: ['IND', 'Staying with an EU, EEA or Swiss passport', ind + 'residence-permits/eu-eea-or-swiss-citizens/staying-in-the-netherlands-as-an-eu-eea-or-swiss-citizen'],
   orientation: ['IND', 'Orientation year after your degree', ind + 'residence-permits/work/residence-permit-for-orientation-year'],
   shortVisa: ['IND', 'What an MVV is', ind + 'provisional-residence-permit-mvv'],
@@ -136,6 +142,7 @@ export const limits = {
   shortStay: ['90 days', 'shortVisa', 'more than 90 days'],
   permitChange: ['4 weeks', 'permitChange', 'within 4 weeks'],
   unmarried: ['6 months', 'translation', 'not older than 6 months'],
+  noMvv: ['AU CA JP MC NZ VA GB US KR', 'mvv', 'australia canada japan monaco new zealand vatican city united kingdom united states south korea switzerland'],
   examValid: ['1 year', 'examAbroad', 'within 1 year'],
   integrate: ['3 years', 'integrate', 'within 3 years'],
   insure: ['4 months', 'insure', 'no later than 4 months'],

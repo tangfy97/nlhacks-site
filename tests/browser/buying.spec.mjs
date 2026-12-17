@@ -5,7 +5,8 @@ const heading = page => page.locator('#buying-hub h2');
 
 async function finishCheck(page) {
   await page.goto('/#home');
-  await page.getByRole('link', { name: 'See what you’re missing: Buying a home' }).click();
+  await page.getByRole('link', { name: 'See the steps: Buying a home' }).click();
+  await page.getByRole('link', { name: 'Fit the steps to you' }).click();
   await page.getByRole('radio', { name: 'Together' }).check();
   await next(page);
   await page.getByRole('radio', { name: 'Apartment' }).check();

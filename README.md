@@ -5,21 +5,21 @@ An English-language directory for living in the Netherlands. A guide without tex
 ## Structure
 
 - `index.html` contains the shared navigation and view shells.
-- `assets/css/styles.css` holds the design variables and shared styles. `assets/css/buying.css` styles both guided flows. [DESIGN.md](DESIGN.md) sets the rules for both.
+- `assets/css/styles.css` holds the design variables and shared styles. `assets/css/buying.css` styles both flows. [DESIGN.md](DESIGN.md) sets the rules for both.
 - `assets/js/dutch.js` lists the Dutch words used inside English copy and marks them for italics.
 - `assets/js/buying.js` runs the home-buying flow and `buying-reader.js` renders it. Questions live in `buyer-model.js`, steps and key tasks in `buying-steps.js`, guide text in `buying-articles.js` and `buying-flow.js`.
-- `assets/js/moving.js` runs and renders the moving flow. Its questions, stages and tasks live in `moving-tasks.js`, and the guides in `moving-guides.js`.
+- `assets/js/moving.js` runs and renders the moving flow. Its questions, stages and tasks live in `moving-tasks.js`, and the guides in `moving-guides.js`. `passports.js` turns a country into the permit rules that apply, `dates.js` calculates deadlines and `letters.js` explains letters by sender.
 - `assets/js/official.js` holds every official link and time limit for living here. Tasks and guides refer to them by key.
 - `assets/js/flow-ui.js` holds the parts both flows share: rail, questions, missing list and task rows.
 - `assets/js/content.js` links topics and guides by stable IDs.
 - `assets/js/glossary.js` builds the A–Z index, cross-links, search and spelling suggestions from existing guide data.
 - `assets/js/i18n.js` holds shared English interface strings. For future localization, translate the English fields and preserve Dutch names, acronyms, IDs and interpolation tokens. No translation engine is connected.
-- `assets/js/app.js` handles search, rendering, browser history and local storage. Saved guides, progress, answers from both checks and the Dutch display preference stay on the device.
+- `assets/js/app.js` handles search, rendering, browser history and local storage. Saved guides, progress, answers and the Dutch display preference stay on the device.
 - Typography pairs [Source Serif 4](https://github.com/adobe-fonts/source-serif) headings with [Source Sans 3](https://github.com/adobe-fonts/source-sans) text, both self-hosted. The files are the Latin variable fonts served by Google Fonts. The canal photograph is served locally from [Unsplash](https://images.unsplash.com/photo-1534351590666-13e3e96b5017).
 
 ## Routes
 
-`#home`, `#guides`, `#topic/<id>`, `#guide/<id>`, `#search/<encoded-query>`, `#saved` and `#first-steps` work without server rewrites. `#first-steps` opens the moving self-check, or its result once finished. `#first-steps/check/<1-5>` opens one screen of the check, `#first-steps/<before|arrival|settling>` one stage and `#first-steps/<stage>/<task>` one task. `#topic/mortgage` opens the home-buying self-check, or its result once finished. `#buying/check/<1-5>` opens one screen of the check, `#buying/step/<1-7>` one step, `#buying/step/<1-7>/<task>` one task and `#buying/guides/<1-7>` the guide list. Home-buying guides open in a panel over the current page; a direct visit opens the step they belong to. Earlier `#buying/checklist`, `#buying/terms` and `#buying/tools` links still work. Saved guides sit beside All guides. Print checklist on the moving result prints every stage. Task IDs are stored as progress in the browser, so do not rename them.
+`#home`, `#guides`, `#topic/<id>`, `#guide/<id>`, `#search/<encoded-query>`, `#saved` and `#first-steps` work without server rewrites. `#first-steps` opens the moving list, `#first-steps/<before|arrival|settling>` scrolls to one stage and `#first-steps/<stage>/<task>` opens one task. The earlier `#first-steps/check/<1-5>` links open the list. `#topic/mortgage` opens the home-buying result. `#buying/check/<1-5>` opens one screen of the check, `#buying/step/<1-7>` one step, `#buying/step/<1-7>/<task>` one task and `#buying/guides/<1-7>` the guide list. Home-buying guides open in a panel over the current page; a direct visit opens the step they belong to. Earlier `#buying/checklist`, `#buying/terms` and `#buying/tools` links still work. Saved guides sit beside All guides. Print list on the moving page prints every stage. Task IDs are stored as progress in the browser, so do not rename them.
 
 Use `#glossary`, `#glossary/<letter>` or `#term/<slug>` for Dutch lookup. Press / for search and Escape to exit. Search checks both languages, then offers similar spellings on a miss. Run `node --test tests/*.mjs` to check lookup, data integrity and the design rules.
 

@@ -3,6 +3,7 @@ import { terms, termById, guideTerms, initial, letters, findTerms, matchesGuide,
 import { createMoving, movingRoute } from './moving.js';
 import { topics, guides } from './content.js';
 import { translate } from './i18n.js';
+import { letters as mail } from './letters.js';
 import { escapeHTML } from './html.js';
 import { markDutch } from './dutch.js';
 
@@ -113,17 +114,22 @@ function renderGlossary(route) {
     `<section class="letter-group"><h2>${letter}</h2><div>${termRows(terms.filter(term => initial(term) === letter))}</div></section>`).join('');
 }
 
-// Two ways in. Only the first carries the orange button.
-function leadHtml({ title, href, plan, quiet }) {
-  const result = plan && (plan.missing ? `${plan.missing} ${plan.missing === 1 ? 'thing' : 'things'} to sort out ${plan.goal}` : `Nothing missing ${plan.goal}`);
-  const action = plan ? 'Continue' : 'See what you’re missing';
-  return `<h2>${title}</h2>${plan ? `<p>${result}</p>` : ''}
-    <a class="button${quiet ? ' is-quiet' : ''}" href="${href}" aria-label="${action}: ${title}">${action}</a>`;
+function renderLetter(id) {
+  const item = mail.find(letter => letter.id === id);
+  $('#letter').innerHTML = item ? `<h3>${copy(item.meaning)}</h3><p>${copy(item.how)}</p><ul>${item.links.map(({ provider, label, url }) =>
+    `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${copy(label)} <small>${copy(provider)} ↗</small></a></li>`).join('')}
+    <li><a href="#guide/${item.guide}">${copy(guideById.get(item.guide).title[language])} <small>Guide</small></a></li></ul>` : '';
 }
+let openLetter;
+$('#letter-lead').addEventListener('change', ({ target }) => { openLetter = target.value; renderLetter(openLetter); });
 
 function renderHome() {
-  $('#move-lead').innerHTML = leadHtml({ title: 'Moving here', href: '#first-steps', plan: moving.summary() });
-  $('#buy-lead').innerHTML = leadHtml({ title: 'Buying a home', href: '#topic/mortgage', plan: buying.summary(), quiet: true });
+  moving.renderHome();
+  $('#letter-senders').innerHTML = mail.map(({ id, sender }) => `<label class="chip"><input type="radio" name="letter" value="${id}" ${id === openLetter ? 'checked' : ''}><span lang="nl" translate="no">${sender}</span></label>`).join('');
+  renderLetter(openLetter);
+  const plan = buying.summary();
+  $('#buy-lead').innerHTML = `<h2>Buying a home</h2>${plan ? `<p>${plan.missing ? `${plan.missing} ${plan.missing === 1 ? 'thing' : 'things'} to sort out ${plan.goal}` : `Nothing missing ${plan.goal}`}</p>` : ''}
+    <a class="button is-quiet" href="#topic/mortgage" aria-label="${plan ? 'Continue' : 'See the steps'}: Buying a home">${plan ? 'Continue' : 'See the steps'}</a>`;
   $('#topic-grid').innerHTML = topics.map((topic) => `<section class="topic-group" aria-labelledby="topic-${topic.id}">
     <h2 id="topic-${topic.id}"><a class="topic-heading-link" href="#topic/${topic.id}"><span>${copy(topic.title[language])}</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></h2>
     <ul>${guides.filter((guide) => guide.topic === topic.id && (!guide.ref || ['buying', 'mortgage', 'buying-costs'].includes(guide.id))).map((guide) => `<li><a href="${guide.id === 'buying' ? '#topic/mortgage' : '#guide/' + guide.id}">${guideLabel(guide)}</a></li>`).join('')}</ul>
@@ -181,7 +187,7 @@ function renderArticle(id) {
 }
 
 const buying = createBuying({ navigate, saved:state.saved, bookmark, guideTerms, announce, storage, termRows, escapeHTML });
-const moving = createMoving({ announce, navigate, storage });
+const moving = createMoving({ announce, storage, home: $('#move-lead') });
 // The guided flows bring their own headings and manage their own focus.
 const flows = { buying, moving };
 
@@ -244,13 +250,14 @@ function renderView(hash, { focus = false, scroll = false, restore = false } = {
   renderNavigation(route);
   buying.render(route.section, { restore });
   moving.render(route.step, { restore });
+  if (!home) $('#move-lead').replaceChildren();
   if (home || (searching && !route.query)) renderHome();
   if (route.view === 'glossary') renderGlossary(route);
   if (route.term) $('#term-guides').innerHTML = guideLinks(route.term.guides);
   if (route.view === 'directory') renderDirectory(route);
   if (route.view === 'article') renderArticle(route.guide);
   if (flows[route.view] && !restore) {
-    if (focus || scroll || route.section !== 'topic/mortgage') flows[route.view].focusPage();
+    if (focus || scroll || route.section !== 'topic/mortgage') flows[route.view].focusPage(route.step);
     return;
   }
   if (focus) (searching ? search : $('#page-title')).focus({ preventScroll: true });

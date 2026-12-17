@@ -14,7 +14,7 @@ A signpost, not an encyclopedia. It tells people what they need, when and where 
 
 - Write only what official sites do not: the order of things, which organisation to go to, the Dutch words and the mistakes that cost money or a right.
 - Do not copy amounts, rates, income limits or lists of exceptions. Link to the page that keeps them up to date, and avoid links to one year's news or form.
-- A time limit stays only if missing it costs someone something. Links and limits for moving live in `assets/js/official.js`, nowhere else.
+- A time limit stays only if missing it costs someone something. Links and limits for moving live in `assets/js/official.js`, nowhere else. Show a date only when we know the day its limit starts.
 - The older home-buying guides still contain amounts. Remove them when you work on a guide. Do not add more.
 
 ## Rules that are easy to miss
@@ -23,7 +23,7 @@ A signpost, not an encyclopedia. It tells people what they need, when and where 
 - One orange primary button per screen. Dark text on orange.
 - Colours come from the variables in `assets/css/styles.css`, with a light and a dark value.
 - Do not add subtitles or helper text that the layout already makes clear.
-- Do not put long documents in front of the visitor. Ask, show what is missing, open one step.
+- Do not put a questionnaire or a long document in front of the visitor. Show the list, let answers change it, open one task.
 - Do not add legal, tax or financial claims without an official source. Never invent a source or a review date.
 - Answers and progress stay in the browser. No analytics, remote fonts or other third-party requests.
 - Keep old links working when routes change.

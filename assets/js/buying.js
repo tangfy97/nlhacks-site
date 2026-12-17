@@ -114,7 +114,7 @@ export function createBuying(helpers) {
     if (!section) { hub.replaceChildren(); shown = undefined; return; }
     const steps = buyingSteps(answers);
     const [, kind, number, task] = section.split('/');
-    const page = section === home ? (checked ? 'plan' : 'check') : kind;
+    const page = section === home ? 'plan' : kind;
     const index = number && section !== home ? Number(number) - 1 : 0;
     const previous = shown;
     shown = {page, index, chapter:number};

@@ -1,94 +1,172 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allTasks, keyTasks, movingStages, questions, screens, stages, validAnswers } from '../assets/js/moving-tasks.js';
 import { readFileSync } from 'node:fs';
+import { lastDay, validDate } from '../assets/js/dates.js';
+import { letters } from '../assets/js/letters.js';
+import { allTasks, bringing, dueDate, movingStages, otherDates, questions, stages, validAnswers } from '../assets/js/moving-tasks.js';
 import { limits, links } from '../assets/js/official.js';
-import { gaps, movingRoute, renderCheck, renderPlan } from '../assets/js/moving.js';
+import { movingRoute, plan, renderList, renderSentence, when } from '../assets/js/moving.js';
+import { countries, group } from '../assets/js/passports.js';
 import { guideText } from '../assets/js/moving-guides.js';
 import { guides } from '../assets/js/content.js';
 
 const ids = answers => movingStages(answers).flatMap(stage => stage.tasks.map(task => task.id));
+const find = (answers, id) => movingStages(answers).flatMap(stage => stage.tasks).find(task => task.id === id);
 const guideIds = new Set(guides.map(guide => guide.id));
+const everything = bringing.map(item => item.id);
 
-// Every combination of the single-answer questions, with nothing and everything packed.
-function* everyAnswer([question, ...rest] = questions) {
-  if (!question) { yield {}; return; }
-  const values = question.multiple ? [undefined, [], question.options.map((_, i) => i)] : [undefined, ...question.options.keys()];
-  for (const others of everyAnswer(rest)) for (const value of values) yield value === undefined ? others : {...others, [question.id]: value};
+// Every combination of the choices, with one country for each group of rules.
+function* everyAnswer([question, ...rest] = questions.filter(question => question.options)) {
+  if (!question) { yield {}; yield {bring: everything}; return; }
+  const values = question.id === 'passport' ? ['DE', 'GB', 'CN'] : question.options.map(option => option.id);
+  for (const others of everyAnswer(rest)) for (const value of [undefined, ...values]) yield value === undefined ? others : {...others, [question.id]: value};
 }
 
+test('a country leads to the right permit rules', () => {
+  const inGroup = name => countries.filter(({id}) => group(id) === name).map(({id}) => id).sort().join(' ');
+  assert.equal(inGroup('free').split(' ').length, 31, 'EU 27, Iceland, Liechtenstein, Norway and Switzerland');
+  assert.equal(inGroup('permit'), 'AU CA GB JP KR MC NZ US VA');
+  for (const id of ['CN', 'IN', 'TR', 'ZA', 'BR', 'UA']) assert.equal(group(id), 'mvv', id);
+  assert.equal(new Set(countries.map(({label}) => label)).size, countries.length);
+  assert(countries.every(({id, label}) => label && label !== id));
+  assert.equal(group(undefined), undefined);
+});
+
 test('every set of answers gives complete tasks without duplicates', () => {
-  const known = new Map(allTasks.map(task => [task.id, task.stage]));
+  const known = new Map(allTasks.map(task => [task.id, task]));
   for (const answers of everyAnswer()) {
-    movingStages(answers).forEach((stage, index) => {
-      const own = stage.tasks.map(task => task.id);
-      assert.equal(new Set(own).size, own.length);
+    const own = ids(answers);
+    assert.equal(new Set(own).size, own.length, JSON.stringify(answers));
+    movingStages(answers).forEach(stage => {
       for (const task of stage.tasks) {
-        assert.equal(known.get(task.id), index, task.id);
+        assert(known.has(task.id), task.id);
         assert(task.label && task.how && task.documents && task.due && task.links.length, task.id);
         assert(task.links.every(({url, label, provider}) => url.startsWith('https://') && label && provider), task.id);
         assert(!task.guide || guideIds.has(task.guide), task.guide);
+        if (task.deadline) assert(limits[task.deadline[0]] && (task.deadline[1] === 'arrival' || otherDates[task.deadline[1]]), task.id);
       }
     });
   }
 });
 
+// A question whose answer changes nothing wastes the visitor's time.
+test('every option changes the list', () => {
+  const list = answers => JSON.stringify(movingStages(answers));
+  const contexts = {job: {reason: 'study'}, sponsor: {reason: 'family', passport: 'CN', stay: 'long'}};
+  for (const {id, options} of questions.filter(question => question.options)) {
+    const values = id === 'passport' ? ['DE', 'GB', 'CN'] : options.map(option => option.id);
+    const base = contexts[id] ?? {passport: 'CN', reason: 'other', ...(id === 'reason' ? {stay: 'long'} : {})};
+    const lists = values.map(value => list({...base, [id]: value}));
+    // Joining a Dutch citizen follows the same rules as joining someone from outside the EU.
+    const same = id === 'sponsor' ? 1 : 0;
+    assert.equal(new Set(lists).size, values.length - same, id);
+  }
+  for (const {id} of bringing) assert.notEqual(list({bring: [id]}), list({}), id);
+});
+
 test('answers decide which tasks appear', () => {
-  const eu = ids({passport: 0, stay: 0, reason: 0, rent: 0});
+  const eu = ids({passport: 'DE', stay: 'long', reason: 'job', home: 'rent'});
   for (const id of ['permit', 'card', 'tb', 'exam', 'integration']) assert(!eu.includes(id), id);
   for (const id of ['documents', 'home', 'bsn', 'insurance', 'ruling', 'digid', 'tax']) assert(eu.includes(id), id);
 
-  const partner = ids({passport: 2, stay: 0, reason: 2, rent: 1});
+  const partner = ids({passport: 'CN', stay: 'long', reason: 'family', sponsor: 'dutch', home: 'own'});
   for (const id of ['permit', 'exam', 'card', 'tb', 'integration']) assert(partner.includes(id), id);
   assert(!partner.includes('rent'));
-  // No MVV means no exam abroad and no TB test, but still a permit.
-  const british = ids({passport: 1, stay: 0, reason: 2});
+  // No MVV means no exam abroad, but still a permit.
+  const british = ids({passport: 'GB', stay: 'long', reason: 'family', sponsor: 'dutch'});
   assert(british.includes('permit') && !british.includes('exam') && !british.includes('tb'));
-
-  const all = ids({who: 3, bring: [0, 1, 2, 3, 4, 5]});
-  for (const id of ['school', 'childbenefit', 'car', 'pet', 'dog', 'goods', 'medicine', 'licence']) assert(all.includes(id), id);
-  assert(!ids({who: 0, bring: []}).some(id => ['school', 'childbenefit', 'car', 'pet', 'dog'].includes(id)));
+  // Family of an EU citizen follows EU rules, whatever passport they have.
+  const family = {passport: 'CN', stay: 'long', reason: 'family', sponsor: 'eu'};
+  assert(!ids(family).includes('exam'));
+  assert.match(find(family, 'permit').how, /do not need an MVV/);
+  assert.match(find({reason: 'job'}, 'permit').label, /whether you need/);
 });
 
-test('a short stay is not sent to the municipality', () => {
-  const steps = movingStages({passport: 2, stay: 1, reason: 0});
-  assert.match(steps[1].tasks.find(task => task.id === 'bsn').how, /Breda or Venlo/);
-  assert.equal(steps[2].tasks.length, 0);
-  assert.equal(gaps({stay: 1, stage: 2}, new Set()).goal, 'as you settle in');
+test('a stay under four months does not lead to the municipal register', () => {
+  for (const stay of ['short', 'mid']) {
+    const answers = {passport: 'CN', stay, reason: 'other'};
+    assert.match(find(answers, 'bsn').how, /Breda or Venlo/);
+    assert.equal(movingStages(answers)[2].tasks.length, 0);
+  }
+  assert.doesNotMatch(find({passport: 'DE', stay: 'mid'}, 'bsn').how, /Breda/);
+  // A permit depends on the shorter limit.
+  assert.match(find({passport: 'CN', stay: 'mid'}, 'permit').label, /Arrange/);
+  assert.match(find({passport: 'CN', stay: 'short'}, 'permit').label, /visa/);
 });
 
-test('someone who only studies is not told to buy Dutch insurance', () => {
-  const insurance = answers => movingStages(answers)[1].tasks.find(task => task.id === 'insurance').label;
-  assert.equal(insurance({reason: 1, job: 1}), 'Check your student health cover');
-  assert.equal(insurance({reason: 1, job: 0}), 'Take out health insurance');
-  assert.doesNotMatch(movingStages({reason: 1, job: 1})[1].trap, /insurance/);
+test('insurance advice follows the reason for moving', () => {
+  const label = answers => find({stay: 'long', ...answers}, 'insurance').label;
+  assert.equal(label({reason: 'study', job: 'no'}), 'Check your student health cover');
+  for (const answers of [{reason: 'study', job: 'yes'}, {reason: 'job'}, {reason: 'family'}]) assert.equal(label(answers), 'Take out health insurance');
+  assert.match(label({reason: 'posting'}), /which country/);
+  assert.match(label({reason: 'exchange'}), /whether/);
 });
 
-test('the result counts up to the current stage and skips what only fits before the move', () => {
-  assert(keyTasks({stage: 0}).every(task => task.stage === 0));
-  assert(keyTasks({stage: 0}).some(task => task.id === 'budget'));
-  const settled = keyTasks({stage: 2});
-  assert(settled.some(task => task.stage === 2) && !settled.some(task => task.id === 'budget'));
-  const {tasks, missing} = gaps({stage: 1}, new Set(['bsn']));
-  assert.equal(missing.length, tasks.length - 1);
+test('periods end on the last day that is safe', () => {
+  // The example of Dienst Toeslagen: care from 1 May, apply by 31 July.
+  assert.equal(lastDay('2027-05-01', '3 months'), '2027-07-31');
+  assert.equal(lastDay('2027-01-11', '5 days'), '2027-01-15');
+  assert.equal(lastDay('2027-12-30', '5 days'), '2028-01-03');
+  assert.equal(lastDay('2026-10-31', '4 months'), '2027-02-28');
+  assert.equal(lastDay('2027-10-31', '4 months'), '2028-02-29');
+  assert.equal(lastDay('2028-02-29', '12 months'), '2029-02-28');
+  assert.equal(lastDay('2027-03-28', '1 week'), '2027-04-03');
+  for (const value of ['2027-02-30', '2027-13-01', '0202-01-01', '', undefined, 5]) assert(!validDate(value), String(value));
 });
 
-test('old progress, old links and broken answers are safe', () => {
+test('a date counts from the right day, or is not shown', () => {
+  const answers = {reason: 'job', arrival: '2027-01-11', home: 'rent'};
+  const due = (id, extra) => dueDate(find(answers, id), {...answers, ...extra});
+  assert.equal(due('bsn'), '2027-01-15');
+  assert.equal(due('insurance'), '2027-05-10');
+  // These two do not start on arrival, so they need their own day.
+  assert.equal(due('ruling'), undefined);
+  assert.equal(due('rent'), undefined);
+  assert.equal(due('ruling', {work: '2027-02-01'}), '2027-05-31');
+  assert.equal(due('rent', {contract: '2027-01-01'}), '2027-06-30');
+  assert.equal(when({due: 'Within 4 months'}, '2027-01-01'), 'Within 4 months');
+  assert.equal(when({date: '2027-01-15'}, '2027-01-15'), 'By 15 Jan 2027');
+  assert.equal(when({date: '2027-01-15'}, '2027-01-16'), 'Was due 15 Jan 2027');
+});
+
+test('after arrival, what belongs before the move is set apart', () => {
+  const answers = {arrival: '2027-01-11'};
+  const early = plan(answers, new Set(), '2027-01-10');
+  assert(!early.arrived && !early.past.length);
+  const here = plan(answers, new Set(['bsn']), '2027-01-11');
+  assert(here.past.some(task => task.id === 'budget') && !here.current.some(task => task.id === 'budget'));
+  assert.equal(here.missing.length, here.current.length - 1);
+  // A link to one of them still opens it, also when the answers leave it out.
+  assert(plan(answers, new Set(), '2027-01-11', 'budget').current.some(task => task.id === 'budget'));
+  assert(plan({passport: 'DE'}, new Set(), '2027-01-11', 'permit').current.some(task => task.id === 'permit'));
+});
+
+test('old progress, old answers and old links are safe', () => {
   for (const id of ['permit', 'home', 'budget', 'bsn', 'bank', 'digid', 'insurance', 'gp', 'tax']) assert(allTasks.some(task => task.id === id), id);
-  assert.deepEqual(validAnswers({passport: 9, stay: '1', who: 2, bring: [0, 7]}), {who: 2});
-  assert.deepEqual(validAnswers({bring: [0, 5]}), {bring: [0, 5]});
-  assert.deepEqual(validAnswers(null), {});
-  assert.deepEqual(movingRoute('first-steps'), {page: 'plan'});
-  for (const {id} of stages) assert.equal(movingRoute('first-steps/' + id).page, 'stage');
+  assert.deepEqual(validAnswers({passport: 2, stay: 0, reason: 1, job: 1, rent: 0, who: 2, bring: [0, 4], stage: 1}),
+    {reason: 'study', job: 'no', stay: 'long', home: 'rent', bring: ['kids', 'car', 'medicine']});
+  assert.deepEqual(validAnswers({passport: 'XX', reason: 'job', arrival: '2027-02-30', work: '2027-02-01', bring: ['cat', 'lion']}),
+    {reason: 'job', work: '2027-02-01', bring: ['cat']});
+  for (const broken of [null, [], 'x', {}, {bring: 'cat'}]) assert.deepEqual(validAnswers(broken), {});
+
+  for (const hash of ['first-steps', 'first-steps/check/1', 'first-steps/check/5']) assert.deepEqual(movingRoute(hash), {}, hash);
+  for (const {id} of stages) assert.equal(movingRoute('first-steps/' + id).stage, id);
   assert.equal(movingRoute('first-steps/before/permit').task, 'permit');
-  for (const hash of ['first-steps/', 'first-steps/check', 'first-steps/check/6', 'first-steps/before/bsn', 'first-steps/x', 'first-steps/check/1/2', 'home']) assert.equal(movingRoute(hash), undefined, hash);
+  for (const hash of ['first-steps/', 'first-steps/check', 'first-steps/check/6', 'first-steps/before/nothing', 'first-steps/x', 'first-steps/check/1/2', 'home']) assert.equal(movingRoute(hash), undefined, hash);
 });
 
-test('the check asks every question once and ends with what is done', () => {
-  assert.deepEqual(screens.flatMap(screen => screen.questions), questions.map(question => question.id));
-  const last = renderCheck(screens.length - 1, {answers: {stage: 0}, done: new Set(['home'])});
-  assert.match(last, /value="home" checked/);
-  assert.match(renderPlan(movingStages({}), {answers: {}, done: new Set(), checked: true}), /Start with the first/);
+test('the sentence names every choice and hides what does not apply', () => {
+  const html = renderSentence({passport: 'CN', reason: 'job'});
+  for (const {label} of questions) assert(html.includes(`aria-label="${label}"`), label);
+  assert.match(html, /data-question="sponsor" hidden/);
+  assert.doesNotMatch(renderSentence({passport: 'CN', reason: 'family'}), /data-question="sponsor" hidden/);
+  assert.match(renderSentence({passport: 'DE', reason: 'family'}), /data-question="sponsor" hidden/);
+  assert.match(renderList({answers: {}, done: new Set(allTasks.map(task => task.id))}), /Nothing left/);
+});
+
+test('every letter explains itself and leads somewhere', () => {
+  assert.deepEqual(letters.map(({sender}) => sender), letters.map(({sender}) => sender).toSorted((a, b) => a.localeCompare(b)));
+  for (const {id, meaning, how, links, guide} of letters) assert(meaning && how && links.length && guideIds.has(guide), id);
 });
 
 test('guides for living here point to official pages', () => {
@@ -111,7 +189,7 @@ test('guides stay short and copy no amounts, rates or years', () => {
     assert(words <= 130, `${id} has ${words} words. Link to the official page instead of explaining it.`);
     assert(watch.length <= 4, `${id} has more than four warnings`);
   }
-  for (const file of ['moving-guides.js', 'moving-tasks.js']) {
+  for (const file of ['moving-guides.js', 'moving-tasks.js', 'letters.js']) {
     const source = readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8').replaceAll('30% ruling', '');
     assert.deepEqual(source.match(/€\s?\d[\d.,]*|\d\s?%|\b20\d\d\b/g) ?? [], [], `${file}: link to the official page instead`);
     assert.deepEqual(source.match(/\b(\d+|one|two|three|four|five|six|eight|twelve) (day|week|month|year)s?\b/gi) ?? [], [], `${file}: put time limits in official.js`);
@@ -120,8 +198,8 @@ test('guides stay short and copy no amounts, rates or years', () => {
 
 test('every official link and limit is used, and every limit names its source', () => {
   const used = new Set([...Object.values(guideText).flatMap(guide => guide.groups.flatMap(group => group.links)),
-    ...allTasks.flatMap(task => task.links), ...[...everyAnswer()].flatMap(a => movingStages(a).flatMap(s => s.tasks.flatMap(t => t.links)))].map(link => link.url));
-  const source = ['moving-guides.js', 'moving-tasks.js'].map(file => readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8')).join();
+    ...letters.flatMap(letter => letter.links), ...[...everyAnswer()].flatMap(a => movingStages(a).flatMap(s => s.tasks.flatMap(t => t.links)))].map(link => link.url));
+  const source = ['moving-guides.js', 'moving-tasks.js', 'letters.js', 'passports.js'].map(file => readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8')).join();
   for (const [key, [provider, label, url]] of Object.entries(links)) {
     assert(provider && label && url.startsWith('https://'), key);
     assert(used.has(url) || Object.values(limits).some(limit => limit[1] === key), `${key} is not used`);
@@ -129,6 +207,6 @@ test('every official link and limit is used, and every limit names its source', 
   }
   for (const [key, [text, link, proof]] of Object.entries(limits)) {
     assert(text && links[link] && proof === proof.toLowerCase(), key);
-    assert(source.includes('limit.' + key), `${key} is not used`);
+    assert(source.includes('limit.' + key) || source.includes('limits.' + key) || source.includes(`deadline: ['${key}'`), `${key} is not used`);
   }
 });

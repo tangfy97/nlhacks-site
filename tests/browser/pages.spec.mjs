@@ -17,11 +17,8 @@ const pages = {
   'term': 'term/notaris',
   'search results': 'search/notaris',
   'search without results': 'search/qqqqqq',
-  'moving check, first screen': 'first-steps/check/1',
-  'moving check, several answers': 'first-steps/check/3',
-  'moving check, tasks': 'first-steps/check/5',
-  'moving result': 'first-steps',
-  'moving stage': 'first-steps/arrival',
+  'moving list, no answers': 'first-steps',
+  'moving list, everything answered': 'first-steps/arrival',
   'saved, empty': 'saved',
 };
 
@@ -34,9 +31,14 @@ for (const [name, hash] of Object.entries(pages)) {
       if (!request.url().startsWith('http://127.0.0.1')) problems.push('Third-party request: ' + request.url());
     });
     if (hash === 'topic/mortgage') await page.addInitScript(() => localStorage.setItem('nlhacks-buying-checked', 'yes'));
-    if (hash === 'first-steps') await page.addInitScript(() => localStorage.setItem('nlhacks-moving-checked', 'yes'));
+    // The longest answers, after arrival and with a limit that has passed.
+    if (hash === 'first-steps/arrival') await page.addInitScript(() => localStorage.setItem('nlhacks-moving-answers', JSON.stringify({
+      passport: 'CN', reason: 'family', sponsor: 'other', stay: 'long', home: 'rent', arrival: '2026-01-11', bring: ['kids', 'car', 'dog', 'cat', 'goods', 'medicine', 'licence'] })));
+    if (hash === 'home') await page.addInitScript(() => localStorage.setItem('nlhacks-moving-answers', JSON.stringify({
+      passport: 'VC', reason: 'family', sponsor: 'eu', stay: 'mid', home: 'host', arrival: '2030-01-11' })));
     await page.goto('/#' + hash);
     await expect(page.locator('h1, h2').filter({ visible: true }).first()).toBeVisible();
+    if (hash === 'home') await page.getByRole('radio', { name: 'Waterschap' }).check();
     // Open everything, so hidden content is checked too.
     await page.evaluate(() => {
       const all = [...document.querySelectorAll('main details, dialog details')];

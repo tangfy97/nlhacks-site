@@ -1,67 +1,101 @@
 import { test, expect } from '@playwright/test';
 
-const next = page => page.locator('#moving-hub .flow-actions .button').click();
+const hub = page => page.locator('#moving-hub');
 const heading = page => page.locator('#moving-hub h2');
-const number = page => page.locator('.plan-result strong');
+const row = (page, id) => page.locator(`#moving-hub .task:has([data-task="${id}"])`);
+const answer = (page, label, value) => page.getByRole('combobox', { name: label, exact: true }).selectOption({ label: value });
+const save = (page, answers) => page.addInitScript(value => {
+  if (!localStorage.getItem('nlhacks-moving-answers')) localStorage.setItem('nlhacks-moving-answers', value);
+}, JSON.stringify(answers));
+const pack = async (page, label) => {
+  if (!await page.locator('.bringing').evaluate(element => element.open)) await page.locator('.bringing summary').click();
+  await page.getByRole('checkbox', { name: label, exact: true }).check();
+};
 
-async function finishCheck(page) {
+test('the sentence on the homepage changes the list at once', async ({ page }) => {
   await page.goto('/#home');
-  await page.getByRole('link', { name: 'See what you’re missing: Moving here' }).click();
-  await page.getByRole('radio', { name: 'Another passport' }).check();
-  await page.getByRole('radio', { name: '4 months or longer' }).check();
-  await next(page);
-  await page.getByRole('radio', { name: 'Work', exact: true }).check();
-  await page.getByRole('group', { name: 'Will you rent a home?' }).getByRole('radio', { name: 'Yes' }).check();
-  await next(page);
-  await page.getByRole('radio', { name: 'With my partner' }).check();
-  await page.getByRole('checkbox', { name: 'A cat' }).check();
-  await next(page);
-  await page.getByRole('radio', { name: 'Just arrived' }).check();
-  await next(page);
-  await page.getByRole('checkbox', { name: 'Find a home' }).check();
-  await next(page);
-}
+  const lead = page.locator('#move-lead');
+  await expect(lead.locator('.gap-list li')).toHaveCount(3);
+  await expect(lead).toContainText('Check whether you need a residence permit');
+  await answer(page, 'Passport', 'Germany');
+  await expect(lead).not.toContainText('residence permit');
+  await answer(page, 'Reason for moving', 'Joining my partner or family');
+  await expect(page.getByLabel('Passport of the person you join')).toBeHidden();
+  await page.getByLabel('Passport', { exact: true }).focus();
+  await answer(page, 'Passport', 'India');
+  await expect(page.getByLabel('Passport of the person you join')).toBeVisible();
+  await expect(page.getByLabel('Passport', { exact: true })).toBeFocused();
+  await expect(lead).toContainText('Arrange your residence permit');
 
-test('the check leads to what is missing, then to one task', async ({ page }) => {
-  await finishCheck(page);
-  await expect(heading(page)).toContainText('in your first weeks');
+  const all = lead.locator('.button');
+  const total = (await all.textContent()).match(/\d+/)[0];
+  await all.click();
+  await expect(heading(page)).toHaveText(`${total} things to arrange`);
   await expect(heading(page)).toBeFocused();
-  const missing = Number(await number(page).textContent());
-  await expect(page.locator('.gap-list li')).toHaveCount(missing);
-  const first = await page.locator('.gap-list a span').first().textContent();
-  await page.getByRole('link', { name: 'Start with the first' }).click();
-  await expect(page.locator('.task details[open] summary')).toHaveText(first);
+  await expect(page.getByLabel('Passport', { exact: true })).toHaveValue('IN');
+});
 
-  await page.getByRole('checkbox', { name: first }).check();
-  await expect(page.locator('.task details[open] summary')).not.toHaveText(first);
-  await page.goBack();
-  await expect(number(page)).toHaveText(String(missing - 1));
+test('an arrival date turns periods into dates', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-04T10:00:00'));
+  await page.goto('/#first-steps');
+  const when = row(page, 'bsn').locator('.task-when');
+  await expect(when).toHaveText('Within 5 days of arriving');
+  await page.getByLabel('Arrival date').fill('2027-01-11');
+  await expect(when).toHaveText('By 15 Jan 2027');
+  await expect(page.locator('.past')).toHaveCount(0);
+  await page.getByLabel('Arrival date').fill('2026-12-20');
+  await expect(when).toHaveText('Was due 24 Dec 2026');
+  await expect(hub(page)).toContainText('I arrived on');
+  await expect(page.locator('.past > summary')).toBeVisible();
   await page.reload();
-  await expect(number(page)).toHaveText(String(missing - 1));
+  await expect(when).toHaveText('Was due 24 Dec 2026');
+});
+
+test('a limit that starts on another day asks for that day', async ({ page }) => {
+  await save(page, { reason: 'job', arrival: '2027-01-11' });
+  await page.goto('/#first-steps/arrival/ruling');
+  const task = row(page, 'ruling');
+  await expect(task.locator('.task-when')).toHaveText('Within 4 months of starting work');
+  await task.getByLabel('First working day').fill('2027-02-01');
+  await expect(task.locator('.task-when')).toHaveText('By 31 May 2027');
+  await expect(task.getByLabel('First working day')).toBeFocused();
+});
+
+test('ticking a task opens the next one, lowers the count and is remembered', async ({ page }) => {
+  await page.goto('/#first-steps');
+  const open = page.locator('.task details[open] .task-title');
+  const total = Number((await heading(page).textContent()).match(/\d+/)[0]);
+  const first = await open.textContent();
+  await page.getByRole('checkbox', { name: first }).check();
+  await expect(open).not.toHaveText(first);
+  await expect(heading(page)).toHaveText(`${total - 1} things to arrange`);
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: first })).toBeChecked();
   await page.goto('/#home');
-  await expect(page.locator('#move-lead')).toContainText(`${missing - 1} things to sort out in your first weeks`);
+  await expect(page.locator('#move-lead .button')).toHaveText(`See all ${total - 1}`);
 });
 
-test('answers survive Back, and the job question follows studying', async ({ page }) => {
-  await page.goto('/#first-steps/check/2');
-  const job = page.getByRole('group', { name: 'Will you have a paid job while you study?' });
-  await expect(job).toBeHidden();
-  await page.getByRole('radio', { name: 'Study' }).check();
-  await expect(job).toBeVisible();
-  await next(page);
-  await page.getByRole('checkbox', { name: 'A car' }).check();
-  await page.getByRole('checkbox', { name: 'A dog' }).check();
-  await page.goBack();
-  await expect(page.getByRole('radio', { name: 'Study' })).toBeChecked();
-  await page.goForward();
-  await expect(page.getByRole('checkbox', { name: 'A car' })).toBeChecked();
-  await expect(page.getByRole('checkbox', { name: 'A dog' })).toBeChecked();
+test('what you bring adds tasks', async ({ page }) => {
+  await page.goto('/#first-steps');
+  await expect(row(page, 'pet')).toHaveCount(0);
+  await pack(page, 'A cat');
+  await expect(row(page, 'pet')).toBeVisible();
+  await expect(page.locator('.bringing summary')).toHaveText(/a cat/);
 });
 
-test('progress from the first checklist still counts', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('nlhacks-checklist', '["bsn","digid","gone"]'));
-  await page.goto('/#first-steps/arrival');
+test('old links, answers and progress still work', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('nlhacks-checklist', '["bsn","digid","gone"]');
+    localStorage.setItem('nlhacks-moving-answers', '{"passport":2,"reason":1,"job":1,"bring":[1]}');
+  });
+  await page.goto('/#first-steps/check/3');
+  await expect(heading(page)).toContainText('things to arrange');
   await expect(page.getByRole('checkbox', { name: 'Register with your municipality' })).toBeChecked();
+  await expect(page.getByLabel('Reason for moving')).toHaveValue('study');
+  await expect(row(page, 'pet')).toBeVisible();
+  await page.goto('/#first-steps/settling/rent');
+  await expect(row(page, 'rent').locator('details')).toHaveAttribute('open', '');
+  await expect(row(page, 'rent')).toBeInViewport();
 });
 
 test('a guide opens from a task and Back returns to it', async ({ page }) => {
@@ -74,37 +108,48 @@ test('a guide opens from a task and Back returns to it', async ({ page }) => {
 });
 
 test('cleared answers can be brought back', async ({ page }) => {
-  await finishCheck(page);
-  const missing = await number(page).textContent();
+  await save(page, { passport: 'CN', reason: 'job' });
+  await page.goto('/#first-steps');
   await page.getByRole('button', { name: 'Clear answers' }).click();
-  await expect(heading(page)).toHaveText('About you');
-  await expect(page.getByRole('radio', { name: 'Another passport' })).not.toBeChecked();
+  await expect(page.getByLabel('Passport', { exact: true })).toHaveValue('');
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(number(page)).toHaveText(missing);
+  await expect(page.getByLabel('Passport', { exact: true })).toHaveValue('CN');
 });
 
-test('the printed checklist lists every stage', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('nlhacks-moving-checked', 'yes'));
+test('one orange button at a time', async ({ page }) => {
+  for (const hash of ['home', 'first-steps']) {
+    await page.goto('/#' + hash);
+    await expect(page.locator('.button:not(.is-quiet):visible')).toHaveCount(1);
+  }
+});
+
+test('a letter leads to what it means', async ({ page }) => {
+  await page.goto('/#home');
+  await page.getByRole('radio', { name: 'CAK' }).check();
+  const help = page.locator('#letter');
+  await expect(help).toContainText('no Dutch health insurance');
+  await help.getByRole('link', { name: /Guide/ }).click();
+  await page.goBack();
+  await expect(page.getByRole('radio', { name: 'CAK' })).toBeChecked();
+});
+
+test('the printed list shows every stage and nothing else', async ({ page }) => {
   await page.goto('/#first-steps');
   await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('.print-list h3')).toHaveText(['Before you move', 'On arrival', 'Settling in']);
-  await expect(page.locator('.print-list')).toBeVisible();
-  await expect(page.locator('.gap-list')).toBeHidden();
+  await expect(page.locator('#moving-list h3')).toHaveText(['Before you move', 'On arrival', 'Settling in']);
+  await expect(page.locator('.sentence')).toBeHidden();
+  await expect(page.locator('.task-body').first()).toBeHidden();
 });
 
-test('the check works with the keyboard alone', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'Safari needs a system setting to reach links with Tab.');
-  await page.goto('/#first-steps/check/3');
-  await page.getByRole('radio', { name: 'Just me' }).focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('radio', { name: 'With my partner' })).toBeChecked();
-  for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
-  await page.keyboard.press('Space');
-  await expect(page.getByRole('checkbox', { name: 'A foreign driving licence' })).toBeChecked();
+test('the sentence works with the keyboard alone', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari needs a system setting to reach every control with Tab.');
+  await page.goto('/#first-steps');
+  await page.getByLabel('Passport', { exact: true }).focus();
+  await page.keyboard.type('Germ');
+  await expect(page.getByLabel('Passport', { exact: true })).toHaveValue('DE');
+  await expect(row(page, 'permit')).toHaveCount(0);
   await page.keyboard.press('Tab');
-  await page.keyboard.press('Enter');
-  await expect(heading(page)).toHaveText('Where you are');
-  await expect(heading(page)).toBeFocused();
+  await expect(page.getByLabel('Reason for moving')).toBeFocused();
 });
 
 for (const id of ['residence-permit', 'bsn', 'health-insurance', 'civic-integration', 'allowances']) {

@@ -1,205 +1,239 @@
-import { allTasks, keyTasks, movingStages, questions, screens, stageIndex, stages, validAnswers } from './moving-tasks.js';
-import { back, clearedNotice, doneFields, doneList, gapList, person, planResult, questionFields, rail, svg, taskRow, text, topbar } from './flow-ui.js';
+import { showDate, today } from './dates.js';
+import { chevron, gapList, taskRow, text } from './flow-ui.js';
 import { guides } from './content.js';
+import { allTasks, bringing, dueDate, movingStages, otherDates, questions, stages, validAnswers } from './moving-tasks.js';
+import { escapeHTML } from './html.js';
 
-const planHash = '#first-steps';
-const checkHash = index => `#first-steps/check/${index + 1}`;
+const listHash = '#first-steps';
 export const stageHash = (index, task) => `#first-steps/${stages[index].id}${task ? '/' + task : ''}`;
 const guideById = new Map(guides.map(guide => [guide.id, guide]));
+const answerKey = 'nlhacks-moving-answers';
 
-/** Splits a route into a page, or returns undefined if it is not one of ours. */
+/** Everything is on one page. A route can point at a stage or a task in it. */
 export function movingRoute(hash) {
   const [root, kind, item, extra] = hash.split('/');
   if (root !== 'first-steps' || extra !== undefined) return;
-  if (!kind) return hash === root ? {page: 'plan'} : undefined;
-  if (kind === 'check') return /^[1-5]$/.test(item) ? {page: 'check', index: item - 1} : undefined;
-  const index = stages.findIndex(stage => stage.id === kind);
-  if (index < 0 || item !== undefined && !allTasks.some(task => task.id === item && task.stage === index)) return;
-  return {page: 'stage', index, task: item};
+  // The five screens of the first version now lead to the list.
+  if (!kind) return hash === root ? {} : undefined;
+  if (kind === 'check') return /^[1-5]$/.test(item) ? {} : undefined;
+  if (!stages.some(stage => stage.id === kind)) return;
+  if (item !== undefined && !allTasks.some(task => task.id === item)) return;
+  return {stage: kind, task: item};
 }
 
-export function gaps(answers, done) {
-  const tasks = keyTasks(answers);
-  return {tasks, missing: tasks.filter(task => !done.has(task.id)), goal: stages[stageIndex(answers)].goal};
+/**
+ * Splits the tasks into what still makes sense and what should be behind
+ * someone who has already arrived. `now` is a date such as '2027-01-11'.
+ */
+export function plan(answers, done, now = today(), wanted) {
+  const arrived = Boolean(answers.arrival) && answers.arrival <= now;
+  const steps = movingStages(answers);
+  // A task opened by link still shows if the answers would leave it out.
+  const extra = allTasks.find(task => task.id === wanted);
+  if (extra && !steps.some(stage => stage.tasks.some(task => task.id === wanted))) steps[extra.stage].tasks.push(extra);
+  const tasks = steps.flatMap((stage, index) => stage.tasks.map(task => ({...task, stage: index, date: dueDate(task, answers)})));
+  const past = tasks.filter(task => arrived && task.stage === 0 && !task.deadline && task.id !== wanted);
+  const current = tasks.filter(task => !past.includes(task));
+  return {arrived, past, current, missing: current.filter(task => !done.has(task.id)), now};
 }
 
-const people = [svg(person(12)), svg(person(7) + person(17)), svg(person(8) + '<circle cx="18" cy="12" r="2"/><path d="M15 20v-1a3 3 0 0 1 6 0v1"/>'),
-  svg(person(6) + person(16) + '<circle cx="11" cy="14.5" r="1.6"/>')];
-const complete = (stage, done) => stage.tasks.length > 0 && stage.tasks.every(task => done.has(task.id));
+/** The date if we know it, or the rule in words if we do not. */
+export const when = ({date, due}, now) => !date ? due : `${date < now ? 'Was due' : 'By'} ${showDate(date)}`;
 
-function stageRail(steps, {answers, done, checked}, current) {
-  return rail(steps.map((stage, index) => ({href: stageHash(index), name: stage.label, current: index === current,
-    complete: complete(stage, done), note: checked && index === stageIndex(answers) ? 'You are here' : ''})), 'Moving stages');
-}
-function side(steps, state, current) {
-  const {answers, done, checked} = state;
-  return `<div class="flow-side"><p class="flow-title">Moving here</p>
-    <a class="rail-plan" href="${planHash}" ${current < 0 ? 'aria-current="page"' : ''}>${checked ? `What’s missing<span class="rail-count">${gaps(answers, done).missing.length || '✓'}</span>` : 'Check what’s missing'}</a>
-    ${stageRail(steps, state, current)}</div>`;
+const isEmpty = answers => !Object.keys(answers).length;
+const applies = (question, answers) => !question.applies || question.applies(answers);
+
+function pick({id, label, empty, options}, answers) {
+  const chosen = options.find(option => option.id === answers[id]);
+  return `<span class="pick ${chosen ? '' : 'is-empty'}"><span class="pick-text" aria-hidden="true">${text(chosen?.say ?? empty)}</span>${chevron}
+    <select name="${id}" aria-label="${escapeHTML(label)}"><option value="">Not chosen</option>${options.map(option =>
+      `<option value="${option.id}" ${option === chosen ? 'selected' : ''}>${escapeHTML(option.label)}</option>`).join('')}</select></span>`;
 }
 
-export function renderCheck(index, {answers, done, undo}) {
-  const screen = screens[index];
-  const last = index === screens.length - 1;
-  const items = [...screens.map(({label}, i) => ({href: checkHash(i), name: label, current: i === index, complete: i < index})), {href: planHash, name: 'What’s missing'}];
-  return `<div class="flow">
-    <div class="flow-side"><p class="flow-title">Moving here</p>${rail(items, 'Self-check')}</div>
-    <div class="flow-main">
-      ${topbar(`<span>Moving here · ${index + 1} of ${screens.length}</span>`, index + 1, screens.length)}
-      ${undo ? clearedNotice : ''}
-      <h2 tabindex="-1" class="flow-heading ${last || screen.questions.length === 1 ? 'sr-only' : ''}">${text(screen.label)}</h2>
-      <form class="flow-form">${questionFields(screen.questions.map(id => questions.find(question => question.id === id)), answers, {who: people})}${last ? doneFields(keyTasks(answers), done) : ''}</form>
-      <div class="flow-actions">
-        <a class="button" href="${last ? planHash : checkHash(index + 1)}" ${last ? 'data-finish' : ''}>${last ? 'See what’s missing' : 'Next'}</a>
-        ${index ? `<a href="${checkHash(index - 1)}">Back</a>` : `<a href="${stageHash(0)}">Skip to the steps</a>`}
-      </div>
-    </div></div>`;
+const before = ({before, past}, answers) => past && answers.arrival && answers.arrival <= today() ? past : before;
+
+export function renderSentence(answers) {
+  return `<form class="sentence">${questions.map(question => `<span class="clause" data-question="${question.id}" ${applies(question, answers) ? '' : 'hidden'}><span class="clause-start">${before(question, answers)}</span>
+    ${question.type === 'date' ? `<input type="date" name="${question.id}" aria-label="${question.label}" value="${answers[question.id] ?? ''}">` : pick(question, answers)}</span>`).join(' ')}</form>`;
 }
 
-export function renderPlan(steps, state) {
-  const {answers, done} = state;
-  const {tasks, missing, goal} = gaps(answers, done);
-  const here = stageIndex(answers);
-  const row = task => ({href: stageHash(task.stage, task.id), label: task.label, note: task.due});
-  return `<div class="flow">
-    ${side(steps, state, -1)}
-    <div class="flow-main">
-      ${planResult(missing.length, goal)}
-      <a class="button" href="${missing.length ? stageHash(missing[0].stage, missing[0].id) : stageHash(here)}">${missing.length ? 'Start with the first' : `Go to ${stages[here].label}`}</a>
-      ${gapList(missing.map(row))}
-      ${doneList(tasks.filter(task => done.has(task.id)).map(row))}
-      <div class="plan-steps"><h3>All steps</h3>${stageRail(steps, state, -1)}</div>
-      <div class="plan-links"><a href="${checkHash(0)}">Change answers</a><button class="text-button" type="button" data-clear>Clear answers</button><button class="text-button" type="button" data-print>Print checklist</button></div>
-      <p class="flow-storage">Answers and progress stay in this browser.</p>
-      <div class="print-list">${steps.filter(stage => stage.tasks.length).map(stage => `<h3>${stage.label}</h3><ul>${stage.tasks.map(task =>
-        `<li>${done.has(task.id) ? '☑' : '☐'} ${text(task.label)} <span>${text(task.due)}</span></li>`).join('')}</ul>`).join('')}</div>
-    </div></div>`;
+const lower = label => label[0].toLowerCase() + label.slice(1);
+const packed = ({bring = []}) => bring.length ? new Intl.ListFormat('en', {type: 'conjunction'}).format(bringing.filter(({id}) => bring.includes(id)).map(({label}) => lower(label))) : 'nothing special';
+
+const renderBringing = (answers, open) => `<details class="bringing" ${open ? 'open' : ''}><summary><span class="clause-start">I’m bringing</span> <span class="pick"><span id="packed">${packed(answers)}</span>${chevron}</span></summary>
+    <form><fieldset class="chips" aria-label="I’m bringing">${bringing.map(({id, label}) =>
+    `<label class="chip"><input type="checkbox" name="bring" value="${id}" ${answers.bring?.includes(id) ? 'checked' : ''}><span>${label}</span></label>`).join('')}</fieldset></form></details>`;
+
+const things = count => `${count} ${count === 1 ? 'thing' : 'things'} to arrange`;
+
+function rows(tasks, {answers, done, openTask}, now) {
+  return `<div class="tasks">${tasks.map(task => taskRow({...task, guide: guideById.get(task.guide)}, done.has(task.id), task.id === openTask, {
+    when: when(task, now),
+    late: Boolean(task.date) && task.date < now && !done.has(task.id),
+    ask: otherDates[task.deadline?.[1]] && {name: task.deadline[1], label: otherDates[task.deadline[1]], value: answers[task.deadline[1]]},
+    action: true,
+  })).join('')}</div>`;
 }
 
-export function renderStage(steps, index, state) {
-  const {done, openTask, checked} = state;
-  const {label, tasks, trap} = steps[index];
-  const next = steps[index + 1]?.tasks.length ? steps[index + 1] : undefined;
-  return `<div class="flow">
-    ${side(steps, state, index)}
-    <div class="flow-main">
-      ${topbar(`<a href="${planHash}">${back}${checked ? 'What’s missing' : 'Check what’s missing'}</a><span>Step ${index + 1} of ${steps.length}</span>`, index + 1, steps.length)}
-      <h2 tabindex="-1" class="flow-heading">${label}</h2>
-      ${tasks.length ? `<div class="tasks">${tasks.map(task => taskRow({...task, guide: guideById.get(task.guide)}, done.has(task.id), task.id === openTask)).join('')}</div>
-      <p class="watch-out"><strong>Watch out</strong> ${text(trap)}</p>` : '<p>Nothing to do here for a short stay.</p>'}
-      <div class="flow-actions"><a class="button" href="${next ? stageHash(index + 1) : planHash}">${next ? `Next: ${next.label}` : checked ? 'Back to what’s missing' : 'Check what’s missing'}</a></div>
-    </div></div>`;
+export function renderList(state, wanted, now) {
+  const {past, current, missing, now: day} = plan(state.answers, state.done, now, wanted);
+  const left = past.filter(task => !state.done.has(task.id)).length;
+  return `${stages.map((stage, index) => {
+    const tasks = current.filter(task => task.stage === index);
+    return tasks.length ? `<section data-stage="${stage.id}"><h3>${stage.label}</h3>${rows(tasks, state, day)}</section>` : '';
+  }).join('')}
+    ${past.length ? `<details class="past"><summary>Before you moved${left ? ` (${left} not ticked)` : ''}</summary>${rows(past, state, day)}</details>` : ''}
+    ${missing.length ? '' : '<p class="all-done">Nothing left to arrange.</p>'}`;
 }
 
-export function createMoving({announce, navigate, storage}) {
+/** On the homepage: the same sentence and what comes next. */
+export function renderNext(answers, done, now) {
+  const {missing, now: day} = plan(answers, done, now);
+  return `${gapList(missing.slice(0, 3).map(task => ({href: stageHash(task.stage, task.id), label: task.label, note: when(task, day)})))}
+    <a class="button" href="${listHash}">${missing.length ? `See all ${missing.length}` : 'See your list'}</a>`;
+}
+
+export function createMoving({announce, storage, home}) {
   const hub = document.querySelector('#moving-hub');
   // The first checklist used the same key and task IDs, so old progress counts.
   const done = storage.readSet('nlhacks-checklist', new Set(allTasks.map(task => task.id)));
   let answers = {};
-  try { answers = validAnswers(JSON.parse(storage.get('nlhacks-moving-answers'))); } catch { /* Start without answers. */ }
-  let checked = storage.get('nlhacks-moving-checked') === 'yes';
+  try { answers = validAnswers(JSON.parse(storage.get(answerKey))); } catch { /* Start without answers. */ }
+  let openTask;
   let undo;
-  let shown;
-  const openTasks = new Map();
+  let wanted;
 
-  function saveAnswers(next, finished = checked) {
-    answers = next;
-    checked = finished;
-    storage.set('nlhacks-moving-answers', JSON.stringify(answers));
-    storage.set('nlhacks-moving-checked', checked ? 'yes' : 'no');
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const list = () => hub.querySelector('#moving-list');
+  const listed = () => new Set([...hub.querySelectorAll('[data-task]')].map(row => row.dataset.task));
+
+  function updateHead() {
+    const {current, missing} = plan(answers, done, undefined, wanted);
+    hub.querySelector('#moving-count').textContent = missing.length ? things(missing.length) : 'All done';
+    const progress = hub.querySelector('#moving-progress');
+    progress.max = current.length || 1;
+    progress.value = current.length - missing.length;
+    hub.querySelector('[data-clear]').hidden = isEmpty(answers);
+    hub.querySelector('[data-undo]').hidden = !undo;
   }
 
-  // A task opened by link still shows if the answers would leave it out.
-  function stepsWith(task) {
-    const steps = movingStages(answers);
-    const extra = allTasks.find(item => item.id === task);
-    if (extra && !steps[extra.stage].tasks.some(item => item.id === task)) steps[extra.stage].tasks.push(extra);
-    return steps;
+  // Rebuilds only the list. The sentence stays, so the control keeps its focus.
+  function updateList() {
+    const old = listed();
+    const {missing, current} = plan(answers, done, undefined, wanted);
+    if (!current.some(task => task.id === openTask)) openTask = missing[0]?.id;
+    list().innerHTML = renderList({answers, done, openTask}, wanted);
+    updateHead();
+    // Show what an answer added.
+    if (old.size && !calm()) hub.querySelectorAll('[data-task]').forEach(row => {
+      if (!old.has(row.dataset.task)) row.closest('.task').classList.add('is-new');
+    });
   }
 
-  hub.addEventListener('submit', event => event.preventDefault());
-  hub.addEventListener('change', ({target}) => {
-    const question = questions.find(item => item.id === target.name);
-    if (question) {
-      undo = undefined;
-      const value = question.multiple ? [...hub.querySelectorAll(`[name=${target.name}]:checked`)].map(item => Number(item.value)) : Number(target.value);
-      saveAnswers({...answers, [target.name]: value});
-      hub.querySelectorAll('[data-question]').forEach(field => {
-        const {applies} = questions.find(item => item.id === field.dataset.question);
-        if (applies) field.hidden = !applies(answers);
-      });
-      return;
+  function updateSentence(root) {
+    for (const question of questions) {
+      const clause = root.querySelector(`[data-question="${question.id}"]`);
+      clause.hidden = !applies(question, answers);
+      clause.querySelector('.clause-start').textContent = before(question, answers);
+      if (question.type === 'date') continue;
+      const chosen = question.options.find(option => option.id === answers[question.id]);
+      clause.querySelector('.pick').classList.toggle('is-empty', !chosen);
+      clause.querySelector('.pick-text').innerHTML = text(chosen?.say ?? question.empty);
     }
+  }
+
+  function save(next) {
+    answers = validAnswers(next);
+    storage.set(answerKey, JSON.stringify(answers));
+  }
+
+  function refresh(root) {
+    updateSentence(root);
+    if (root === hub) hub.querySelector('#packed').textContent = packed(answers);
+    if (root === home) home.querySelector('#next').innerHTML = renderNext(answers, done);
+    else updateList();
+    announce(things(plan(answers, done, undefined, wanted).missing.length));
+  }
+
+  function changeAnswer(root, {name, value, type}) {
+    undo = undefined;
+    if (type === 'checkbox') save({...answers, bring: [...root.querySelectorAll('[name=bring]:checked')].map(item => item.value)});
+    else save({...answers, [name]: value});
+    refresh(root);
+  }
+
+  function tick(target) {
     if (target.checked) done.add(target.value); else done.delete(target.value);
     storage.set('nlhacks-checklist', JSON.stringify([...done]));
     const row = target.closest('.task');
-    if (!row) return;
-    const finished = complete(stepsWith(shown.task)[shown.index], done);
-    const item = hub.querySelector('.rail [aria-current]').closest('li');
-    item.classList.toggle('is-complete', finished);
-    item.querySelector('.rail-mark').textContent = finished ? '✓' : shown.index + 1;
-    const count = hub.querySelector('.rail-count');
-    if (count) count.textContent = gaps(answers, done).missing.length || '✓';
     const details = row.querySelector('details');
-    if (target.checked && details.open) {
-      details.open = false;
-      const following = [...hub.querySelectorAll('.task')].find(task => !task.querySelector('input').checked);
-      if (following) following.querySelector('details').open = true;
+    if (target.checked) {
+      row.querySelector('.task-when').classList.remove('is-late');
+      if (details.open) {
+        details.open = false;
+        const next = [...hub.querySelectorAll('section .task')].find(task => !task.querySelector('label input').checked);
+        if (next) next.querySelector('details').open = true;
+      }
     }
-    announce(`${target.getAttribute('aria-label')} ${target.checked ? 'completed' : 'unchecked'}`);
-  });
+    updateHead();
+    announce(`${target.getAttribute('aria-label')} ${target.checked ? 'done' : 'not done'}`);
+  }
 
-  // Runs before the page-level link handler, so the plan renders with the result.
+  for (const root of [hub, home]) {
+    root.addEventListener('submit', event => event.preventDefault());
+    root.addEventListener('change', ({target}) => {
+      if (target.closest('.sentence, .chips')) changeAnswer(root, target);
+      else if (target.matches('.task-ask input')) {
+        // Typing a date fires once per part, so change only the text beside it.
+        save({...answers, [target.name]: target.value});
+        const task = plan(answers, done, undefined, wanted).current.find(item => item.deadline?.[1] === target.name);
+        target.closest('.task').querySelector('.task-when').textContent = when(task, today());
+      } else if (target.matches('.task input[type=checkbox]')) tick(target);
+    });
+  }
   hub.addEventListener('click', ({target}) => {
-    if (target.closest('[data-finish]')) saveAnswers(answers, true);
     if (target.closest('[data-print]')) window.print();
-    if (target.closest('[data-clear]')) {
-      undo = answers;
-      saveAnswers({}, false);
-      navigate(checkHash(0));
-    }
-    if (target.closest('[data-undo]')) {
-      saveAnswers(undo, true);
-      undo = undefined;
-      navigate(planHash);
-    }
+    if (!target.closest('[data-clear], [data-undo]')) return;
+    const old = answers;
+    const clearing = Boolean(target.closest('[data-clear]'));
+    save(clearing ? {} : undo);
+    undo = clearing ? old : undefined;
+    render({});
+    hub.querySelector(clearing ? '[data-undo]' : '.sentence select').focus();
+    announce(clearing ? 'Answers cleared' : 'Answers restored');
   });
   hub.addEventListener('toggle', ({target}) => {
-    if (target.dataset.task && target.open && target.isConnected) openTasks.set(shown.index, target.dataset.task);
+    if (target.dataset.task && target.open && target.isConnected) openTask = target.dataset.task;
   }, true);
 
-  function render(route, {restore = false} = {}) {
-    if (!route) { hub.replaceChildren(); shown = undefined; return; }
-    const {index = 0, task} = route;
-    const page = route.page === 'plan' && !checked ? 'check' : route.page;
-    const previous = shown;
-    shown = {page, index, task};
-    const steps = stepsWith(task);
-    const state = {answers, done, checked, undo};
-    if (page === 'check') hub.innerHTML = renderCheck(index, state);
-    if (page === 'plan') hub.innerHTML = renderPlan(steps, state);
-    if (page === 'stage') {
-      const {tasks} = steps[index];
-      const wanted = [!restore && task, openTasks.get(index), tasks.find(item => !done.has(item.id))?.id, tasks[0]?.id];
-      hub.innerHTML = renderStage(steps, index, {...state, openTask: wanted.find(id => tasks.some(item => item.id === id))});
-    }
-    if (previous && !restore && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const forward = previous.page !== page || index >= previous.index ? 1 : -1;
-      hub.querySelector('.flow-main').animate([{opacity: 0, transform: `translateX(${8 * forward}px)`}, {opacity: 1, transform: 'none'}], {duration: 220, easing: 'cubic-bezier(.2,0,0,1)'});
-    }
+  function render(route) {
+    if (!route) { hub.replaceChildren(); undo = undefined; return; }
+    wanted = route.task;
+    const {missing} = plan(answers, done, undefined, wanted);
+    openTask = route.task ?? missing.find(task => stages[task.stage].id === route.stage)?.id ?? (missing.some(task => task.id === openTask) ? openTask : missing[0]?.id);
+    hub.innerHTML = `<div class="flow is-list">
+      <div class="flow-side"><p class="flow-title">Moving here</p>${renderSentence(answers)}${renderBringing(answers, matchMedia('(min-width: 901px)').matches)}
+        <div class="side-actions"><button class="text-button" type="button" data-clear>Clear answers</button><button class="text-button" type="button" data-undo>Undo</button></div></div>
+      <div class="flow-main"><h2 tabindex="-1" class="flow-heading" id="moving-count"></h2><progress id="moving-progress" aria-label="Done"></progress>
+        <div id="moving-list"></div>
+        <div class="plan-links"><button class="text-button" type="button" data-print>Print list</button></div>
+        <p class="flow-storage">Answers and progress stay in this browser.</p></div></div>`;
+    updateList();
   }
 
-  function focusPage() {
-    hub.querySelector('h2').focus({preventScroll: true});
-    window.scrollTo({top: 0, behavior: 'instant'});
+  function focusPage(route = {}) {
+    const target = route.task ? hub.querySelector(`[data-task="${route.task}"] summary`) : undefined;
+    const section = !target && route.stage && hub.querySelector(`[data-stage="${route.stage}"]`);
+    (target ?? hub.querySelector('h2')).focus({preventScroll: true});
+    if (target) target.scrollIntoView({block: 'center', behavior: 'instant'});
+    else if (section) section.scrollIntoView({block: 'start', behavior: 'instant'});
+    else window.scrollTo({top: 0, behavior: 'instant'});
   }
 
-  // For the homepage, once the check is finished.
-  function summary() {
-    if (!checked) return;
-    const {missing, goal} = gaps(answers, done);
-    return {missing: missing.length, goal};
+  function renderHome() {
+    wanted = undefined;
+    home.innerHTML = `<h2>Moving here</h2>${renderSentence(answers)}<div id="next">${renderNext(answers, done)}</div>`;
   }
 
-  return {render, focusPage, summary};
+  return {render, focusPage, renderHome};
 }

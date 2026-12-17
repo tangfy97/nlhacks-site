@@ -1,0 +1,32 @@
+// Dates are plain 'YYYY-MM-DD' text in the visitor's own calendar, without times.
+const parse = value => {
+  const [, year, month, day] = /^(\d{4})-(\d\d)-(\d\d)$/.exec(value ?? '') ?? [];
+  const date = new Date(Number(year), month - 1, Number(day));
+  return year > 1999 && date.getMonth() === month - 1 && date.getDate() === Number(day) ? date : undefined;
+};
+const format = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-');
+
+export const validDate = value => Boolean(parse(value));
+export const today = () => format(new Date());
+
+/**
+ * The last day of a period such as '4 months' that starts on a given day.
+ * The first day counts, as in the official example: childcare from 1 May, apply
+ * by 31 July. Where a rule can be read either way, this is the earlier day.
+ */
+export function lastDay(start, period) {
+  const date = parse(start);
+  const [, amount, unit] = /^(\d+) (day|week|month|year)/.exec(period);
+  if (unit === 'day' || unit === 'week') date.setDate(date.getDate() + amount * (unit === 'week' ? 7 : 1) - 1);
+  else {
+    const day = date.getDate();
+    date.setDate(1);
+    date.setMonth(date.getMonth() + amount * (unit === 'year' ? 12 : 1));
+    const length = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+    // From 31 October, four months end on 28 February, not in March.
+    date.setDate(Math.min(day, length + 1) - 1);
+  }
+  return format(date);
+}
+
+export const showDate = value => new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}).format(parse(value));
