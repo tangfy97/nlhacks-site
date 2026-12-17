@@ -9,6 +9,7 @@ An English-language directory for living in the Netherlands. A guide without tex
 - `assets/js/dutch.js` lists the Dutch words used inside English copy and marks them for italics.
 - `assets/js/list.js` runs and renders the sentence and the dated list, for moving here and for buying a home. `moving.js` and `buying.js` describe the two for it, with their routes. `answers.js` checks saved answers and `dates.js` calculates deadlines.
 - `assets/js/buying-steps.js` holds the questions, stages, tasks and date rules for buying. `buying-reader.js` renders the guide list and the guide panel. `buying-guides.js` holds the guides.
+- `assets/js/motion.js` holds the movement between pages and in lists. A new module also needs a `modulepreload` line in `index.html`; a test checks this.
 - `assets/js/moving-tasks.js` holds the same for moving, and `moving-guides.js` its guides. `life-guides.js` holds the guides for later: work, family, getting around, money, help, and staying or leaving. A new guide needs an entry in `content.js` as well. `passports.js` turns a country into the permit rules that apply and `letters.js` explains letters by sender.
 - `assets/js/official.js` holds every official link and every time limit, for moving and for buying. Tasks and guides refer to them by key.
 - `assets/js/flow-ui.js` holds the task rows and the list of next tasks.

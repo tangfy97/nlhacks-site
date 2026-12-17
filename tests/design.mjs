@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 // Checks the measurable rules in DESIGN.md.
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
@@ -45,4 +45,15 @@ test('text is at least 15px and nothing loads from another server', () => {
     assert(Number(size) * 17 >= 15, `${size}rem is below 15px`);
   assert.doesNotMatch(styles + buying, /url\(['"]?(https?:)?\/\//);
   assert.doesNotMatch(read('index.html'), /(src|href)="(https?:)?\/\//);
+});
+
+test('every module loads at once', () => {
+  const listed = [...read('index.html').matchAll(/(?:modulepreload" href|module" src)="assets\/js\/([^"]+)"/g)].map(match => match[1]).sort();
+  assert.deepEqual(listed, readdirSync(new URL('../assets/js', import.meta.url)).filter(file => file.endsWith('.js')).sort());
+});
+
+test('nothing moves unless the visitor allows it', () => {
+  const css = styles + buying;
+  const outside = css.replace(/@media\s?\(prefers-reduced-motion:no-preference\) \{[\s\S]*?\n\}/g, '');
+  assert.doesNotMatch(outside, /\b(transition|animation)(-[a-z]+)?:|transition:\s?all/);
 });

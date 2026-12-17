@@ -2,6 +2,7 @@ import { showDate, today } from './dates.js';
 import { chevron, gapList, taskRow, text } from './flow-ui.js';
 import { guides } from './content.js';
 import { escapeHTML } from './html.js';
+import { count, enter, reflow } from './motion.js';
 
 // The sentence people complete and the dated list it changes, shared by moving
 // here and buying a home. A `topic` describes one of them:
@@ -104,7 +105,7 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
 
   function updateHead() {
     const {current, missing} = now();
-    hub.querySelector('.flow-heading').textContent = missing.length ? things(missing.length) : 'All done';
+    count(hub.querySelector('.flow-heading'), missing.length ? things(missing.length) : 'All done');
     const progress = hub.querySelector('.list-progress');
     progress.max = current.length || 1;
     progress.value = current.length - missing.length;
@@ -116,8 +117,10 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
   function updateList() {
     const {missing, current} = now();
     if (!current.some(task => task.id === openTask)) openTask = missing[0]?.id;
-    hub.querySelector('.list').innerHTML = renderList(topic, {answers, done, openTask}, wanted);
-    changed?.();
+    reflow(hub.querySelector('.list'), 'h3, .task, .calculator, .past > summary', () => {
+      hub.querySelector('.list').innerHTML = renderList(topic, {answers, done, openTask}, wanted);
+      changed?.();
+    });
     updateHead();
   }
 
@@ -125,13 +128,28 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
     for (const question of topic.questions) {
       const clause = root.querySelector(`[data-question="${question.id}"]`);
       if (!clause) continue;
-      clause.hidden = !applies(question, answers);
+      const hidden = !applies(question, answers);
+      const appears = clause.hidden && !hidden;
+      clause.hidden = hidden;
+      if (appears) enter(clause, -4);
       clause.querySelector('.clause-start').textContent = before(question, answers);
       if (question.type === 'date') continue;
       const chosen = question.options.find(option => option.id === answers[question.id]);
       clause.querySelector('.pick').classList.toggle('is-empty', !chosen);
-      clause.querySelector('.pick-text').innerHTML = text(chosen?.say ?? question.empty);
+      const words = clause.querySelector('.pick-text');
+      const say = text(chosen?.say ?? question.empty);
+      if (words.innerHTML !== say) { words.innerHTML = say; enter(words, 4); }
     }
+  }
+
+  function updateNext() {
+    const next = home.querySelector('.next');
+    const old = next.querySelector('.button').textContent;
+    reflow(next, 'li', () => { next.innerHTML = renderNext(topic, answers, done); });
+    const button = next.querySelector('.button');
+    const label = button.textContent;
+    button.textContent = old;
+    count(button, label);
   }
 
   function save(next) {
@@ -144,7 +162,7 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
     if (type === 'checkbox') save({...answers, [name]: [...root.querySelectorAll(`[name=${name}]:checked`)].map(item => item.value)});
     else save({...answers, [name]: value});
     updateSentence(root);
-    if (root === home) home.querySelector('.next').innerHTML = renderNext(topic, answers, done);
+    if (root === home) updateNext();
     else {
       hub.querySelector('.packed').textContent = packed(topic.chips, answers);
       updateList();
@@ -212,7 +230,7 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
     hub.innerHTML = `<div class="flow">
       <div class="flow-side"><p class="flow-title">${topic.title}</p>${renderSentence(topic, answers)}${renderChips(topic.chips, answers, matchMedia('(min-width: 901px)').matches)}
         <div class="side-actions"><button class="text-button" type="button" data-clear>Clear answers</button><button class="text-button" type="button" data-undo>Undo</button></div></div>
-      <div class="flow-main"><h2 tabindex="-1" class="flow-heading"></h2><progress class="list-progress" aria-label="Done"></progress>
+      <div class="flow-main"><div class="flow-head"><h2 tabindex="-1" class="flow-heading"></h2><progress class="list-progress" aria-label="Done"></progress></div>
         <div class="list"></div>
         <div class="plan-links"><button class="text-button" type="button" data-print>Print list</button>${topic.more ?? ''}</div>
         <p class="flow-storage">Answers and progress stay in this browser.</p></div></div>`;

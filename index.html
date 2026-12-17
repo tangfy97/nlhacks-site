@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preload" href="assets/fonts/SourceSans3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/images/folio.webp" as="image" media="(min-width: 651px)">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/buying.css">
   <script>
@@ -16,6 +17,31 @@
     document.documentElement.className = /^#?(home)?$/.test(location.hash) ? 'loading' : 'loading inner-page';
     addEventListener('error', () => { document.documentElement.className = ''; }, true);
   </script>
+  <!-- Every module at once. Without this the browser finds them one level at a time. -->
+  <link rel="modulepreload" href="assets/js/answers.js">
+  <link rel="modulepreload" href="assets/js/buyer-model.js">
+  <link rel="modulepreload" href="assets/js/buying-data.js">
+  <link rel="modulepreload" href="assets/js/buying-guides.js">
+  <link rel="modulepreload" href="assets/js/buying-reader.js">
+  <link rel="modulepreload" href="assets/js/buying-steps.js">
+  <link rel="modulepreload" href="assets/js/buying.js">
+  <link rel="modulepreload" href="assets/js/content.js">
+  <link rel="modulepreload" href="assets/js/dates.js">
+  <link rel="modulepreload" href="assets/js/dutch.js">
+  <link rel="modulepreload" href="assets/js/flow-ui.js">
+  <link rel="modulepreload" href="assets/js/glossary.js">
+  <link rel="modulepreload" href="assets/js/html.js">
+  <link rel="modulepreload" href="assets/js/i18n.js">
+  <link rel="modulepreload" href="assets/js/letters.js">
+  <link rel="modulepreload" href="assets/js/life-guides.js">
+  <link rel="modulepreload" href="assets/js/list.js">
+  <link rel="modulepreload" href="assets/js/motion.js">
+  <link rel="modulepreload" href="assets/js/moving-guides.js">
+  <link rel="modulepreload" href="assets/js/moving-tasks.js">
+  <link rel="modulepreload" href="assets/js/moving.js">
+  <link rel="modulepreload" href="assets/js/official.js">
+  <link rel="modulepreload" href="assets/js/passports.js">
+  <link rel="modulepreload" href="assets/js/payments.js">
   <script type="module" src="assets/js/app.js"></script>
 </head>
 <body>

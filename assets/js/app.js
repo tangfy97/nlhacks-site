@@ -4,6 +4,7 @@ import { createMoving, movingRoute } from './moving.js';
 import { topics, guides } from './content.js';
 import { translate } from './i18n.js';
 import { letters as mail } from './letters.js';
+import { reflow, resize, turn } from './motion.js';
 import { escapeHTML } from './html.js';
 import { markDutch } from './dutch.js';
 import { signpostHtml } from './flow-ui.js';
@@ -87,8 +88,11 @@ function renderNavigation(route) {
   $('#personal').hidden = route.view !== 'directory' || Boolean(route.topic) || route.query !== undefined;
   document.querySelectorAll('#main-nav a, #personal a').forEach(link => {
     const current = link.closest('#personal') ? (route.saved ? '#saved' : '#guides') : active;
-    if (link.hash === current) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
+    link.querySelector('.mark')?.remove();
+    if (link.hash === current) {
+      link.setAttribute('aria-current', 'page');
+      link.insertAdjacentHTML('beforeend', '<span class="mark"></span>');
+    } else link.removeAttribute('aria-current');
   });
   $('#saved-count').textContent = `(${state.saved.size})`;
   $('#saved-count').hidden = state.saved.size === 0;
@@ -117,16 +121,16 @@ function renderGlossary(route) {
 
 function renderLetter(id) {
   const item = mail.find(letter => letter.id === id);
-  $('#letter').innerHTML = item ? `<h3>${copy(item.meaning)}</h3><p>${copy(item.how)}</p><ul>${item.links.map(({ provider, label, url }) =>
+  $('#letter').innerHTML = item ? `<div><h3>${copy(item.meaning)}</h3><p>${copy(item.how)}</p><ul>${item.links.map(({ provider, label, url }) =>
     `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${copy(label)} <small>${copy(provider)} ↗</small></a></li>`).join('')}
-    <li><a href="#guide/${item.guide}">${copy(guideById.get(item.guide).title[language])} <small>Guide</small></a></li></ul>` : '';
+    <li><a href="#guide/${item.guide}">${copy(guideById.get(item.guide).title[language])} <small>Guide</small></a></li></ul></div>` : '';
 }
 let openLetter;
-$('#letter-lead').addEventListener('change', ({ target }) => { openLetter = target.value; renderLetter(openLetter); });
+$('#letter-lead').addEventListener('change', ({ target }) => { openLetter = target.value; resize($('#letter'), () => renderLetter(openLetter)); });
 
 function renderHome() {
   moving.renderHome();
-  $('#letter-senders').innerHTML = mail.map(({ id, sender }) => `<label class="chip"><input type="radio" name="letter" value="${id}" ${id === openLetter ? 'checked' : ''}><span lang="nl" translate="no">${sender}</span></label>`).join('');
+  $('#letter-senders').innerHTML = mail.map(({ id, sender }) => `<label class="chip"><input type="radio" name="letter" value="${id}" ${id === openLetter ? 'checked' : ''}><span lang="nl" translate="no" data-text="${sender}">${sender}</span></label>`).join('');
   renderLetter(openLetter);
   buying.renderHome();
   $('#topic-grid').innerHTML = topics.map((topic) => `<section class="topic-group" aria-labelledby="topic-${topic.id}">
@@ -148,7 +152,7 @@ function renderDirectory(route) {
   $('#guide-list').innerHTML = filtered.map((guide) => {
     const saved = state.saved.has(guide.id);
     const title = guide.title[language];
-    return `<li class="guide-row"><a class="guide-link" href="#guide/${guide.id}"><span class="guide-entry">${guideLabel(guide)}</span>${!route.topic ? `<span class="guide-topic">${escapeHTML(topicById.get(guide.topic).title[language])}</span>` : ''}</a><button class="icon-button save-button" type="button" data-save="${guide.id}" aria-pressed="${saved}" aria-label="${escapeHTML(t(saved ? 'unsaveGuide' : 'saveGuide', { title }))}">${bookmark}</button></li>`;
+    return `<li class="guide-row" data-key="${guide.id}"><a class="guide-link" href="#guide/${guide.id}"><span class="guide-entry">${guideLabel(guide)}</span>${!route.topic ? `<span class="guide-topic">${escapeHTML(topicById.get(guide.topic).title[language])}</span>` : ''}</a><button class="icon-button save-button" type="button" data-save="${guide.id}" aria-pressed="${saved}" aria-label="${escapeHTML(t(saved ? 'unsaveGuide' : 'saveGuide', { title }))}">${bookmark}</button></li>`;
   }).join('');
   $('#empty-state').hidden = Boolean(filtered.length || results.length || (searching && !route.query));
   $('#empty-message').textContent = searching ? t('noMatches', { query: route.query }) : t('noSaved');
@@ -252,6 +256,15 @@ function renderView(hash, { focus = false, scroll = false, restore = false } = {
   if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
+// The title of the current page, wherever that kind of page shows it.
+const shownTitle = () => $('[data-view]:not([hidden]) .flow-title') ?? $('#page-title');
+// The words of a link that become the title of the page it opens.
+function titleIn(link) {
+  const title = shownHash && link?.hash && !link.closest('dialog') && pageTitle(readRoute(link.hash.slice(1)));
+  const panel = link?.closest('#leads section');
+  return title && [panel?.querySelector('h2'), link.querySelector('.guide-title'), ...link.querySelectorAll('span'), link].find(element => element?.textContent.trim() === title);
+}
+
 const linksTo = href => [...document.querySelectorAll('a[href]')].filter(link => link.getAttribute('href') === href);
 
 function navigate(hash, { replace = false, focus = true, opener = null } = {}) {
@@ -270,8 +283,13 @@ function navigate(hash, { replace = false, focus = true, opener = null } = {}) {
     history.replaceState({ ...history.state, scrollY: window.scrollY, focusHref, focusIndex }, '');
   }
   const state = !passage ? null : overlay ? history.state : { base: shownHash };
+  const typing = location.hash.startsWith('#search') && hash.startsWith('#search');
+  const from = titleIn(opener);
   history[replace ? 'replaceState' : 'pushState'](state, '', hash);
-  renderPage({ focus, scroll: focus });
+  const draw = () => renderPage({ focus, scroll: focus });
+  // The panel moves by itself, and results keep up with typing.
+  if (passage || overlay || typing) draw();
+  else turn(draw, { from, to: shownTitle });
 }
 
 function setSearchQuery(query) {
@@ -289,12 +307,15 @@ function toggleSaved(id, button) {
   const inPanel = Boolean(button?.closest('dialog'));
   const previousIndex = [...document.querySelectorAll('[data-save]')].findIndex((element) => element === button);
   renderNavigation(route);
-  if (route.view === 'directory') {
-    renderDirectory(route);
+  if (button) {
+    button.setAttribute('aria-pressed', String(!wasSaved));
+    button.setAttribute('aria-label', t(wasSaved ? 'saveGuide' : 'unsaveGuide', { title: guideById.get(id).title[language] }));
+  }
+  if (route.saved) {
+    reflow($('#guide-list'), '.guide-row', () => renderDirectory(route));
     const focusTarget = $(`[data-save="${id}"]`) ?? [...document.querySelectorAll('[data-save]')][Math.max(0, previousIndex - 1)] ?? $('#page-title');
     if (!inPanel) focusTarget.focus({ preventScroll: true });
   }
-  if (inPanel) button.setAttribute('aria-pressed', String(!wasSaved));
   if (route.guide) updateArticleSave(route.guide);
   announce(t(wasSaved ? 'unsavedAnnouncement' : 'savedAnnouncement'));
 }
@@ -327,6 +348,14 @@ $('#article-save').addEventListener('click', () => toggleSaved(readRoute().guide
 window.addEventListener('popstate', (event) => {
   // An entry without saved state was typed or reached for the first time.
   const restore = Boolean(event.state);
+  // Closing or opening the panel is not a new page. Some browsers already animate a swipe back.
+  const still = $('#buy-topic').open || readRoute().passage || event.hasUAVisualTransition;
+  const from = event.state?.focusHref === shownHash ? shownTitle() : undefined;
+  let opener;
+  const draw = () => { opener = goBack(event, restore); };
+  if (still) draw(); else turn(draw, { from, to: () => titleIn(opener), back: true });
+});
+function goBack(event, restore) {
   renderPage({ restore, focus: !restore });
   const route = readRoute();
   if (route.passage || (!restore && flows[route.view])) return;
@@ -334,7 +363,11 @@ window.addEventListener('popstate', (event) => {
   const opener = [openers[event.state?.focusIndex], ...openers].find(link => link?.checkVisibility());
   (opener ?? $(flows[route.view] ? `[data-view=${route.view}] h2` : '#page-title')).focus({ preventScroll: true });
   window.scrollTo({ top: event.state?.scrollY ?? 0, behavior: 'instant' });
-});
+  return opener;
+}
+// Positions are restored above, together with the page. A reload still uses the browser's own.
+history.scrollRestoration = 'manual';
+addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; });
 // History traversal fires both popstate and hashchange. A second render would
 // remove the link that just regained keyboard focus.
 document.addEventListener('keydown', (event) => {
@@ -354,5 +387,6 @@ document.addEventListener('keydown', (event) => {
 $('#year').textContent = new Date().getFullYear();
 localize();
 // Same task as the render, so nothing paints in between and focus still works.
-document.documentElement.className = '';
+document.documentElement.className = 'arriving';
+setTimeout(() => document.documentElement.classList.remove('arriving'), 1200);
 renderPage({ focus: location.hash === '#search' });

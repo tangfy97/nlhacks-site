@@ -60,15 +60,17 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 
 - Content is at most 1160px wide, with side margins of 56px, 36px up to 1100px and 20px up to 650px. A list is at most 720px wide.
 - Corners use `--radius` (8px). Full rounding is for the switch; the small keyboard hint uses 4px.
-- Group with space first, then a 1px `--line` rule. Guide groups have a 2px orange rule on top. No shadows, gradients or nested cards.
+- Group with space first, then a 1px `--line` rule. Guide groups have a 2px orange rule on top. No gradients or nested cards. Only something that floats over the page, such as the open list of choices, has a shadow (`--float`).
+- Rows that lead somewhere answer the pointer with `--wash` across their whole width, and their arrow moves 3px.
+- Beside a list, the sentence stays in view on large screens. On phones the count and progress stay at the top instead.
 - Interactive targets are at least 44px high. Rows are 64 to 68px.
 - Every page works at 320px wide without sideways scrolling, including long Dutch compounds.
 
 ## Components
 
 - **Primary button** (`.button`): orange fill, dark label, at least 54px high. One per screen. Other actions are text links beside it. The second homepage panel uses `.is-quiet`, with a border instead of a fill.
-- **Sentence** (`.sentence`): what we ask, written as one sentence people complete. Each answer is a real `<select>` laid over the words it changes, or a date field. An open answer has a dashed line and says what to choose; never fill in a guess. A part that depends on another answer appears right after it. On phones, and beside the list, each part has its own line.
-- **Chip** (`.chip`): a small option with its native checkbox or radio, for choosing from a short set. Selected means an orange border, `--lead` background, heavier text and the native mark.
+- **Sentence** (`.sentence`): what we ask, written as one sentence people complete. Each answer is a real `<select>` laid over the words it changes, or a date field. With a mouse, the choices open in a styled list where the browser supports it; phones keep their own picker. An open answer has a dashed line and says what to choose; never fill in a guess. A part that depends on another answer appears right after it. On phones, and beside the list, each part has its own line.
+- **Chip** (`.chip`): a small option with its checkbox, for choosing from a short set. Selected means an orange border, `--lead` background, heavier text and a tick. Senders of letters allow one choice and need no mark; their heavier text and the answer below show which one is open.
 - **Task row** (`.task`): a checkbox and an expandable title. One task is open at a time. The body holds what to do, what to prepare, official links, then one guide. The title has its date beside it, or below it on phones. The first official link is the orange button of the open task.
 - **Next tasks** (`.gap-list`): on the homepage, the task and, at the end of the row, its deadline. On phones that moves under the task.
 - **Signpost guide** (every guide): two or three sentences on what it is and whether it applies, rows of official links, then at most four warnings under “Watch out”. The first official link shows on the first screen of a phone. At most 130 words besides the links.
@@ -100,9 +102,18 @@ Guides never appear in full inside a list. Link to them from a task or from All 
 
 ## Motion
 
-- Use motion only to show where something came from. Curve: `--ease`.
-- Moving between screens: 8px and a fade, 220ms. Guide panel: 26px, 350ms. Controls: 150 to 300ms.
-- No motion runs when the visitor asks for reduced motion.
+Motion answers two questions: where did this come from, and what did my answer change? If it answers neither, leave it out. The curve is `--ease`. Movement in JavaScript goes through `assets/js/motion.js`, so there is one place to change it.
+
+- **Between pages** (`turn`): the words you clicked travel to become the title of the next page, and Back sends them home. The header stays still, the orange line slides to the current item, and the rest fades with 8px of movement. The title takes 380ms, the rest 260ms.
+- **An answer changes a list** (`reflow`): tasks that stay slide to their new place in 320ms. New ones light up in `--lead` and fade back. The number in the heading rolls up or down (`count`).
+- **Folding parts**: open in 320ms and close in 200ms, to their own height.
+- **Guide panel**: slides in from the right, fully opaque, in 400ms and out in 250ms. A see-through panel mixed two texts.
+- **Ticking**: the mark draws itself, the line fades through the title and the bar grows.
+- **Controls**: 150ms. Pressing a button scales it to 0.96.
+- **First visit to the homepage**: headline, search and panels arrive 60 to 80ms apart. Only once per visit, and never on other pages.
+- Typing never waits for motion. Search results change at once.
+- A new action takes over from one that is still moving.
+- Everything works the same without support for a feature, and nothing moves when the visitor asks for reduced motion. Put CSS motion inside `prefers-reduced-motion:no-preference`.
 
 ## Accessibility
 

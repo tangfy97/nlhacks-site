@@ -9,7 +9,7 @@ export const chevron = svg('<path d="m9 5 7 7-7 7"/>');
 export const back = svg('<path d="m15 5-7 7 7 7"/>');
 
 export function gapList(items) {
-  return items.length ? `<ol class="gap-list">${items.map(({href, label, note}) => `<li><a href="${href}">
+  return items.length ? `<ol class="gap-list">${items.map(({href, label, note}) => `<li data-key="${href}"><a href="${href}">
         <span>${text(label)}</span>${note ? `<span class="gap-step">${text(note)}</span>` : ''}${chevron}</a></li>`).join('')}</ol>` : '';
 }
 
@@ -20,7 +20,7 @@ export function gapList(items) {
 export function taskRow({id, label, how, documents, due, links, guide}, checked, open, {when, late, ask} = {}) {
   const [first, ...rest] = links;
   const link = ({provider, label, url}) => `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${text(label)} <small>${text(provider)} ↗</small></a></li>`;
-  return `<div class="task">
+  return `<div class="task" data-key="${id}">
         <label><input type="checkbox" value="${id}" ${checked ? 'checked' : ''} aria-label="${escapeHTML(label)}"></label>
         <details name="step-tasks" data-task="${id}" ${open ? 'open' : ''}>
           <summary><span class="task-title">${text(label)}</span>${when ? `<span class="task-when ${late ? 'is-late' : ''}">${text(when)}</span>` : ''}</summary>

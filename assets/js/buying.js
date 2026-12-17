@@ -2,6 +2,7 @@ import { article, articles, chapters } from './buyer-model.js';
 import { allTasks, buyingStages, chips, dueDate, otherDates, questions, stageOfStep, stages, validAnswers } from './buying-steps.js';
 import { renderLibrary, renderTopic } from './buying-reader.js';
 import { createList } from './list.js';
+import { enter } from './motion.js';
 import { bindPayments, paymentForm } from './payments.js';
 
 const home = 'topic/mortgage';
@@ -39,7 +40,6 @@ export function createBuying(helpers) {
   const {storage, announce} = helpers;
   const topic = document.querySelector('#buy-topic');
   const hub = document.querySelector('#buying-hub');
-  const motion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The list is rebuilt after every answer. What someone typed in the calculator stays.
   let calculator;
   function keepCalculator() {
@@ -69,11 +69,13 @@ export function createBuying(helpers) {
     if (entering) topic.showModal();
     topic.scrollTop = 0;
     topic.querySelector('h2').focus({preventScroll:true});
-    if (entering && motion()) topic.animate([{opacity:.5,transform:'translateX(26px)'},{opacity:1,transform:'none'}], {duration:350,easing:'cubic-bezier(.2,0,0,1)'});
+    if (!entering) topic.querySelectorAll(':scope > :not(header)').forEach(part => enter(part));
   }
   function closeTopic() {
-    if (topic.open) topic.close();
-    topic.replaceChildren();
+    if (!topic.open) return;
+    topic.close();
+    // The guide stays in the panel until it has slid away.
+    Promise.allSettled(topic.getAnimations().map(animation => animation.finished)).then(() => { if (!topic.open) topic.replaceChildren(); });
   }
 
   function render(route) {

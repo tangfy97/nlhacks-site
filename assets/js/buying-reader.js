@@ -1,5 +1,5 @@
 import { chapters } from './buyer-model.js';
-import { back, signpostHtml, text } from './flow-ui.js';
+import { back, signpostHtml, svg, text } from './flow-ui.js';
 
 export function renderLibrary() {
   return `<a class="library-back" href="#topic/mortgage">${back}Buying a home</a>
@@ -14,7 +14,7 @@ export function renderTopic(guide, helpers) {
   const index = chapters.findIndex(chapter => chapter.guides.includes(guide));
   const {label, guides} = chapters[index];
   return `<header><a href="#buying/guides/${index + 1}">${label} guides</a><button type="button" class="icon-button save-button" aria-label="Bookmark ${esc(title.en)}" aria-pressed="${saved.has(id)}" data-save="${id}">${bookmark}</button>
-    <button type="button" class="icon-button" data-dismiss aria-label="Close">×</button></header>
+    <button type="button" class="icon-button" data-dismiss aria-label="Close">${svg('<path d="m6 6 12 12M18 6 6 18"/>')}</button></header>
     <h2 id="topic-heading" tabindex="-1">${text(title.en)}</h2>
     ${signpostHtml(guide, 'h3')}
     <p class="guide-checked">Checked ${reviewedOn}</p>
