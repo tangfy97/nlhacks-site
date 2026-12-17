@@ -9,7 +9,7 @@ import { letters as mail } from './letters.js';
 import { enter, moor, reflow, resize, turn } from './motion.js';
 import { canal, house, smallHouse } from './houses.js';
 import { escapeHTML } from './html.js';
-import { markDutch } from './dutch.js';
+import { markBrand, markDutch } from './dutch.js';
 import { gapList, outside, signpostHtml, source, termRows } from './flow-ui.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -32,7 +32,7 @@ dutch.addEventListener('change', () => storage.set('nlhacks-dutch', dutch.checke
 const state = { saved: storage.readSet('nlhacks-saved', guideById) };
 const t = (key, values) => translate(language, key, values);
 // Visible English copy, with any Dutch words marked. Attributes use escapeHTML.
-const copy = value => markDutch(escapeHTML(value));
+const copy = value => markBrand(markDutch(escapeHTML(value)));
 const arrow = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
 const bookmark = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4Z"/></svg>';
 const search = $('#search');

@@ -12,7 +12,7 @@ These rules are decided. Follow them for any change to the interface, and update
 
 ## Colour
 
-All colours are variables at the top of `assets/css/styles.css`. Never write a colour value anywhere else in the CSS, apart from the dialog backdrop. The paint of the houses and the barge lives with the drawing in `assets/js/houses.js`.
+All colours are variables at the top of `assets/css/styles.css`, each written once as `light-dark(light, dark)`. Never write a colour value anywhere else in the CSS, apart from the dialog backdrop. The paint of the houses and the barge lives with the drawing in `assets/js/houses.js`.
 
 | Variable | Light | Dark | Use |
 |---|---|---|---|
@@ -45,13 +45,14 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 - Text links are blue, not orange.
 - Text needs 7:1 against its background. Control borders need 3:1.
 - Never show state by colour alone. Pair it with a tick, a radio mark, weight or text.
-- Dark mode follows the system setting. Every new colour needs both values.
+- Light and dark follow the system until someone picks one with the half-filled circle in the header. The choice stays in the browser; picking what the system shows clears it. `assets/theme.js` runs in the head, so the page never flashes the other colours, and the button only appears where it runs. Every new colour needs both values.
 
 ## Type
 
 - Headings: **Source Serif 4**, weight 600, tracking -0.012em (`--book`, `--title-weight`, `--title-track`).
 - Everything else: **Source Sans 3**, 400 for text and 600 for labels and buttons (`--font`).
-- The wordmark alone uses `--brand` in bold italic, with an orange full stop.
+- The wordmark uses `--brand` in bold italic, with an orange full stop and a small ™ after it. The ™ stands only there.
+- Our name, *nlhacks*, is always set like the logo: `--brand`, bold italic, tight, never translated (`.brand`, `translate="no"`). `text()` and `copy()` do this for copy; write it by hand in static HTML. In running text it has no full stop, so it never looks like the end of a sentence; the footer link keeps the orange one. Browser tab titles and link previews cannot be styled and stay plain.
 - The base size is 17px (`html { font-size: 106.25% }`) because Source Sans runs small. Use `rem`. Nothing renders below 15px.
 - Body line height is 1.65. Headings are between 1.04 and 1.35. Never tighten tracking further to look bolder.
 - Use tabular figures for counts, amounts and dates.
@@ -61,7 +62,7 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 ## Dutch words
 
 - Every Dutch word is in italics: terms, names of organisations and abbreviations, such as *hypotheek*, *Belastingdienst* and *VvE*.
-- Nothing else is in italics, except the wordmark.
+- Nothing else is in italics, except the wordmark and our name.
 - Mark Dutch with `lang="nl"` and `translate="no"`. The stylesheet makes `[lang=nl]` italic; never style italics by hand.
 - For Dutch inside English copy, add the word to `assets/js/dutch.js`. Render visible copy through `text()` in `flow-ui.js` or `copy()` in `app.js`, which mark it. Use plain `escapeHTML()` only for attributes.
 - Give the English meaning the first time: “*taxatie* (valuation)”.
@@ -87,8 +88,8 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 - **Chip** (`.chip`): a small option with its checkbox, for choosing from a short set. Selected means an orange border, `--lead` background, heavier text and a tick. Senders of letters allow one choice and need no mark; their heavier text and the answer below show which one is open.
 - **Task row** (`.task`): a checkbox and an expandable title. One task is open at a time. The body holds what to do, what to prepare, official links, then one guide. The title has its date beside it, or below it on phones. The first official link is the orange button of the open task.
 - **Next tasks** (`.gap-list`): on the homepage, the task and, at the end of the row, its deadline. On phones that moves under the task.
-- **Signpost guide** (every guide): two or three sentences on what it is and whether it applies, rows of official links, then at most four warnings under “Watch out”. The first official link shows on the first screen of a phone. At most 130 words besides the links and tables.
-- **Table of figures**: after the warnings, a heading that names the year, at most six rows, then one muted line “Source:” with the official page of every figure. Tabular figures. Never a figure without its year and source.
+- **Signpost guide** (every guide): two or three sentences on what it is and whether it applies, set a little larger as the way in, rows of official links, then at most four warnings under “Watch out”. The first official link shows on the first screen of a phone. At most 130 words besides the links and tables.
+- **Table of figures**: after the warnings, a heading that names the year, at most six rows, then one muted line “Source:” with the official page of every figure or limit in it. Tabular figures. Short amounts line up at the end of the row; answers in words start at the left. Never a figure without its year and source.
 - **Company links** look like official links, with the company as the source. They sit in their own group, alphabetically, and say only what the company's own page states. Our own app, MaskCopy, uses the same row and says it is ours.
 - **Official link row** (`.official-links`): a label that names the visitor’s question, then the organisation and ↗, with “in Dutch” if the page is. Group the rows once there are more than five.
 - **Guide panel** (`#buy-topic`): shows a signpost guide about buying a home, then its Dutch words and the other guides of that stage. It slides in from the right over the current page. Closing returns to the same place and focus.
@@ -100,7 +101,7 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 
 **Titles of inner pages** stand in the same sky as the homepage, above the same kerb. Text there is `--ink`. Pages of a topic show its house, lit, at the end of the title. It is decoration and has no link. Moving here, Buying a home and search have no title there, because the sentence, the list or the results are what people came for. They keep the sky in the header with the kerb right below it.
 
-**Own page of a guide** (`/guide/<name>/`) looks the same as the guide in the app and works without JavaScript. Only Save needs a script (`assets/save.js`), so the button appears once that runs. On phones its header keeps only Guides and search.
+**Own page of a guide** (`/guide/<name>/`) looks the same as the guide in the app and works without JavaScript. Only Save and the light or dark switch need a script (`assets/save.js`, `assets/theme.js`), so their buttons appear once that runs. On phones its header keeps only Guides, search and the switch.
 
 **All guides** stands by topic: the small house with its name, then plain links in two columns, one on phones.
 

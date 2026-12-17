@@ -167,7 +167,7 @@ body:has(#buy-topic[open]) { overflow:hidden; }
 #buy-topic .guide-checked { color:var(--muted); font-size:.9375rem; }
 
 #guide-body { overflow-wrap:anywhere; }
-.guide-intro { margin-bottom:26px; }
+.guide-intro { margin-bottom:26px; font-size:1.125rem; line-height:1.6; }
 #guide-body h2 { margin-bottom:10px; }
 .official-links li { border-top:1px solid var(--line); }
 .official-links li:last-child { border-bottom:1px solid var(--line); }
@@ -182,6 +182,7 @@ body:has(#buy-topic[open]) { overflow:hidden; }
 #guide-body :is(th,td):first-child { padding-inline-start:0; }
 #guide-body tbody th { font-weight:400; }
 #guide-body table { overflow-wrap:break-word; }
+/* Short amounts only (flow-ui.js), so one line always fits. */
 #guide-body .figures :is(th,td):last-child { white-space:nowrap; text-align:end; }
 .table-source { margin-top:10px; color:var(--muted); font-size:.9375rem; line-height:1.5; }
 .table-source a { color:var(--link); }

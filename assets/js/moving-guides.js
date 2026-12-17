@@ -78,7 +78,11 @@ export const guideText = {
       'An agent may not ask for your BSN, so black it out on copies of your ID. Ask whether you can register at the address before you sign.',
       'An agent who works for the landlord cannot charge you. Nor can a landlord ask for key money or contract costs.',
       'Never pay before you, or someone you trust, has seen the home. Stop if you must pay at once to a foreign account.',
-    ]),
+    ],
+    {title: `Social housing in ${year.socialSingle}`, head: ['Household', 'Income per year, at most'], source: ['changes'], rows: [
+      ['One person', figure.socialSingle],
+      ['Two or more people', figure.socialMore],
+    ]}),
 
   'rental-contract': guide(
     'A contract normally has no end date, and most homes have a maximum rent based on points. Your landlord has to give you the points list.',
@@ -90,7 +94,12 @@ export const guideText = {
       `A deposit can be at most ${limit.deposit}, without extras.`,
       'Take dated photos of every room when you get the keys.',
       'Keep paying your rent while a case is running.',
-    ]),
+    ],
+    {title: `Highest rent increase from 1 July ${year.riseFree}`, head: ['Kind of home', 'Increase, at most'], source: ['changes'], rows: [
+      ['Social housing', figure.riseSocial],
+      ['Mid-rent (middenhuur)', figure.riseMiddle],
+      ['Free sector (vrije sector)', figure.riseFree],
+    ]}),
 
   'moving-address': guide(
     'Tell the municipality you are moving to. It informs your old one. Tell your bank, employer and insurer yourself.',
@@ -154,7 +163,13 @@ export const guideText = {
       'You may have to file even without a letter. Filing can also get you money back.',
       'Report income and savings from abroad too. That does not always mean you pay twice.',
       'Keep the date you moved, your yearly income statements and your balances on 1 January.',
-    ]),
+    ],
+    {title: `Tax in ${year.generalCredit}`, head: ['What', 'Amount'], source: ['taxRates'], rows: [
+      ['General tax credit, at most', figure.generalCredit],
+      ['Tax credit for working, at most', figure.labourCredit],
+      ['Savings and investments without tax, per person', figure.savingsFree],
+      ['With a tax partner', figure.savingsCouple],
+    ]}),
 
   '30-percent': guide(
     'Your employer can pay part of your salary tax-free if you were recruited from abroad. It used to be called the 30% ruling. You apply together, and your employer decides whether to offer it.',

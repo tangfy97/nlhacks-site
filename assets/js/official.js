@@ -455,6 +455,13 @@ export const links = {
   easyswitch: ['EasySwitch', 'Compare energy contracts', 'https://www.easyswitch.nl/energie-vergelijken/', 'nl'],
   gaslicht: ['Gaslicht.com', 'Compare energy contracts', 'https://www.gaslicht.com/', 'nl'],
   // Our own app. Say so wherever it appears.
+  changes: ['Rijksoverheid', 'What changes on 1 January', rijk + 'themas/overheid-en-democratie/veranderingen-per-1-januari/veranderingen-vanaf-1-januari', 'nl'],
+  wwAmount: ['Rijksoverheid', 'How much unemployment benefit you get', rijk + 'themas/werk/ww-uitkering/vraag-en-antwoord/ww-uitkering/hoe-kan-ik-de-hoogte-van-mijn-ww-uitkering-berekenen', 'nl'],
+  transitionSize: ['Rijksoverheid', 'How much the transition payment is', rijk + 'themas/werk/ontslag/vraag-en-antwoord/ontslag/hoe-hoog-is-de-transitievergoeding-als-ik-word-ontslagen', 'nl'],
+  sickPayRule: ['Rijksoverheid', 'How much pay you keep when you are ill', rijk + 'themas/werk/ziekteverzuim-van-het-werk/vraag-en-antwoord/ziekteverzuim-van-het-werk/hoeveel-loon-krijg-ik-doorbetaald-als-ik-ziek-ben', 'nl'],
+  birthLeave: ['Rijksoverheid', 'Birth leave for the partner', rijk + 'themas/familie-zorg-en-gezondheid/zwangerschap-en-geboorte/geboorteverlof', 'nl'],
+  offPeak: ['NS', 'Off-peak hours', 'https://www.ns.nl/reizen/hoe-reis-je-met-de-trein/daluren', 'nl'],
+  changeMind: ['ACM ConsuWijzer', 'Changing your mind after you buy', acm + 'aankoop-dienst-annuleren/bedenktijd', 'nl'],
   maskcopy: ['MaskCopy', 'Our free iPhone app: hide your BSN and document numbers on a copy', 'https://apps.apple.com/nl/app/maskcopy-safe-document-copies/id6832059753'],
 
   compareTips: ['ACM ConsuWijzer', 'Comparison sites do not show every insurer', acm + 'vergelijken-en-overstappen/zorg-en-zorgverzekeringen/zorgverzekeringen-vergelijken-tips', 'nl'],
@@ -548,6 +555,17 @@ export const limits = {
   newBy: ['1 February', 'switchInsurer', 'until 1 february to take out a new one'],
   phoneNotice: ['1 month', 'simCancel', 'opzegtermijn van 1 maand'],
   energyNotice: ['1 month', 'energyQuit', 'is maximaal 1 maand'],
+  refund: ['14 days', 'changeMind', 'binnen 14 dagen nadat u het contract ongedaan maakt'],
+  wwFirst: ['75%', 'wwAmount', '75% van dat ww-maandloon'],
+  wwFirstMonths: ['2 months', 'wwAmount', 'in de eerste 2 maanden'],
+  wwLater: ['70%', 'wwAmount', '70%'],
+  transitionRate: ['a third of a month’s salary', 'transitionSize', '1/3 maandsalaris per heel dienstjaar'],
+  sickPay: ['70%', 'sickPayRule', 'minstens 70% van uw loon'],
+  birthLeave: ['4 weeks', 'birthLeave', '4 weken'],
+  extraLeave: ['6 months', 'birthLeave', '6 maanden'],
+  extraLeavePay: ['70%', 'birthLeave', '70%'],
+  offPeakDay: ['9:00 to 16:00', 'offPeak', 'van 9.00 tot 16.00 uur'],
+  offPeakEvening: ['18:30', 'offPeak', 'van 18.30 tot 6.30 uur'],
 };
 export const limit = Object.fromEntries(Object.entries(limits).map(([key, [text]]) => [key, text]));
 
@@ -575,6 +593,21 @@ export const figures = {
   deductible: ['€400', 'deductible', 'vanaf 2027 is dat € 400', 2027],
   allowanceSingle: ['€43,017', 'healthAllowance', '43.017', 2027],
   allowanceCouple: ['€54,290', 'healthAllowance', '54.290', 2027],
+  savingsFree: ['€60,280', 'taxRates', '60.280', 2027],
+  savingsCouple: ['€120,560', 'taxRates', '120.560', 2027],
+  generalCredit: ['€3,164', 'taxRates', '3.164', 2027],
+  labourCredit: ['€5,791', 'taxRates', '5.791', 2027],
+  transitionMax: ['€106,000', 'transitionSize', '106.000', 2027],
+  socialSingle: ['€53,305', 'changes', '53.305', 2027],
+  socialMore: ['€58,863', 'changes', '58.863', 2027],
+  riseSocial: ['3.7%', 'changes', '3,7%', 2027],
+  riseMiddle: ['5.2%', 'changes', '5,2%', 2027],
+  riseFree: ['4.1%', 'changes', '4,1%', 2027],
+  grantHome: ['€134.45', 'changes', '134,45', 2027],
+  grantAway: ['€335.10', 'changes', '335,10', 2027],
+  grantHomeMbo: ['€110.76', 'changes', '110,76', 2027],
+  grantAwayMbo: ['€361.44', 'changes', '361,44', 2027],
+  grantExtra: ['€507.10', 'changes', '507,10', 2027],
 };
 export const figure = Object.fromEntries(Object.entries(figures).map(([key, [text]]) => [key, text]));
 export const year = Object.fromEntries(Object.entries(figures).map(([key, [, , , when]]) => [key, when]));

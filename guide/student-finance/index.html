@@ -19,12 +19,13 @@
   <link rel="preload" href="/assets/fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/styles.css">
   <link rel="stylesheet" href="/assets/css/buying.css">
+  <script src="/assets/theme.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="masthead container">
-      <a class="wordmark" href="/" aria-label="nlhacks home">nlhacks<span aria-hidden="true">.</span></a>
+      <a class="wordmark" href="/" translate="no">nlhacks<span aria-hidden="true">.</span><sup aria-hidden="true">™</sup><span class="sr-only"> home</span></a>
       <nav class="utility-nav" id="main-nav" aria-label="Main navigation">
         <a href="/guide/" aria-current="page">Guides<span class="mark"></span></a>
         <a href="/#glossary">Dutch A–Z</a>
@@ -32,6 +33,7 @@
         <a href="/#topic/mortgage">Buying a home</a>
       </nav>
       <a class="search-link" href="/#search" aria-label="Search terms and guides"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></a>
+      <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg></button>
     </div>
   </header>
   <main class="site-main" id="main" tabindex="-1" data-page-kind="article">
@@ -49,7 +51,9 @@
       <div id="guide-body"><p class="guide-intro">This is a grant, a loan and free travel for students. You do not always have to be Dutch. EU students can qualify if they also work here, and some permits count too.</p>
     <section><h2>Check and apply</h2><ul class="official-links"><li><a href="https://duo.nl/particulier/student-finance/eligibility.jsp" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Who can get it</span> <small><i lang="nl" translate="no">DUO</i> ↗</small></a></li><li><a href="https://duo.nl/particulier/student-finance/apply.jsp" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Apply</span> <small><i lang="nl" translate="no">DUO</i> ↗</small></a></li><li><a href="https://duo.nl/particulier/student-travel-product/index.jsp" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Travel product for students</span> <small><i lang="nl" translate="no">DUO</i> ↗</small></a></li><li><a href="https://duo.nl/particulier/student-finance/gift-or-repayment.jsp" hreflang="en" target="_blank" rel="noopener noreferrer"><span>What you pay back</span> <small><i lang="nl" translate="no">DUO</i> ↗</small></a></li></ul></section>
     <section class="watch-list"><h2>Watch out</h2><ul><li>It does not start by itself. You can still get money for earlier months of the same school year, but not free travel.</li><li>If you qualify through work, keep your payslips. <i lang="nl" translate="no">DUO</i> checks your hours afterwards.</li><li>Cancel your travel product when you stop. You pay for every half month too long.</li><li>Part of it can become a gift if you finish in time. The rest you pay back.</li></ul></section>
-    </div>
+    <section><h2>Basic grant per month in 2027</h2><table class="figures" aria-label="Basic grant per month in 2027"><thead><tr><th scope="col">Who</th><th scope="col">Amount</th></tr></thead>
+    <tbody><tr><th scope="row">Higher education, with parents</th><td>€134.45</td></tr><tr><th scope="row">Higher education, away</th><td>€335.10</td></tr><tr><th scope="row">Vocational school (<i lang="nl" translate="no">MBO</i>), with parents</th><td>€110.76</td></tr><tr><th scope="row">Vocational school (<i lang="nl" translate="no">MBO</i>), away</th><td>€361.44</td></tr><tr><th scope="row">Supplementary grant, higher education, at most</th><td>€507.10</td></tr></tbody></table>
+    <p class="table-source">Source: <a href="https://www.rijksoverheid.nl/themas/overheid-en-democratie/veranderingen-per-1-januari/veranderingen-vanaf-1-januari" hreflang="nl" target="_blank" rel="noopener noreferrer">What changes on 1 January <small><i lang="nl" translate="no">Rijksoverheid</i>, in Dutch ↗</small></a></p></section></div>
       <div class="article-layout">
         <section class="article-terms"><h2>Dutch terms</h2><div id="guide-terms"><a class="term-row" href="/#term/studiefinanciering"><span lang="nl" translate="no">Studiefinanciering</span><span>Student finance</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a><a class="term-row" href="/#term/basisbeurs"><span lang="nl" translate="no">Basisbeurs</span><span>Basic grant</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a><a class="term-row" href="/#term/collegegeld"><span lang="nl" translate="no">Collegegeld</span><span>Tuition fee</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a><a class="term-row" href="/#term/studentenreisproduct"><span lang="nl" translate="no">Studentenreisproduct</span><span>Free travel for students</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></div></section>
         <aside class="related-guides"><h2>Related guides</h2><ul id="related-list"><li><a href="/guide/bank-account/">Opening a bank account</a></li><li><a href="/guide/payments/">Everyday payments</a></li><li><a href="/guide/budget/">Living costs</a></li><li><a href="/guide/shopping/">Returns and refunds</a></li><li><a href="/guide/debts/">Trouble paying bills</a></li></ul></aside>
@@ -57,7 +61,7 @@
     </article>
     </div>
   </main>
-  <footer class="site-footer"><div class="footer-inner container"><a href="/">nlhacks</a><a href="/#glossary">Dutch A–Z</a><a href="/guide/">Guides</a><a href="/#about">About</a><span class="copyright">© nlhacks</span></div></footer>
+  <footer class="site-footer"><div class="footer-inner container"><a class="brand" href="/" translate="no">nlhacks<span aria-hidden="true">.</span></a><a href="/#glossary">Dutch A–Z</a><a href="/guide/">Guides</a><a href="/#about">About</a><span class="copyright">© <span class="brand" translate="no">nlhacks</span></span></div></footer>
   <script src="/assets/save.js"></script>
 </body>
 </html>

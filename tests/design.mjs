@@ -7,9 +7,12 @@ import { files } from '../scripts/pages.mjs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const styles = read('assets/css/styles.css');
 const buying = read('assets/css/buying.css');
-const [light, dark] = [...styles.matchAll(/:root \{([^}]*)\}/g)].map(([, block]) =>
-  Object.fromEntries([...block.matchAll(/--([\w-]+): (#[0-9a-f]{6});/g)].map(([, name, value]) => [name, value])));
-const themes = {light, dark:{...light, ...dark}};
+// Each colour is one value, or light-dark(light, dark).
+const block = /:root \{([^}]*)\}/.exec(styles)[1];
+const pairs = [...block.matchAll(/--([\w-]+): (?:light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)|(#[0-9a-f]{6}));/g)]
+  .map(([, name, light, dark, both]) => [name, light ?? both, dark ?? both]);
+const themes = {light:Object.fromEntries(pairs.map(([name, light]) => [name, light])), dark:Object.fromEntries(pairs.map(([name, , dark]) => [name, dark]))};
+const {light} = themes;
 
 const luminance = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
   .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
@@ -34,7 +37,7 @@ test('text and controls keep their contrast in light and dark', () => {
 });
 
 test('colours live in the variables, and DESIGN.md lists the same values', () => {
-  const rest = styles.replace(/:root \{[^}]*\}/g, '') + buying.replace(/#buy-topic::backdrop[^}]*\}/, '');
+  const rest = styles.replace(/:root \{[^}]*\}/, '') + buying.replace(/#buy-topic::backdrop[^}]*\}/, '');
   assert.deepEqual(rest.match(/(?<=[:\s,(])#[0-9a-f]{3,8}\b(?=[\s;,)])/gi) ?? [], []);
   const design = read('DESIGN.md');
   for (const name of Object.keys(light))
@@ -67,4 +70,16 @@ test('nothing moves unless the visitor allows it', () => {
   const css = styles + buying;
   const outside = css.replace(/@media\s?\(prefers-reduced-motion:no-preference\) \{[\s\S]*?\n\}/g, '');
   assert.doesNotMatch(outside, /\b(transition|animation)(-[a-z]+)?:|transition:\s?all/);
+});
+
+test('our name is set like the logo wherever it shows on a page', async () => {
+  const { text } = await import('../assets/js/flow-ui.js');
+  assert.equal(text('About nlhacks'), 'About <span class="brand" translate="no">nlhacks</span>');
+  assert.equal(text('nlhacks.loc.cc'), 'nlhacks.loc.cc');
+  for (const file of ['index.html', ...[...files.keys()].filter(file => file.endsWith('.html'))]) {
+    const body = read(file).split('<body>')[1].replace(/<[^>]*>/g, tag => tag.replace(/nlhacks/g, ''));
+    const plain = body.replace(/<(span|a) class="(brand|wordmark)"[^>]*>nlhacks/g, '').match(/nlhacks/g);
+    assert.equal(plain, null, `${file}: write nlhacks as <span class="brand" translate="no">`);
+  }
+  assert.match(read('index.html'), /class="wordmark"[^>]*>nlhacks<span aria-hidden="true">\.<\/span><sup aria-hidden="true">™<\/sup><span class="sr-only"> home<\/span>/);
 });

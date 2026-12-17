@@ -12,6 +12,7 @@ const pages = {
   'guide with tables of figures': 'guide/pay',
   'guide with companies': 'guide/bank-account',
   'own page with figures': '/guide/residence-permit/',
+  'own page with a table of grants': '/guide/student-finance/',
   'guide about life here': 'guide/losing-your-job',
   'guide with phone numbers': 'guide/emergency',
   'topic list': 'topic/help',
@@ -90,6 +91,25 @@ for (const hash of ['home', 'buying/step/2', 'first-steps/arrival', 'guide/bsn',
     expect(await page.evaluate(() => window.shift)).toBeLessThan(0.1);
   });
 }
+
+test('light or dark can be chosen, and the choice stays on every page', async ({ page }) => {
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await page.goto('/guide/renting/');
+  const button = page.getByRole('button', { name: 'Dark mode' });
+  const dark = await button.getAttribute('aria-pressed') === 'true';
+  const before = await background();
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', String(!dark));
+  const chosen = await background();
+  expect(chosen).not.toBe(before);
+  await page.goto('/#guide/renting');
+  await expect(page.getByRole('button', { name: 'Dark mode' })).toHaveAttribute('aria-pressed', String(!dark));
+  expect(await background()).toBe(chosen);
+  // Choosing what the system shows clears the choice.
+  await page.getByRole('button', { name: 'Dark mode' }).click();
+  expect(await page.evaluate(() => localStorage.getItem('nlhacks-theme'))).toBeNull();
+  expect(await background()).toBe(before);
+});
 
 test('an unknown address says so and offers a way on', async ({ page }) => {
   await page.goto('/#guide/does-not-exist');

@@ -226,7 +226,7 @@ test('every official link and limit is used, and every limit names its source', 
   const source = ['moving-guides.js', 'life-guides.js', 'moving-tasks.js', 'letters.js', 'passports.js', 'buying-steps.js', 'buying-guides.js'].map(file => readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8')).join();
   for (const [key, [provider, label, url]] of Object.entries(links)) {
     assert(provider && label && url.startsWith('https://'), key);
-    assert(used.has(url) || Object.values(limits).some(limit => limit[1] === key), `${key} is not used`);
+    assert(used.has(url) || [...Object.values(limits), ...Object.values(figures)].some(item => item[1] === key), `${key} is not used`);
     // A yearly figure's own page may carry the year. It is replaced every 1 December.
     if (!Object.values(figures).some(item => item[1] === key)) assert.doesNotMatch(label + url, /20(2[4-9]|3\d)/, `${key} goes out of date. Find the page that is kept up to date.`);
   }
@@ -248,7 +248,10 @@ test('a table of figures names its year and shows its source', () => {
   assert.match(html, /Income tax in 20\d\d/);
   assert.match(html, /<p class="table-source">Source: <a href="https:\/\/www\.belastingdienst\.nl\//);
   for (const table of Object.values(allText).flatMap(guide => guide.tables))
-    if (table.rows.some(row => /€|%/.test(row.join()))) assert(/20\d\d/.test(table.title) && table.source.length, table.title);
+    if (table.rows.some(row => Object.values(figures).some(([text]) => row.join().includes(text)))) assert(/20\d\d/.test(table.title) && table.source.length, table.title);
+  // A table with a limit in it shows where that limit comes from.
+  for (const table of Object.values(allText).flatMap(guide => guide.tables))
+    if (table.rows.some(row => /%/.test(row.join()))) assert(table.source.length, table.title);
 });
 
 test('companies are listed by name, alphabetically, and never in a task', () => {

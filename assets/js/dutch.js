@@ -14,7 +14,7 @@ export const dutchWords = [
   // Words for life after the move
   'ACM ConsuWijzer', 'Afvalwijzer', 'Denk vooruit', 'Discriminatie.nl', 'Geldfit', 'Het Begint met Taal', 'Oefenen.nl', 'Staatsexamens Nt2', 'Taalhuis', 'VluchtelingenWerk', 'Kiesraad', 'Mijnpensioenoverzicht', 'Scholen op de kaart', 'Slachtofferhulp', 'Veilig Thuis', 'Verloren of Gevonden',
   'AOW', 'APK', 'BSO', 'CBR', 'CJIB', 'GGZ', 'IDW', 'KVK', 'aangifte', 'bedrijfsarts', 'cao', 'deurwaarder', 'gastouder', 'grofvuil', 'kinderdagverblijf', 'melding', 'milieustraat',
-  'proeftijd', 'statiegeld', 'vakantiegeld', 'verzekeringsbericht', 'vaststellingsovereenkomst', 'zzp’er',
+  'daluren', 'middenhuur', 'MBO', 'vrije sector', 'proeftijd', 'statiegeld', 'vakantiegeld', 'verzekeringsbericht', 'vaststellingsovereenkomst', 'zzp’er',
   // Words for buying a home
   '30%-regeling', 'aankoopmakelaar', 'annuïteitenhypotheek', 'bankgarantie', 'bedenktijd', 'bijleenregeling', 'bouwkundige keuring', 'bouwrente',
   'canon', 'energielabel', 'erfpacht', 'financieringsvoorbehoud', 'gemeente', 'hypotheek', 'hypotheekadviseur', 'hypotheekakte', 'inboedelverzekering',
@@ -27,6 +27,9 @@ const escape = word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const forms = dutchWords.flatMap(word => /^[a-z]/.test(word) ? [word, word[0].toUpperCase() + word.slice(1)] : [word]);
 forms.push('Vereniging van Eigenaars');
 const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])(${forms.sort((a, b) => b.length - a.length).map(escape).join('|')})(?![\\p{L}\\p{N}])`, 'gu');
+
+/** Sets our name the way the logo writes it, in text that is already safe to use as HTML. */
+export const markBrand = html => html.replace(/(^|[^\p{L}\p{N}>-])nlhacks(?![\p{L}\p{N}.-])/gu, '$1<span class="brand" translate="no">nlhacks</span>');
 
 /** Marks Dutch words in text that is already safe to use as HTML. */
 export const markDutch = html => html.replace(pattern, '$1<i lang="nl" translate="no">$2</i>');

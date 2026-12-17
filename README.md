@@ -18,7 +18,7 @@ An English-language directory for living in the Netherlands. A guide without tex
 - `guide/`, `404.html`, `robots.txt` and `sitemap.xml` are written by `node scripts/pages.mjs`. Search engines and link previews cannot see what follows a # in an address, so each guide also has its own page. Never edit these files by hand. Run the script after changing a guide, a term or the shared header; a test fails if you forget. `assets/js/pages.js` holds the address of each guide: do not change one that is live.
 - `scripts/share-image.mjs` draws the picture for shared links.
 - `assets/js/i18n.js` holds shared English interface strings. For future localization, translate the English fields and preserve Dutch names, acronyms, IDs and interpolation tokens. No translation engine is connected.
-- `assets/js/app.js` handles search, rendering, browser history and local storage. Saved guides, progress, answers and the Dutch display preference stay on the device.
+- `assets/js/app.js` handles search, rendering, browser history and local storage. Saved guides, progress, answers and the Dutch display preference stay on the device. `assets/theme.js` keeps the choice of light or dark, also on the device; it is a plain script in the head of every page, so the colours are right before anything is drawn.
 - Typography pairs [Source Serif 4](https://github.com/adobe-fonts/source-serif) headings with [Source Sans 3](https://github.com/adobe-fonts/source-sans) text, both self-hosted. The files are the Latin variable fonts served by Google Fonts. `assets/js/houses.js` draws the canal houses and the barge.
 
 ## Routes

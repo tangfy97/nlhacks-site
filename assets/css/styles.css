@@ -7,29 +7,30 @@
 @font-face { font-family: "Serif stand-in"; src: local("Georgia"), local("Noto Serif"); size-adjust: 80%; ascent-override: 130%; descent-override: 42.5%; line-gap-override: 0%; }
 
 :root {
+  /* Each colour has its light and its dark value. The system chooses, unless someone picked one (theme.js). */
   color-scheme: light dark;
-  --page: #fbfcfd;
-  --hover: #edf1f6;
-  --ink: #22324a;
-  --muted: #3e4e64;
-  --line: #d0d9e3;
-  --control: #74849a;
-  --link: #1f4577;
+  --page: light-dark(#fbfcfd, #151d29);
+  --hover: light-dark(#edf1f6, #212c3b);
+  --ink: light-dark(#22324a, #dfe6ef);
+  --muted: light-dark(#3e4e64, #b0bccb);
+  --line: light-dark(#d0d9e3, #374559);
+  --control: light-dark(#74849a, #8494aa);
+  --link: light-dark(#1f4577, #a9c8f2);
 
   /* Orange is for the next action and the current place. Fills carry dark text. */
-  --accent: #b34700;
-  --fill: #ff9138;
+  --accent: light-dark(#b34700, #ffb27a);
+  --fill: light-dark(#ff9138, #f79a52);
   --on-fill: #241a12;
-  --lead: #ffedde;
+  --lead: light-dark(#ffedde, #33291f);
 
   /* The canal on the homepage. Text on the water uses the --water colours. */
-  --sky: #d5e6f3;
-  --street: #8496ab;
-  --window: #43597a;
+  --sky: light-dark(#d5e6f3, #1d2c42);
+  --street: light-dark(#8496ab, #5d708a);
+  --window: light-dark(#43597a, #33465f);
   --lit: #ffcf7d;
   --sign: #f7f9fb;
-  --water: #1b3450;
-  --water-hover: #2a4868;
+  --water: light-dark(#1b3450, #10263c);
+  --water-hover: light-dark(#2a4868, #1e3a56);
   --water-ink: #f3f7fb;
   --water-muted: #cbd8e6;
   --water-line: #48637f;
@@ -47,25 +48,8 @@
   --content-width: 1160px;
   font-family: var(--font);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #151d29;
-    --hover: #212c3b;
-    --ink: #dfe6ef;
-    --muted: #b0bccb;
-    --line: #374559;
-    --control: #8494aa;
-    --link: #a9c8f2;
-    --accent: #ffb27a;
-    --fill: #f79a52;
-    --lead: #33291f;
-    --sky: #1d2c42;
-    --street: #5d708a;
-    --window: #33465f;
-    --water: #10263c;
-    --water-hover: #1e3a56;
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 *, *::before, *::after { box-sizing: border-box; }
 /* Source Sans runs small, so the base size is 17px. */
 html { font-size: 106.25%; scroll-padding-block-start: 24px; }
@@ -94,7 +78,11 @@ button, a { touch-action: manipulation; }
 
 /* Masthead */
 .wordmark { color:var(--ink); text-decoration:none; font:bold italic 2.45rem/1 var(--brand); letter-spacing:-.07em; }
-.wordmark span { color:var(--fill); }
+.wordmark span, a.brand span { color:var(--fill); }
+/* The ™ claims the name as ours. It stands once, beside the logo. */
+.wordmark sup { margin-inline-start:.12em; font:400 normal .3em/1 var(--font); letter-spacing:0; color:var(--muted); vertical-align:1.9em; }
+/* Our name in text and in the footer: the logo's letters at the size around it. */
+.brand { font-family:var(--brand); font-weight:700; font-style:italic; letter-spacing:-.04em; white-space:nowrap; }
 .masthead { display:flex; align-items:center; gap:20px; min-height:80px; }
 .utility-nav { display: flex; align-items: center; gap: 28px; margin-inline-start: auto; }
 .utility-nav a { display: flex; align-items: center; min-height: 44px; gap: 5px; color: var(--muted); text-decoration: none; }
@@ -266,6 +254,7 @@ progress::-moz-progress-bar { background: var(--accent); }
 .footer-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; padding-block: 18px; font-size: .9375rem; color: var(--muted); }
 .footer-inner > a { display: flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 600; text-decoration: none; }
 .copyright { margin-inline-start: auto; }
+.footer-inner > a.brand { font-weight:700; font-size:1.0625rem; }
 
 .guide-link { color:var(--ink); min-width:0; }
 .guide-entry { flex:1 1 270px; }
@@ -279,6 +268,8 @@ progress::-moz-progress-bar { background: var(--accent); }
   .text-button:hover, .related-guides a:hover { color:var(--ink); }
 }
 @media (prefers-reduced-motion:no-preference) {
+  /* Colours change at once when someone switches between light and dark. */
+  .theme-switching, .theme-switching * { transition:none !important; }
   #dutch::before { transition:transform 300ms var(--ease); }
   #dutch, button, a { transition:background-color .15s ease-out, color .15s ease-out, scale .15s ease-out; }
   button:enabled:active { scale:.96; }
@@ -335,6 +326,11 @@ progress::-moz-progress-bar { background: var(--accent); }
 #term-guides a, #related-list a { display:flex; align-items:center; }
 .search-link { min-height:44px; gap:9px; text-decoration:none; color:var(--ink); }
 .search-link kbd { border:1px solid var(--line); padding:0 6px; border-radius:4px; font-size:.9375rem; }
+/* Light or dark: half a circle, filled. Only where theme.js runs. */
+.theme-toggle { display:none; }
+[data-switch] .theme-toggle { display:flex; align-items:center; justify-content:center; width:44px; min-height:44px; margin-inline-start:-8px; padding:0; border:0; border-radius:var(--radius); background:transparent; color:var(--ink); }
+.theme-toggle path { fill:currentColor; }
+@media (hover:hover) { .theme-toggle:hover { background:var(--wash); } }
 #examples { flex-wrap:wrap; gap:0 18px; margin-top:8px; }
 #examples a { display:flex; align-items:center; min-height:44px; font-size:1.06rem; text-decoration:none; }
 #page-title:focus:not(:focus-visible) { outline:none; }
@@ -401,9 +397,10 @@ progress::-moz-progress-bar { background: var(--accent); }
   .article-layout { display:block; }
 }
 @media (max-width:40.625em) {
-  .masthead { display:grid; grid-template-columns:1fr auto auto; gap:0 16px; }
+  .masthead { display:grid; grid-template-columns:1fr auto auto auto; gap:0 16px; }
   .wordmark, .menu-toggle, .search-link { grid-row:1; min-height:64px; display:flex; align-items:center; }
   .search-link { grid-column:3; justify-content:center; width:36px; }
+  [data-switch] .theme-toggle { grid-row:1; grid-column:4; min-height:64px; width:36px; margin:0; }
   .search-link kbd { display:none; }
 
   .menu-toggle[aria-expanded=false] + nav { display:none; }
@@ -480,7 +477,7 @@ h1 { width:fit-content; }
 @media print {
   body { background:white; color:black; }
   .container { width:100%; }
-  .utility-nav, .menu-toggle, .search-link, #personal, .breadcrumb, .site-footer { display:none; }
+  .utility-nav, .menu-toggle, .search-link, .theme-toggle, #personal, .breadcrumb, .site-footer { display:none !important; }
   .masthead, .wordmark { min-height:44px; }
   .page-heading { padding-top:0; }
 }
@@ -489,7 +486,7 @@ h1 { width:fit-content; }
   .container { width:calc(100% - 24px); }
   .masthead { gap:0 10px; }
   .wordmark { font-size:1.15rem; }
-  .search-link { width:auto; }
+  .search-link, [data-switch] .theme-toggle { width:auto; }
   .menu-toggle[aria-expanded=true] + #main-nav { grid-template-columns:1fr; }
   .breadcrumb { flex-wrap:wrap; }
 }

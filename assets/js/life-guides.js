@@ -181,6 +181,7 @@ export const lifeText = {
       'You do not have to tell your employer what is wrong. Discuss that with the company doctor.',
       'Do not resign or agree to end your contract while you are ill. You can lose your benefit.',
       'Keep to the plan for going back to work. Your employer can stop your pay if you do not.',
+      `In the first year you keep at least ${limit.sickPay} of your pay, and never less than the minimum wage.`,
     ]),
 
   'losing-your-job': guide(
@@ -194,7 +195,13 @@ export const lifeText = {
       `Apply for a benefit at the UWV no later than ${limit.unemployment} after your first day without work.`,
       'There is little time to go to court. Get advice in the first days.',
       `With a work permit, tell the IND within ${limit.permitChange} and ask how long you can look for a new job.`,
-    ]),
+    ],
+    {title: `Your money after a dismissal in ${year.transitionMax}`, head: ['What', 'How much'], source: ['wwAmount', 'transitionSize'], rows: [
+      [`Unemployment benefit, first ${limit.wwFirstMonths}`, `${limit.wwFirst} of your pay`],
+      ['Unemployment benefit after that', `${limit.wwLater} of your pay`],
+      ['Transition payment per year worked', limit.transitionRate],
+      ['Transition payment, at most', `${figure.transitionMax}, or a year’s salary if that is more`],
+    ]}),
 
   'self-employed': guide(
     'A freelancer is called a zzp’er. You register with the KVK (Chamber of Commerce), which passes your details to the tax office. Then you send your own invoices and do your own tax.',
@@ -225,13 +232,17 @@ export const lifeText = {
     'Call a verloskundige (midwife) as soon as you know you are pregnant. You do not need a referral. Midwives look after most pregnancies here, and you can choose to give birth at home or in hospital.',
     [
       ['During pregnancy', 'baby', 'midwife', 'maternity', 'maternityPay'],
-      ['After the birth', 'birth', 'surname', 'partnerLeave', 'parentalLeave', 'childBenefit'],
+      ['After the birth', 'birth', 'surname', 'birthLeave', 'partnerLeave', 'parentalLeave', 'childBenefit'],
     ], [
       'Book kraamzorg (maternity care at home) early in your pregnancy. It fills up.',
       'Not married or registered as partners? The other parent has to recognise the child, ideally before the birth.',
       `Register the birth within ${limit.birth}, where the baby was born.`,
       `Add your baby to a health insurance policy within ${limit.insure}.`,
-    ]),
+    ],
+    {title: 'Leave for the partner', head: ['Leave', 'What you get'], source: ['birthLeave'], rows: [
+      ['Birth leave', `Your weekly hours once, on full pay, in the first ${limit.birthLeave}`],
+      ['Extra birth leave', `Up to 5 times your weekly hours, at ${limit.extraLeavePay} of your pay from the UWV, in the first ${limit.extraLeave}`],
+    ]}),
 
   childcare: guide(
     'Choose between a kinderdagverblijf (day nursery), a gastouder (childminder) and, for children at school, BSO (care before and after school). Put your child on several waiting lists, even during pregnancy.',
@@ -341,20 +352,21 @@ export const lifeText = {
 
   'public-transport': guide(
     'Tap in and out with your bank card, phone or travel card on every train, tram, bus and metro. If you travel often, a subscription can be cheaper.',
-    [['Travel', 'planner', 'ns', 'tapIn', 'ovCard', 'studentTravel']], [
+    [['Travel', 'planner', 'ns', 'offPeak', 'tapIn', 'ovCard', 'studentTravel']], [
       'Forgot to tap out? You pay more. You can ask for the money back online.',
       'Change from one train company to another? Tap out and in again at the right posts.',
       'Everyone needs their own card or phone.',
+      `Check when a discount applies. Off-peak (daluren) on the train is ${limit.offPeakDay} and after ${limit.offPeakEvening} on weekdays, and all weekend.`,
     ]),
 
   // Money
   shopping: guide(
     'You have more rights online than in a shop. Online you can change your mind. In a shop that depends on the store. Either way, the seller has to fix a faulty product, not only the manufacturer.',
     [
-      ['Your rights', 'online', 'cancelBuy', 'faulty', 'flight'],
+      ['Your rights', 'online', 'changeMind', 'cancelBuy', 'faulty', 'flight'],
       ['If the seller refuses', 'consumer', 'legalAdvice'],
     ], [
-      `Cancel an online order within ${limit.withdraw} of getting it, and keep proof.`,
+      `Cancel an online order within ${limit.withdraw} of getting it, and keep proof. The shop then has ${limit.refund} to refund you, delivery included.`,
       'You do not have to accept a voucher instead of your money.',
       'Subscriptions can renew. Note the day you can cancel.',
       'You have fewer rights when you buy from a private person.',
@@ -379,7 +391,14 @@ export const lifeText = {
       'If you qualify through work, keep your payslips. DUO checks your hours afterwards.',
       'Cancel your travel product when you stop. You pay for every half month too long.',
       'Part of it can become a gift if you finish in time. The rest you pay back.',
-    ]),
+    ],
+    {title: `Basic grant per month in ${year.grantHome}`, head: ['Who', 'Amount'], source: ['changes'], rows: [
+      ['Higher education, with parents', figure.grantHome],
+      ['Higher education, away', figure.grantAway],
+      ['Vocational school (MBO), with parents', figure.grantHomeMbo],
+      ['Vocational school (MBO), away', figure.grantAwayMbo],
+      ['Supplementary grant, higher education, at most', figure.grantExtra],
+    ]}),
 
   // Help
   emergency: guide(
@@ -411,6 +430,7 @@ export const lifeText = {
     [
       ['If it happened', 'scam', 'police'],
       ['If it looks wrong', 'fakeMail', 'fraud'],
+      ['Send a copy of your ID', 'maskcopy'],
     ], [
       'Lost money or shared a code? Call your bank at once, then report it to the police.',
       'A bank never asks for your PIN, sends someone to collect your card or tells you to move money to a safe account.',

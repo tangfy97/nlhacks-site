@@ -1,9 +1,9 @@
-import { markDutch } from './dutch.js';
+import { markBrand, markDutch } from './dutch.js';
 import { escapeHTML } from './html.js';
 
 // Shared parts of the lists for moving here and buying a home.
 // Visible copy goes through text(). Attributes use plain escapeHTML().
-export const text = value => markDutch(escapeHTML(value));
+export const text = value => markBrand(markDutch(escapeHTML(value)));
 export const svg = path => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
 export const chevron = svg('<path d="m9 5 7 7-7 7"/>');
 export const back = svg('<path d="m15 5-7 7 7 7"/>');
@@ -46,7 +46,9 @@ const officialLink = item => item.company
 
 // A table of figures ends with the pages that state them.
 function tableHtml({title, head, rows, source: from = []}, h) {
-  return `<section><${h}>${text(title)}</${h}><table ${from.length ? 'class="figures" ' : ''}aria-label="${escapeHTML(title)}"><thead><tr>${head.map(cell => `<th scope="col">${text(cell)}</th>`).join('')}</tr></thead>
+  // Short amounts line up at the end of the row; answers in words read from the start.
+  const amounts = rows.every(row => row.at(-1).length <= 14);
+  return `<section><${h}>${text(title)}</${h}><table ${amounts ? 'class="figures" ' : ''}aria-label="${escapeHTML(title)}"><thead><tr>${head.map(cell => `<th scope="col">${text(cell)}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(([name, ...cells]) => `<tr><th scope="row">${text(name)}</th>${cells.map(cell => `<td>${text(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>
     ${from.length ? `<p class="table-source">Source: ${from.map(item => `<a ${outside(item)}>${text(item.label)} ${source(item)}</a>`).join(' · ')}</p>` : ''}</section>`;
 }

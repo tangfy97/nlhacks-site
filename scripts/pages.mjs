@@ -38,6 +38,7 @@ const head = ({title, description, path}) => `<!doctype html>
   <link rel="preload" href="/assets/fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/styles.css">
   <link rel="stylesheet" href="/assets/css/buying.css">
+  <script src="/assets/theme.js"></script>
 </head>`;
 
 const nav = [['/guide/', 'Guides'], ['/#glossary', 'Dutch A–Z'], ['/#first-steps', 'Moving here'], ['/#topic/mortgage', 'Buying a home']];
@@ -46,11 +47,12 @@ const page = ({title, crumbs = '', topic, body, current, script = '', ...rest}) 
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="masthead container">
-      <a class="wordmark" href="/" aria-label="nlhacks home">nlhacks<span aria-hidden="true">.</span></a>
+      <a class="wordmark" href="/" translate="no">nlhacks<span aria-hidden="true">.</span><sup aria-hidden="true">™</sup><span class="sr-only"> home</span></a>
       <nav class="utility-nav" id="main-nav" aria-label="Main navigation">
         ${nav.map(([href, label]) => `<a href="${href}"${label === current ? ' aria-current="page"' : ''}>${label}${label === current ? '<span class="mark"></span>' : ''}</a>`).join('\n        ')}
       </nav>
       <a class="search-link" href="/#search" aria-label="Search terms and guides"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></a>
+      <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg></button>
     </div>
   </header>
   <main class="site-main" id="main" tabindex="-1" data-page-kind="article">
@@ -63,7 +65,7 @@ const page = ({title, crumbs = '', topic, body, current, script = '', ...rest}) 
 ${body}
     </div>
   </main>
-  <footer class="site-footer"><div class="footer-inner container"><a href="/">nlhacks</a><a href="/#glossary">Dutch A–Z</a><a href="/guide/">Guides</a><a href="/#about">About</a><span class="copyright">© nlhacks</span></div></footer>${script}
+  <footer class="site-footer"><div class="footer-inner container"><a class="brand" href="/" translate="no">nlhacks<span aria-hidden="true">.</span></a><a href="/#glossary">Dutch A–Z</a><a href="/guide/">Guides</a><a href="/#about">About</a><span class="copyright">© <span class="brand" translate="no">nlhacks</span></span></div></footer>${script}
 </body>
 </html>
 `;
