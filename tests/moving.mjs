@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { allTasks, keyTasks, movingStages, questions, screens, stages, validAnswers } from '../assets/js/moving-tasks.js';
+import { readFileSync } from 'node:fs';
+import { limits, links } from '../assets/js/official.js';
 import { gaps, movingRoute, renderCheck, renderPlan } from '../assets/js/moving.js';
 import { guideText } from '../assets/js/moving-guides.js';
 import { guides } from '../assets/js/content.js';
@@ -89,16 +91,44 @@ test('the check asks every question once and ends with what is done', () => {
   assert.match(renderPlan(movingStages({}), {answers: {}, done: new Set(), checked: true}), /Start with the first/);
 });
 
-test('guides for living here are complete and sourced', () => {
+test('guides for living here point to official pages', () => {
   for (const [id, guide] of Object.entries(guideText)) {
     assert(guideIds.has(id), id);
-    assert(guide.reviewedOn && guide.sources.length, id);
-    for (const source of guide.sources) assert(source.name && source.url.startsWith('https://'), id);
-    for (const {title, body, list, table} of guide.sections) {
-      assert(title && body, id);
-      assert(!list || list.length > 1);
-      if (table) assert(table.rows.every(row => row.length === table.head.length), `${id}: ${title}`);
+    assert(guide.reviewedOn && guide.intro && guide.watch.length, id);
+    for (const {title, links} of guide.groups) {
+      assert(title && links.length, id);
+      assert.equal(new Set(links.map(link => link.url)).size, links.length, id);
     }
+    if (guide.table) assert(guide.table.rows.every(row => row.length === guide.table.head.length), id);
   }
   for (const guide of guides.filter(guide => guide.topic !== 'mortgage')) assert(guideText[guide.id], guide.id);
+});
+
+// The site guides people to the right page. It does not copy what is on it.
+test('guides stay short and copy no amounts, rates or years', () => {
+  for (const [id, {intro, watch, table}] of Object.entries(guideText)) {
+    const words = [intro, ...watch, ...(table?.rows.flat() ?? [])].join(' ').split(/\s+/).length;
+    assert(words <= 130, `${id} has ${words} words. Link to the official page instead of explaining it.`);
+    assert(watch.length <= 4, `${id} has more than four warnings`);
+  }
+  for (const file of ['moving-guides.js', 'moving-tasks.js']) {
+    const source = readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8').replaceAll('30% ruling', '');
+    assert.deepEqual(source.match(/€\s?\d[\d.,]*|\d\s?%|\b20\d\d\b/g) ?? [], [], `${file}: link to the official page instead`);
+    assert.deepEqual(source.match(/\b(\d+|one|two|three|four|five|six|eight|twelve) (day|week|month|year)s?\b/gi) ?? [], [], `${file}: put time limits in official.js`);
+  }
+});
+
+test('every official link and limit is used, and every limit names its source', () => {
+  const used = new Set([...Object.values(guideText).flatMap(guide => guide.groups.flatMap(group => group.links)),
+    ...allTasks.flatMap(task => task.links), ...[...everyAnswer()].flatMap(a => movingStages(a).flatMap(s => s.tasks.flatMap(t => t.links)))].map(link => link.url));
+  const source = ['moving-guides.js', 'moving-tasks.js'].map(file => readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8')).join();
+  for (const [key, [provider, label, url]] of Object.entries(links)) {
+    assert(provider && label && url.startsWith('https://'), key);
+    assert(used.has(url) || Object.values(limits).some(limit => limit[1] === key), `${key} is not used`);
+    assert.doesNotMatch(label + url, /20(2[4-9]|3\d)/, `${key} goes out of date. Find the page that is kept up to date.`);
+  }
+  for (const [key, [text, link, proof]] of Object.entries(limits)) {
+    assert(text && links[link] && proof === proof.toLowerCase(), key);
+    assert(source.includes('limit.' + key), `${key} is not used`);
+  }
 });

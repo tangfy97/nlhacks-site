@@ -20,11 +20,11 @@ const resources = {
   employer: ['NHG', 'Download the employer statement', 'https://www.nhg.nl/het-krijgen-van-nhg/werkgeversverklaring-nhg/'],
   prices: ['Kadaster', 'Order local sale prices (paid)', 'https://www.kadaster.nl/producten/woning/koopsominformatie'],
   label: ['Energielabel', 'Look up an energy label', 'https://www.energielabel.nl/woningen/zoek-je-energielabel/'],
-  notary: ['Notaris.nl', 'Find a notary by postcode', 'https://www.notaris.nl/algemeen/zoek-een-notaris'],
+  notary: ['Notaris.nl', 'Find a notary by postcode', 'https://particulieren.notaris.nl/notariszoeker'],
   council: ['Overheid.nl', 'Find your municipality', 'https://organisaties.overheid.nl/Gemeenten'],
   arrival: ['Rijksoverheid', 'Register when moving from abroad', 'https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/immigratie-naar-nederland/wat-moet-ik-regelen-als-ik-in-nederland-kom-wonen'],
   declaration: ['Belastingdienst', 'Get the exemption declaration', 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/themaoverstijgend/programmas_en_formulieren/verklaring-overdrachtsbelasting-startersvrijstelling'],
-  agreement: ['Notaris.nl', 'Check the purchase agreement', 'https://www.notaris.nl/wonen/koopcontract-en-overdracht'],
+  agreement: ['Notaris.nl', 'Check the purchase agreement', 'https://www.notaris.nl/wonen/een-woning-kopen/het-koopcontract/'],
 };
 
 // Official links sit inside the task they help with. A step decides which apply.

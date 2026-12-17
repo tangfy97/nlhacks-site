@@ -106,3 +106,12 @@ test('the check works with the keyboard alone', async ({ page, browserName }) =>
   await expect(heading(page)).toHaveText('Where you are');
   await expect(heading(page)).toBeFocused();
 });
+
+for (const id of ['residence-permit', 'bsn', 'health-insurance', 'civic-integration', 'allowances']) {
+  test(`${id} shows an official link on the first screen`, async ({ page }) => {
+    await page.goto('/#guide/' + id);
+    const link = await page.locator('.official-links a').first().boundingBox();
+    const height = await page.evaluate(() => innerHeight);
+    expect(link.y + link.height).toBeLessThanOrEqual(height);
+  });
+}

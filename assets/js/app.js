@@ -101,7 +101,7 @@ function termRows(items) {
 }
 
 function guideLinks(items) {
-  return items.map(guide => `<li><a href="#guide/${guide.id}">${copy(guide.title[language])}${arrow}</a></li>`).join('');
+  return items.map(guide => `<li><a href="#guide/${guide.id}"><span>${copy(guide.title[language])}</span>${arrow}</a></li>`).join('');
 }
 
 function renderGlossary(route) {
@@ -159,25 +159,22 @@ function updateArticleSave(id) {
   $('#article-save').setAttribute('aria-pressed', String(saved));
 }
 
-const listHtml = items => items ? `<ul>${items.map(item => `<li>${copy(item)}</li>`).join('')}</ul>` : '';
+const officialLink = ({ provider, label, url }) =>
+  `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer"><span>${copy(label)}</span> <small>${copy(provider)} ↗</small></a></li>`;
 
-function tableHtml({ title, table }) {
-  if (!table) return '';
-  return `<table aria-label="${escapeHTML(title)}"><thead><tr>${table.head.map(cell => cell ? `<th scope="col">${copy(cell)}</th>` : '<td></td>').join('')}</tr></thead>
-    <tbody>${table.rows.map(([name, ...cells]) => `<tr><th scope="row">${copy(name)}</th>${cells.map(cell => `<td>${copy(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+function tableHtml({ title, head, rows }) {
+  return `<section><h2>${copy(title)}</h2><table aria-label="${escapeHTML(title)}"><thead><tr>${head.map(cell => `<th scope="col">${copy(cell)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([name, ...cells]) => `<tr><th scope="row">${copy(name)}</th>${cells.map(cell => `<td>${copy(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
 }
 
 function renderArticle(id) {
   const guide = guideById.get(id);
-  const sections = guide.sections ?? [];
-  const sources = (guide.sources ?? []).filter(source => /^https:\/\//.test(source.url));
-  const published = sections.length && sources.length && guide.reviewedOn;
-  $('#guide-status').textContent = published ? `Reviewed ${guide.reviewedOn}` : t('articleNotice');
-  $('#guide-body').hidden = !published && !sources.length;
-  $('#guide-body').innerHTML = (published ? sections.map(section =>
-    `<section><h2>${copy(section.title)}</h2><p>${copy(section.body)}</p>${listHtml(section.list)}${tableHtml(section)}</section>`).join('') : '') +
-    (sources.length ? '<h2>Sources</h2>' + sources.map(source =>
-      `<a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${copy(source.name)} ↗</a>`).join('') : '');
+  $('#guide-status').textContent = guide.groups ? `Checked ${guide.reviewedOn}` : t('articleNotice');
+  $('#guide-body').hidden = !guide.groups;
+  $('#guide-body').innerHTML = guide.groups ? `<p class="guide-intro">${copy(guide.intro)}</p>
+    ${guide.groups.map(({ title, links }) => `<section><h2>${copy(title)}</h2><ul class="official-links">${links.map(officialLink).join('')}</ul></section>`).join('')}
+    <section class="watch-list"><h2>Watch out</h2><ul>${guide.watch.map(item => `<li>${copy(item)}</li>`).join('')}</ul></section>
+    ${guide.table ? tableHtml(guide.table) : ''}` : '';
   $('#guide-terms').innerHTML = termRows(guideTerms.get(id));
   $('#related-list').innerHTML = guideLinks(guides.filter(item => item.topic === guide.topic && item.id !== id));
   updateArticleSave(id);

@@ -72,7 +72,8 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 - **Numbered rail** (`.rail`): the same on the check and on the steps. The current step has an orange circle, done steps have a tick. On screens up to 900px a progress line replaces it.
 - **Task row** (`.task`): a checkbox and an expandable title. One task is open at a time. The body holds what to do, what to prepare, official links, then one guide.
 - **Missing list** (`.gap-list`): the task and, at the end of the row, its step or deadline. On phones that moves under the task.
-- **Guide text**: short paragraphs, a list for items of the same kind and a table for amounts by year.
+- **Signpost guide** (living here): two or three sentences on what it is and whether it applies, rows of official links, then at most four warnings under “Watch out”. The first official link shows on the first screen of a phone. At most 130 words besides the links.
+- **Official link row** (`.official-links`): a label that names the visitor’s question, then the organisation and ↗. Group the rows once there are more than five.
 - **Guide panel** (`#buy-topic`): slides in from the right over the current page. Closing returns to the same place and focus.
 - **Icons**: inline SVG, line style, `currentColor`. No emoji and no icon library.
 
@@ -86,11 +87,11 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 2. *Result*: leads with the number of things missing and one button to the first. It counts tasks up to the visitor's stage. Never present it as advice on eligibility, affordability or readiness.
 3. *Steps*: one page each, three for moving and seven for buying.
 
-In the moving flow, answers decide which tasks appear. A task that only fits some people stays hidden for everyone else. Each task leads with its deadline. Label amounts with their year.
+In the moving flow, answers decide which tasks appear. A task that only fits some people stays hidden for everyone else. Each task leads with its deadline.
 
 Guides never appear in full inside a flow. Link to them from a task or from All guides.
 
-**Guides without a source and review date** show only their preparation status, terms, official sources and related links.
+**Guides without text** show only their preparation status, terms and related links.
 
 **Glossary**: show every term of a guide even when Dutch labels are switched off in lists. Keep partial spelling matches separate from translations.
 
@@ -113,3 +114,4 @@ Guides never appear in full inside a flow. Link to them from a task or from All 
 - Black on white with thick rules and solid orange banners. Too harsh.
 - Heavy, tightly tracked sans-serif headings. They look like a generated template.
 - Long pages that show every step, guide and link at once.
+- Guides that explain the rules, with tables of amounts and the official links at the bottom. They read like an encyclopedia and went out of date twice a year.

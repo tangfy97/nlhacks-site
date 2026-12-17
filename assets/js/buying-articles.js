@@ -1,6 +1,6 @@
 export const sources = {
   security: { name: 'Notaris.nl · Deposit and bank guarantee', url: 'https://www.notaris.nl/wonen/een-woning-kopen/kosten-en-financiering/' },
-  contract: { name: 'Notaris.nl · Buying a home (PDF)', url: 'https://www.notaris.nl/files/Brochures/brochure-woning-kopen.pdf' },
+  contract: { name: 'Notaris.nl · Buying a home (PDF)', url: 'https://www.notaris.nl/publish/pages/14114/brochure_woning_kopen.pdf' },
   transfer: { name: 'Notaris.nl · Signing and registration', url: 'https://www.notaris.nl/wonen/koopcontract-en-overdracht/de-overdracht-van-een-woning-bij-de-notaris' },
   moving: { name: 'Rijksoverheid · Registering a move', url: 'https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/gemeenten/hoe-kan-ik-mijn-verhuizing-doorgeven-aan-de-gemeente' },
   fees: { name: 'Rijksoverheid · Costs of buying', url: 'https://www.rijksoverheid.nl/themas/bouwen-en-wonen/huis-kopen/vraag-en-antwoord/huis-kopen/met-welke-kosten-krijg-ik-te-maken-als-ik-een-huis-koop' },

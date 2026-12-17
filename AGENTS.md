@@ -8,6 +8,15 @@ Read before you change anything:
 - [README.md](README.md) for the file structure, routes and publishing rules.
 - [HOME_BUYING_REVIEW.md](HOME_BUYING_REVIEW.md) before changing home-buying facts, tasks or figures.
 
+## What this site is
+
+A signpost, not an encyclopedia. It tells people what they need, when and where to arrange it, then sends them to the official page. The official page explains the rules.
+
+- Write only what official sites do not: the order of things, which organisation to go to, the Dutch words and the mistakes that cost money or a right.
+- Do not copy amounts, rates, income limits or lists of exceptions. Link to the page that keeps them up to date, and avoid links to one year's news or form.
+- A time limit stays only if missing it costs someone something. Links and limits for moving live in `assets/js/official.js`, nowhere else.
+- The older home-buying guides still contain amounts. Remove them when you work on a guide. Do not add more.
+
 ## Rules that are easy to miss
 
 - Every Dutch word is in italics. New Dutch words inside English copy go in `assets/js/dutch.js`.
@@ -25,6 +34,7 @@ Read before you change anything:
 python3 -m http.server 4173   # preview
 node --test tests/*.mjs       # quick: data and design rules
 npm test                      # everything, in real browsers
+node scripts/check-official.mjs   # official pages still exist and still state our limits
 ```
 
 See README.md for the one-time browser setup. Run `npm test` before you push, and add a test for a bug you fix.
