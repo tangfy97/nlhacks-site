@@ -33,4 +33,4 @@ Automatic checks do not judge looks. Look at the changed pages at 1280px, 375px 
 
 ## Publishing
 
-GitHub Pages serves the `main` branch at nlhacks.cmd.page. Pushing to `main` publishes the site, so work on a branch and merge when the owner agrees.
+GitHub Pages serves the `main` branch at nlhacks.loc.cc. Pushing to `main` publishes the site, so work on a branch and merge when the owner agrees.
