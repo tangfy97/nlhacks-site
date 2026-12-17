@@ -7,7 +7,7 @@ test.beforeEach(({ page }) => { page.on('pageerror', error => { throw error; });
 
 test('a title travels to its page, and Back returns to the same place', async ({ page }) => {
   await page.goto('/#guides');
-  const link = page.locator('#guide-list a[href="#guide/fines"]');
+  const link = page.locator('#guide-index a[href="#guide/fines"]');
   await link.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => scrollY);
   await link.click();
@@ -38,7 +38,7 @@ test('typing on the homepage keeps every letter', async ({ page }) => {
   await page.keyboard.type('notaris');
   await expect(page.locator('#search')).toHaveValue('notaris');
   await expect(page.locator('#search')).toBeFocused();
-  await expect(page.locator('#term-results')).toContainText('Notaris');
+  await expect(page.locator('#top-results')).toContainText('Notaris');
 });
 
 test('lists, ticks and the panel end in their resting state', async ({ page }) => {

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nlhacks.loc.cc/sitemap.xml

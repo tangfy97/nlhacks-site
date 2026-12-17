@@ -168,7 +168,7 @@ test('the list and sentence show what the answers need', () => {
 test('every guide is a signpost with working onward routes', () => {
   assert.deepEqual(new Set(Object.keys(buyingText)), new Set(articles.keys()));
   for (const guide of buyingGuides) {
-    assert(guide.intro && guide.reviewedOn && guide.groups.length && guide.watch.length, guide.ref);
+    assert(guide.intro && guide.groups.length && guide.watch.length, guide.ref);
     assert(guide.related.map(article).every(next => next && next !== guide), guide.ref);
   }
 });

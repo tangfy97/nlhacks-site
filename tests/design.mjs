@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { files } from '../scripts/pages.mjs';
 
 // Checks the measurable rules in DESIGN.md.
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
@@ -44,7 +45,17 @@ test('text is at least 15px and nothing loads from another server', () => {
   for (const [, size] of (styles + buying).matchAll(/font(?:-size)?:[^;}]*?(?<![\d.])(\d*\.?\d+)rem/g))
     assert(Number(size) * 17 >= 15, `${size}rem is below 15px`);
   assert.doesNotMatch(styles + buying, /url\(['"]?(https?:)?\/\//);
-  assert.doesNotMatch(read('index.html'), /(src|href)="(https?:)?\/\//);
+  for (const file of ['index.html', ...files.keys()].filter(file => file.endsWith('.html')))
+    assert.doesNotMatch(read(file), /src="(https?:)?\/\/|<link rel="(?!canonical)[^>]*href="(https?:)?\/\//, file);
+});
+
+test('every guide has its own up-to-date page', () => {
+  for (const [path, content] of files) assert.equal(read(path), content, `${path} is out of date: run node scripts/pages.mjs`);
+  assert.deepEqual(readdirSync(new URL('../guide', import.meta.url)).sort(), [...files.keys()].filter(path => /^guide\/.+\//.test(path)).map(path => path.split('/')[1]).concat('index.html').sort());
+  const all = [...files].filter(([path]) => path.startsWith('guide/'));
+  for (const part of [/<title>(.*)<\/title>/, /name="description" content="([^"]+)"/]) assert.equal(new Set(all.map(([, html]) => part.exec(html)[1])).size, all.length);
+  const missing = all.flatMap(([, html]) => [...html.matchAll(/href="\/(guide\/[^"]+)"/g)].map(match => match[1])).filter(path => !files.has(path + 'index.html'));
+  assert.deepEqual(missing, []);
 });
 
 test('every module loads at once', () => {

@@ -1,5 +1,7 @@
 import { createBuying, buyingRoute } from './buying.js';
-import { terms, termById, guideTerms, initial, letters, findTerms, matchesGuide, suggestions } from './glossary.js';
+import { terms, termById, guideTerms, initial, letters } from './glossary.js';
+import { correction, search as lookUp } from './search.js';
+import { pageOf } from './pages.js';
 import { createMoving, movingRoute } from './moving.js';
 import { topics, guides } from './content.js';
 import { translate } from './i18n.js';
@@ -8,7 +10,7 @@ import { enter, moor, reflow, resize, turn } from './motion.js';
 import { canal, house, smallHouse } from './houses.js';
 import { escapeHTML } from './html.js';
 import { markDutch } from './dutch.js';
-import { signpostHtml } from './flow-ui.js';
+import { gapList, outside, signpostHtml, source, termRows } from './flow-ui.js';
 
 const $ = (selector) => document.querySelector(selector);
 const guideById = new Map(guides.map((guide) => [guide.id, guide]));
@@ -73,7 +75,8 @@ function readRoute(hash = location.hash.slice(1)) {
   }
   if (hash === 'saved') return { view: 'directory', saved: true };
   if (hash === 'guides') return { view: 'directory' };
-  return { view: 'home' };
+  if (hash === 'about') return { view: 'about' };
+  return { view: ['', 'home', 'main'].includes(hash) ? 'home' : 'missing' };
 }
 
 function localize() {
@@ -84,8 +87,8 @@ function localize() {
 }
 
 function renderNavigation(route) {
-  const active = route.view === 'moving' ? '#first-steps' : route.term || route.view === 'glossary' ? '#glossary' :
-    route.guide || route.view === 'buying' || (route.view === 'directory' && route.query === undefined) ? '#guides' : '';
+  const active = route.view === 'moving' ? '#first-steps' : route.view === 'buying' ? '#topic/mortgage' : route.term || route.view === 'glossary' ? '#glossary' :
+    route.guide || (route.view === 'directory' && route.query === undefined) ? '#guides' : '';
   $('#personal').hidden = route.view !== 'directory' || Boolean(route.topic) || route.query !== undefined;
   document.querySelectorAll('#main-nav a, #personal a').forEach(link => {
     const current = link.closest('#personal') ? (route.saved ? '#saved' : '#guides') : active;
@@ -103,10 +106,6 @@ function guideLabel(guide) {
   return `<span class="guide-label"><span class="guide-title">${copy(guide.title[language])}</span><span class="dutch" lang="nl" translate="no"><span>${escapeHTML(guide.dutch)}</span></span></span>`;
 }
 
-function termRows(items) {
-  return items.map(term => `<a class="term-row" href="#term/${term.id}"><span lang="nl" translate="no">${escapeHTML(term.nl)}</span><span>${copy(term[language])}</span>${arrow}</a>`).join('');
-}
-
 function guideLinks(items) {
   return items.map(guide => `<li><a href="#guide/${guide.id}"><span>${copy(guide.title[language])}</span>${arrow}</a></li>`).join('');
 }
@@ -122,8 +121,8 @@ function renderGlossary(route) {
 
 function renderLetter(id) {
   const item = mail.find(letter => letter.id === id);
-  $('#letter').innerHTML = item ? `<div><h3>${copy(item.meaning)}</h3><p>${copy(item.how)}</p><ul>${item.links.map(({ provider, label, url }) =>
-    `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${copy(label)} <small>${copy(provider)} ↗</small></a></li>`).join('')}
+  $('#letter').innerHTML = item ? `<div><h3>${copy(item.meaning)}</h3><p>${copy(item.how)}</p><ul>${item.links.map((link) =>
+    `<li><a ${outside(link)}>${copy(link.label)} ${source(link)}</a></li>`).join('')}
     <li><a href="#guide/${item.guide}">${copy(guideById.get(item.guide).title[language])} <small>Guide</small></a></li></ul></div>` : '';
 }
 let openLetter;
@@ -202,27 +201,43 @@ function renderHome() {
   sail();
 }
 
+// Every guide, under the house it lives in.
+const guideIndex = () => topics.map(({ id, title }) => `<section><h2><a href="#topic/${id}">${smallHouse(id)}<span>${copy(title[language])}</span></a></h2>
+  <ul>${guides.filter(guide => guide.topic === id).map(guide => `<li><a href="#guide/${guide.id}">${copy(guide.title[language])}</a></li>`).join('')}</ul></section>`).join('');
+
 function renderDirectory(route) {
   const searching = route.query !== undefined;
-  const results = route.query ? findTerms(route.query) : [];
-  const filtered = guides.filter(guide => (!route.topic || guide.topic === route.topic) &&
-    (!route.saved || state.saved.has(guide.id)) &&
-    (!searching || (route.query && matchesGuide(guide, topicById.get(guide.topic), route.query))));
-  const alternatives = searching && !results.length && !filtered.length ? suggestions(route.query) : [];
-  $('#term-results').hidden = !results.length;
-  $('#term-results').innerHTML = results.length ? `<h2>Dutch terms</h2>${termRows(results)}` : '';
-  $('#suggestions').innerHTML = alternatives.length ? `<h2>Similar terms</h2>${termRows(alternatives)}` : '';
+  const all = !searching && !route.topic && !route.saved;
+  $('#guide-index').hidden = !all;
+  $('#guide-index').innerHTML = all ? guideIndex() : '';
+  $('#guide-list').hidden = all;
+  $('#empty-state').hidden = true;
+  if (all) {
+    for (const id of ['top-results', 'guide-list', 'task-results', 'term-results']) $('#' + id).replaceChildren();
+    return;
+  }
+  const found = searching ? lookUp(route.query) : { topics: [], tasks: [], terms: [], guides: guides.filter(guide =>
+    (!route.topic || guide.topic === route.topic) && (!route.saved || state.saved.has(guide.id))) };
+  const filtered = found.guides;
+  const others = found.topics.length + found.tasks.length + found.terms.length + (found.term ? 1 : 0);
+  // The Dutch word someone looked up, or the topic they named, then guides, tasks and other words.
+  $('#top-results').innerHTML = (found.term ? termRows([found.term]) : '') + found.topics.map(({ id, title }) =>
+    `<a class="topic-row" href="#topic/${id}">${smallHouse(id)}<span>${copy(title[language])}</span>${arrow}</a>`).join('');
+  $('#task-results').innerHTML = found.tasks.length ? `<h2>To arrange</h2>${gapList(found.tasks.map(({ href, label, list }) => ({ href, label, note: list })))}` : '';
+  $('#term-results').innerHTML = found.terms.length ? `<h2>Dutch terms</h2>${termRows(found.terms)}` : '';
+  const meant = searching && route.query && !others && !filtered.length ? correction(route.query) : undefined;
+  $('#suggestions').innerHTML = meant ? `<p>Did you mean <a href="#search/${encodeURIComponent(meant)}">${escapeHTML(meant)}</a>?</p>` : '';
   $('#guide-list').innerHTML = filtered.map((guide) => {
     const saved = state.saved.has(guide.id);
     const title = guide.title[language];
     return `<li class="guide-row" data-key="${guide.id}"><a class="guide-link" href="#guide/${guide.id}"><span class="guide-entry">${guideLabel(guide)}</span>${!route.topic ? `<span class="guide-topic">${escapeHTML(topicById.get(guide.topic).title[language])}</span>` : ''}</a><button class="icon-button save-button" type="button" data-save="${guide.id}" aria-pressed="${saved}" aria-label="${escapeHTML(t(saved ? 'unsaveGuide' : 'saveGuide', { title }))}">${bookmark}</button></li>`;
   }).join('');
-  $('#empty-state').hidden = Boolean(filtered.length || results.length || (searching && !route.query));
+  $('#empty-state').hidden = Boolean(filtered.length || others || (searching && !route.query));
   $('#empty-message').textContent = searching ? t('noMatches', { query: route.query }) : t('noSaved');
   $('#directory-tools').hidden = !filtered.length;
   $('#result-count').hidden = false;
   $('#result-count').textContent = t(filtered.length === 1 ? 'oneGuide' : 'guideCount', { count: filtered.length });
-  if (route.query) announce(t('resultsAnnouncement', { count: filtered.length + results.length }));
+  if (route.query) announce(t('resultsAnnouncement', { count: filtered.length + others }));
 }
 
 function updateArticleSave(id) {
@@ -233,7 +248,7 @@ function updateArticleSave(id) {
 
 function renderArticle(id) {
   const guide = guideById.get(id);
-  $('#guide-status').textContent = guide.groups ? `Checked ${guide.reviewedOn}` : t('articleNotice');
+  $('#guide-status').textContent = !guide.groups ? t('articleNotice') : guide.reviewedOn ? `Checked ${guide.reviewedOn}` : '';
   $('#guide-body').hidden = !guide.groups;
   $('#guide-body').innerHTML = guide.groups ? signpostHtml(guide) : '';
   $('#guide-terms').innerHTML = termRows(guideTerms.get(id));
@@ -253,6 +268,8 @@ function pageTitle(route) {
   if (route.topic) return topicById.get(route.topic).title[language];
   if (route.term) return route.term.nl;
   if (route.view === 'glossary') return 'Dutch A–Z';
+  if (route.view === 'about') return 'About nlhacks';
+  if (route.view === 'missing') return 'This page does not exist';
   if (route.query !== undefined) return route.query ? t('searchResults') : 'Search';
   if (route.saved) return t('savedGuides');
   return t(route.view === 'home' ? 'homeTitle' : 'allGuides');
@@ -271,7 +288,13 @@ function renderPage({ focus = false, scroll = false, restore = false } = {}) {
   const base = history.state?.base ?? buying.hashFor(passage);
   if (base !== shownHash) renderView(base, { restore });
   buying.openTopic(passage);
+  ownPage(guideById.get(passage));
   document.title = `${guideById.get(passage).title[language]} · Buying a home · nlhacks`;
+}
+
+// Sharing a guide from here sends people, and search engines, to its own page.
+function ownPage(guide) {
+  $('link[rel=canonical]').href = 'https://nlhacks.loc.cc' + (guide ? pageOf(guide) : '/');
 }
 
 function renderView(hash, { focus = false, scroll = false, restore = false } = {}) {
@@ -289,6 +312,7 @@ function renderView(hash, { focus = false, scroll = false, restore = false } = {
   $('#page-title').translate = !route.term;
   $('#meaning').hidden = !route.term;
   $('#meaning').innerHTML = copy(route.term?.[language] ?? '');
+  ownPage(guideById.get(route.guide));
   document.title = home ? t('pageTitle') : `${title} · nlhacks`;
   $('#breadcrumb').hidden = home || searching;
   $('#breadcrumb-topic').innerHTML = route.term ? '<a href="#glossary">Dutch A–Z</a>' : route.guide ?
@@ -298,9 +322,8 @@ function renderView(hash, { focus = false, scroll = false, restore = false } = {
   const topic = route.topic ?? guideById.get(route.guide)?.topic;
   $('#title-house').hidden = !topic;
   $('#title-house').innerHTML = topic ? house(topic) : '';
-  $('#search-form').hidden = !(home || searching);
+  $('#search-form').hidden = !(home || searching || route.view === 'missing');
   $('#examples').hidden = !(home || (searching && !route.query));
-  $('#term-results').hidden = true;
   $('#directory-tools').hidden = true;
   $('#result-count').hidden = true;
   if (search.value !== (route.query ?? '')) search.value = route.query ?? '';
@@ -311,7 +334,8 @@ function renderView(hash, { focus = false, scroll = false, restore = false } = {
   if (!home) ['#move-lead', '#buy-lead'].forEach(id => $(id).replaceChildren());
   if (home || (searching && !route.query)) renderHome();
   if (route.view === 'glossary') renderGlossary(route);
-  if (route.term) $('#term-guides').innerHTML = guideLinks(route.term.guides);
+  if (route.term) $('#term-guides').innerHTML = route.term.guides.map(guide =>
+    `<li><a href="#guide/${guide.id}"><span>${copy(guide.title[language])}</span>${arrow}</a><p>${copy(guide.intro ?? '')}</p></li>`).join('');
   if (route.view === 'directory') renderDirectory(route);
   if (route.view === 'article') renderArticle(route.guide);
   if (flows[route.view] && !restore) {
@@ -405,7 +429,7 @@ $('#search-form').addEventListener('submit', (event) => {
   event.preventDefault();
   setSearchQuery(search.value);
   if (!search.value.trim()) { search.focus(); return; }
-  const first = $('#term-results a') ?? $('#guide-list a') ?? $('#empty-state a');
+  const first = $('[data-view=directory] a');
   first?.focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: 'instant' });
 });

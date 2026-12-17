@@ -58,6 +58,41 @@ export const lifeText = {
     ]),
 
   // Housing
+  refugees: guide(
+    'Where you start depends on where you fled from. People from Ukraine go to a gemeente (municipality). Everyone else applies for asylum in Ter Apel. RefugeeHelp explains each step in several languages.',
+    [
+      ['From Ukraine', 'ukraineArrive', 'ukraineStay'],
+      ['Asking for asylum', 'asylum', 'asylumSteps'],
+      ['After you get a permit', 'asylumPermit'],
+      ['Help in person', 'refugeeOffice'],
+    ], [
+      'You cannot apply for asylum at a Dutch embassy. You have to be in the Netherlands.',
+      'If you have had temporary protection in another EU country, check first whether you can still get it here.',
+      'If you have temporary protection, leaving the Netherlands can end it, together with your place in a reception centre. Ask before you travel.',
+    ]),
+
+  'learning-dutch': guide(
+    'Ask at your library or gemeente (municipality) for the Taalhuis (language point). Volunteers there help you for free. For lessons with a teacher, choose a language school.',
+    [
+      ['Start', 'learnDutch', 'languageCoach', 'practise'],
+      ['Prove your level', 'stateExam', 'integrate'],
+    ], [
+      'A language coach helps you practise speaking. A coach does not teach and does not prepare you for an exam.',
+      'If you have to do civic integration, check which exam counts before you pay for a course.',
+      'Ask your employer too. Some pay for lessons or give them during working hours.',
+    ]),
+
+  phone: guide(
+    'Prepaid is the easiest start: you have no contract to cancel. Compare plans once you know how long you will stay.',
+    [
+      ['Get a number', 'simChoose', 'simNumber'],
+      ['Change or stop', 'simCancel'],
+    ], [
+      'Ask your new provider to move your number before you cancel the old contract yourself.',
+      'Leaving a plan before its end date usually means paying for the months that are left.',
+      'DigiD and your bank send codes to your phone. Change your number there before you lose the old one.',
+    ]),
+
   utilities: guide(
     'You choose your own energy and internet supplier. Water comes from one company per region. Ask your landlord first what is already included in the rent.',
     [

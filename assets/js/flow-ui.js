@@ -8,6 +8,13 @@ export const svg = path => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="t
 export const chevron = svg('<path d="m9 5 7 7-7 7"/>');
 export const back = svg('<path d="m15 5-7 7 7 7"/>');
 
+/** Dutch words with their meaning. `base` leads to the app from a page outside it. */
+export const termRows = (terms, base = '') => terms.map(({id, nl, en}) => `<a class="term-row" href="${base}#term/${id}"><span lang="nl" translate="no">${escapeHTML(nl)}</span><span>${text(en)}</span>${chevron}</a>`).join('');
+
+/** The end of a link to an official page: who runs it, and whether it is in Dutch. */
+export const source = ({provider, lang}) => `<small>${text(provider)}${lang === 'nl' ? ', in Dutch' : ''} ↗</small>`;
+export const outside = ({url, lang}) => `href="${escapeHTML(url)}" hreflang="${lang}" target="_blank" rel="noopener noreferrer"`;
+
 export function gapList(items) {
   return items.length ? `<ol class="gap-list">${items.map(({href, label, note}) => `<li data-key="${href}"><a href="${href}">
         <span>${text(label)}</span>${note ? `<span class="gap-step">${text(note)}</span>` : ''}${chevron}</a></li>`).join('')}</ol>` : '';
@@ -19,7 +26,7 @@ export function gapList(items) {
  */
 export function taskRow({id, label, how, documents, due, links, guide}, checked, open, {when, late, ask} = {}) {
   const [first, ...rest] = links;
-  const link = ({provider, label, url}) => `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${text(label)} <small>${text(provider)} ↗</small></a></li>`;
+  const link = item => `<li><a ${outside(item)}>${text(item.label)} ${source(item)}</a></li>`;
   return `<div class="task" data-key="${id}">
         <label><input type="checkbox" value="${id}" ${checked ? 'checked' : ''} aria-label="${escapeHTML(label)}"></label>
         <details name="step-tasks" data-task="${id}" ${open ? 'open' : ''}>
@@ -27,14 +34,14 @@ export function taskRow({id, label, how, documents, due, links, guide}, checked,
           <div class="task-body">${due && due !== when ? `<p class="task-due"><strong>${text(due)}</strong></p>` : ''}<p>${text(how)}</p>
             ${ask ? `<label class="task-ask"><span>${ask.label}</span><input type="date" name="${ask.name}" value="${ask.value ?? ''}"></label>` : ''}
             <p class="task-prepare"><strong>Prepare</strong> ${text(documents)}</p>
-            ${first ? `<a class="button" href="${escapeHTML(first.url)}" target="_blank" rel="noopener noreferrer"><span>${text(first.label)}</span> <small>${text(first.provider)} ↗</small></a>` : ''}
+            ${first ? `<a class="button" ${outside(first)}><span>${text(first.label)}</span> ${source(first)}</a>` : ''}
             <ul>${rest.map(link).join('')}
               ${guide ? `<li><a href="#guide/${guide.id}">${text(guide.title.en)} <small>Guide</small></a></li>` : ''}</ul></div>
         </details></div>`;
 }
 
-const officialLink = ({provider, label, url}) =>
-  `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer"><span>${text(label)}</span> <small>${text(provider)} ↗</small></a></li>`;
+const officialLink = item =>
+  `<li><a ${outside(item)}><span>${text(item.label)}</span> ${source(item)}</a></li>`;
 
 function tableHtml({title, head, rows}, h) {
   return `<section><${h}>${text(title)}</${h}><table aria-label="${escapeHTML(title)}"><thead><tr>${head.map(cell => `<th scope="col">${text(cell)}</th>`).join('')}</tr></thead>

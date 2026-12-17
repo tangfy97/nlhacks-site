@@ -12,7 +12,7 @@ export const dutchWords = [
   'kinderopvangtoeslag', 'kindgebonden budget', 'kraamzorg', 'kwijtschelding', 'M-aangifte', 'OV-chipkaart', 'OV-pas', 'pinnen', 'rioolheffing',
   'tandarts', 'verloskundige', 'waterschap', 'zorgtoeslag',
   // Words for life after the move
-  'ACM ConsuWijzer', 'Afvalwijzer', 'Denk vooruit', 'Discriminatie.nl', 'Geldfit', 'Kiesraad', 'Mijnpensioenoverzicht', 'Scholen op de kaart', 'Slachtofferhulp', 'Veilig Thuis', 'Verloren of Gevonden',
+  'ACM ConsuWijzer', 'Afvalwijzer', 'Denk vooruit', 'Discriminatie.nl', 'Geldfit', 'Het Begint met Taal', 'Oefenen.nl', 'Staatsexamens Nt2', 'Taalhuis', 'VluchtelingenWerk', 'Kiesraad', 'Mijnpensioenoverzicht', 'Scholen op de kaart', 'Slachtofferhulp', 'Veilig Thuis', 'Verloren of Gevonden',
   'AOW', 'APK', 'BSO', 'CBR', 'CJIB', 'GGZ', 'IDW', 'KVK', 'aangifte', 'bedrijfsarts', 'cao', 'deurwaarder', 'gastouder', 'grofvuil', 'kinderdagverblijf', 'melding', 'milieustraat',
   'proeftijd', 'statiegeld', 'vakantiegeld', 'vaststellingsovereenkomst', 'zzp’er',
   // Words for buying a home

@@ -106,7 +106,7 @@ export function buyingStages(a = {}) {
     has('money') && task('06-5', 'Explain your income or savings abroad',
       (cash ? '' : 'Ask the lender how it treats income in another currency. ') + 'Ask the notary which foreign bank statements it needs, and allow time for the transfer.',
       cash ? 'Foreign bank statements.' : 'Foreign bank statements, contract and payslips showing the currency.', ['notary']),
-    has('ruling') && !cash && task('06-2', 'Plan for the end of the expat tax ruling',
+    has('ruling') && !cash && task('06-2', 'Plan for the end of the expat tax scheme',
       'Ask payroll for a take-home pay estimate after the 30%-regeling (expat tax scheme) ends. Ask the lender how it treats the allowance.',
       'Date your employer first applied the scheme and recent payslips.', ['expatChanges']),
     !cash && task('01-1', 'Check your credit record',

@@ -22,6 +22,14 @@ const pages = {
   'moving list, no answers': 'first-steps',
   'moving list, everything answered': 'first-steps/arrival',
   'saved, empty': 'saved',
+  'search with topic, tasks and terms': 'search/work',
+  'search with a typing mistake': 'search/insurence',
+  'about': 'about',
+  'unknown address': 'nope',
+  'own page of a guide': '/guide/gp/',
+  'own page of a home-buying guide': '/guide/expat-tax-scheme-and-your-mortgage/',
+  'guide list without the app': '/guide/',
+  'page for missing files': '/404.html',
 };
 
 for (const [name, hash] of Object.entries(pages)) {
@@ -41,7 +49,7 @@ for (const [name, hash] of Object.entries(pages)) {
       passport: 'CN', reason: 'family', sponsor: 'other', stay: 'long', home: 'rent', arrival: '2026-01-11', bring: ['kids', 'car', 'dog', 'cat', 'goods', 'medicine', 'licence'] })));
     if (hash === 'home') await page.addInitScript(() => localStorage.setItem('nlhacks-moving-answers', JSON.stringify({
       passport: 'VC', reason: 'family', sponsor: 'eu', stay: 'mid', home: 'host', arrival: '2030-01-11' })));
-    await page.goto('/#' + hash);
+    await page.goto(hash.startsWith('/') ? hash : '/#' + hash);
     await expect(page.locator('h1, h2').filter({ visible: true }).first()).toBeVisible();
     if (hash === 'home') await page.getByRole('radio', { name: 'Waterschap' }).check();
     // Open everything, so hidden content is checked too.
@@ -79,6 +87,47 @@ for (const hash of ['home', 'buying/step/2', 'first-steps/arrival', 'guide/bsn',
     expect(await page.evaluate(() => window.shift)).toBeLessThan(0.1);
   });
 }
+
+test('an unknown address says so and offers a way on', async ({ page }) => {
+  await page.goto('/#guide/does-not-exist');
+  await expect(page.locator('#page-title')).toHaveText('This page does not exist');
+  await page.locator('#search').fill('gp');
+  await expect(page.locator('#guide-list a').first()).toHaveAttribute('href', '#guide/gp');
+});
+
+test('search puts guides before terms and corrects spelling', async ({ page }) => {
+  await page.goto('/#search/tax');
+  const top = async id => (await page.locator(id).boundingBox()).y;
+  expect(await top('#guide-list')).toBeLessThan(await top('#term-results'));
+  const first = await page.locator('#guide-list a').first().boundingBox();
+  expect(first.y + first.height).toBeLessThan(page.viewportSize().height);
+  await page.goto('/#search/insurence');
+  await page.getByRole('link', { name: 'insurance', exact: true }).click();
+  await expect(page.locator('#guide-list')).toContainText('Health insurance');
+  await page.goto('/#search/dog');
+  await page.getByRole('link', { name: /Register your dog/ }).click();
+  await expect(page.locator('#moving-hub')).toBeVisible();
+});
+
+test('a guide has its own page that leads into the app', async ({ page }) => {
+  await page.goto('/#guide/gp');
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://nlhacks.loc.cc/guide/gp/');
+  await page.goto('/guide/gp/');
+  await expect(page).toHaveTitle('Registering with a GP · nlhacks');
+  await page.getByRole('link', { name: 'Save this guide' }).click();
+  await expect(page.locator('#article-save')).toBeVisible();
+  await expect(page.locator('#page-title')).toHaveText('Registering with a GP');
+});
+
+test('the menu on a phone is closed until you open it', async ({ page }) => {
+  test.skip(page.viewportSize().width > 650, 'There is no menu button on a wide screen.');
+  await page.goto('/#guides');
+  await expect(page.locator('#main-nav')).toBeHidden();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.locator('#main-nav').getByRole('link', { name: 'Buying a home' }).click();
+  await expect(page.locator('#buying-hub')).toBeVisible();
+  await expect(page.locator('#main-nav')).toBeHidden();
+});
 
 test('a page still shows if the script fails', async ({ page }) => {
   await page.route('**/assets/js/app.js', route => route.abort());

@@ -14,20 +14,22 @@ An English-language directory for living in the Netherlands. A guide without tex
 - `assets/js/official.js` holds every official link and every time limit, for moving and for buying. Tasks and guides refer to them by key.
 - `assets/js/flow-ui.js` holds the task rows and the list of next tasks.
 - `assets/js/content.js` links topics and guides by stable IDs.
-- `assets/js/glossary.js` builds the A–Z index, cross-links, search and spelling suggestions from existing guide data.
+- `assets/js/glossary.js` builds the A–Z index and cross-links from existing guide data. `search.js` finds guides, tasks, topics and terms, with everyday words in `alike`, and corrects spelling.
+- `guide/`, `404.html`, `robots.txt` and `sitemap.xml` are written by `node scripts/pages.mjs`. Search engines and link previews cannot see what follows a # in an address, so each guide also has its own page. Never edit these files by hand. Run the script after changing a guide, a term or the shared header; a test fails if you forget. `assets/js/pages.js` holds the address of each guide: do not change one that is live.
+- `scripts/share-image.mjs` draws the picture for shared links.
 - `assets/js/i18n.js` holds shared English interface strings. For future localization, translate the English fields and preserve Dutch names, acronyms, IDs and interpolation tokens. No translation engine is connected.
 - `assets/js/app.js` handles search, rendering, browser history and local storage. Saved guides, progress, answers and the Dutch display preference stay on the device.
 - Typography pairs [Source Serif 4](https://github.com/adobe-fonts/source-serif) headings with [Source Sans 3](https://github.com/adobe-fonts/source-sans) text, both self-hosted. The files are the Latin variable fonts served by Google Fonts. `assets/js/houses.js` draws the canal houses and the barge.
 
 ## Routes
 
-`#home`, `#guides`, `#topic/<id>`, `#guide/<id>`, `#search/<encoded-query>`, `#saved` and `#first-steps` work without server rewrites. `#first-steps` opens the moving list, `#first-steps/<before|arrival|settling>` scrolls to one stage and `#first-steps/<stage>/<task>` opens one task. The earlier `#first-steps/check/<1-5>` links open the list. `#topic/mortgage` opens the home-buying list. `#buying/step/<1-7>` scrolls to the stage that step now belongs to, `#buying/step/<1-7>/<task>` opens one task and `#buying/guides/<1-7>` the guide list. Home-buying guides open in a panel over the current page; a direct visit opens the guide list. Earlier `#buying/check/<1-5>`, `#buying/checklist`, `#buying/terms` and `#buying/tools` links still work. Saved guides sit beside All guides. Print list prints every stage. Task IDs are stored as progress in the browser, so do not rename them.
+`#home`, `#guides`, `#about`, `#topic/<id>`, `#guide/<id>`, `#search/<encoded-query>`, `#saved` and `#first-steps` work without server rewrites. `#first-steps` opens the moving list, `#first-steps/<before|arrival|settling>` scrolls to one stage and `#first-steps/<stage>/<task>` opens one task. The earlier `#first-steps/check/<1-5>` links open the list. `#topic/mortgage` opens the home-buying list. `#buying/step/<1-7>` scrolls to the stage that step now belongs to, `#buying/step/<1-7>/<task>` opens one task and `#buying/guides/<1-7>` the guide list. Home-buying guides open in a panel over the current page; a direct visit opens the guide list. Earlier `#buying/check/<1-5>`, `#buying/checklist`, `#buying/terms` and `#buying/tools` links still work. Saved guides sit beside All guides. Print list prints every stage. Task IDs are stored as progress in the browser, so do not rename them.
 
-Use `#glossary`, `#glossary/<letter>` or `#term/<slug>` for Dutch lookup. Press / for search and Escape to exit. Search checks both languages, then offers similar spellings on a miss. Run `node --test tests/*.mjs` to check lookup, data integrity and the design rules.
+Use `#glossary`, `#glossary/<letter>` or `#term/<slug>` for Dutch lookup. Press / for search and Escape to exit. Search checks both languages, then offers one correction on a miss. An unknown address shows that the page does not exist. Run `node --test tests/*.mjs` to check lookup, data integrity and the design rules.
 
 ## Browser checks
 
-`npm install` and `npx playwright install chromium webkit` set up the browser tests once. `npm test` then runs everything. The tools are for development only: the site itself still has no dependencies.
+`npm install` and `npx playwright install chromium webkit` set up the browser tests once. `npm test` then runs everything. GitHub runs the same on every push (`.github/workflows/tests.yml`). The tools are for development only: the site itself still has no dependencies.
 
 - `tests/browser/pages.spec.mjs` opens every kind of page at 1280px, 375px in Safari's engine and 320px in dark mode. It checks accessibility with axe, sideways scrolling, script errors, third-party requests and layout jumps. Add new page types to its list.
 - `tests/browser/moving.spec.mjs` uses the moving list, including dates, old progress, the keyboard and print.
@@ -37,7 +39,9 @@ Use `#glossary`, `#glossary/<letter>` or `#term/<slug>` for Dutch lookup. Press 
 
 A guide has an `intro`, `groups` of official links, up to four warnings in `watch` and, rarely, a `table`. The tests reject amounts, percentages and years in it, and any time limit that does not come from `official.js`.
 
-`node scripts/check-official.mjs` opens every official page. It fails when a page is gone or no longer contains the words behind one of our limits. GitHub runs it every Monday (`.github/workflows/official-pages.yml`). When it fails, read the official page, then update `official.js`. Change `checkedOn` only after checking every limit. Pages that refuse scripts are listed, so you can open them yourself.
+`node scripts/check-official.mjs` opens every official page. It fails when a page is gone or no longer contains the words behind one of our limits. GitHub runs it every Monday (`.github/workflows/official-pages.yml`). When it fails, read the official page, then update `official.js`. Change `checkedOn` only after checking every limit. It also warns, without failing, when a page is in another language than its link says: links to Dutch pages end with `'nl'`.
+
+Some sites refuse scripts. Their keys are in `unopened` in `official.js`, and guides that link to them show no check date. To bring a date back, open those pages in a browser, check that they still answer the question in the label, then take the keys out.
 
 ## Dutch terminology
 

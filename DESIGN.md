@@ -56,7 +56,7 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 - Body line height is 1.65. Headings are between 1.04 and 1.35. Never tighten tracking further to look bolder.
 - Use tabular figures for counts, amounts and dates.
 - Use sentence case. No uppercase tracked labels.
-- Fonts are self-hosted in `assets/fonts` with their licences. Do not load fonts, scripts or images from other servers. A replacement family must ship a real italic.
+- Fonts are self-hosted in `assets/fonts` with their licences. Do not load fonts, scripts or images from other servers. A replacement family must ship a real italic, and new `size-adjust` values for its stand-in, so that nothing jumps when it loads.
 
 ## Dutch words
 
@@ -75,6 +75,7 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 - Rows that lead somewhere answer the pointer with `--wash` across their whole width, and their arrow moves 3px.
 - Beside a list, the sentence stays in view on large screens. On phones the count and progress stay at the top instead.
 - Interactive targets are at least 44px high. Rows are 64 to 68px.
+- The navigation lists the four main entrances. On phones they open from Menu in two columns.
 - Every page works at 320px wide without sideways scrolling, including long Dutch compounds.
 
 ## Components
@@ -87,7 +88,7 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 - **Task row** (`.task`): a checkbox and an expandable title. One task is open at a time. The body holds what to do, what to prepare, official links, then one guide. The title has its date beside it, or below it on phones. The first official link is the orange button of the open task.
 - **Next tasks** (`.gap-list`): on the homepage, the task and, at the end of the row, its deadline. On phones that moves under the task.
 - **Signpost guide** (every guide): two or three sentences on what it is and whether it applies, rows of official links, then at most four warnings under “Watch out”. The first official link shows on the first screen of a phone. At most 130 words besides the links.
-- **Official link row** (`.official-links`): a label that names the visitor’s question, then the organisation and ↗. Group the rows once there are more than five.
+- **Official link row** (`.official-links`): a label that names the visitor’s question, then the organisation and ↗, with “in Dutch” if the page is. Group the rows once there are more than five.
 - **Guide panel** (`#buy-topic`): shows a signpost guide about buying a home, then its Dutch words and the other guides of that stage. It slides in from the right over the current page. Closing returns to the same place and focus.
 - **Icons**: inline SVG, line style, `currentColor`. No emoji and no icon library.
 
@@ -95,7 +96,17 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 
 **Home** is a practical index. Order: headline with search, the street of topics, the canal, the moving sentence with the next three tasks, letters by sender beside the panel for buying a home. Above 1000px the ten houses stand side by side and one is always open, with its guides on the water. Below that the street becomes a list of small houses and each one opens in place, all closed at first. Never make the street scroll sideways: people miss what is off the screen.
 
-**Pages of a topic** show its house, lit, at the end of the title. It is decoration and has no link.
+**Titles of inner pages** stand in the same sky as the homepage, above the same kerb. Text there is `--ink`. Pages of a topic show its house, lit, at the end of the title. It is decoration and has no link. Moving here, Buying a home and search have no such band: the sentence, the list or the results are what people came for.
+
+**Own page of a guide** (`/guide/<name>/`) looks the same as the guide in the app and works without JavaScript. On phones its header keeps only Guides and search.
+
+**All guides** stands by topic: the small house with its name, then plain links in two columns, one on phones.
+
+**Search** shows the Dutch word someone typed in full, or the topic they named, then guides, tasks and other Dutch words. Match whole words before parts of words: “car” is not “childcare”. A mistake gets one suggestion.
+
+**Unknown addresses** say so and offer search. Never show the homepage instead.
+
+**Check dates.** Show a date only when every official page of the guide has been opened. No date needs no explanation on the guide; About explains it.
 
 **Moving here** and **Buying a home** work the same way and share one module, `list.js`. Each is one page: the sentence beside the list it changes. No screens to go through and nothing to finish.
 
@@ -113,7 +124,7 @@ Guides never appear in full inside a list. Link to them from a task or from All 
 
 **Guides without text** show only their preparation status, terms and related links.
 
-**Glossary**: show every term of a guide even when Dutch labels are switched off in lists. Keep partial spelling matches separate from translations.
+**Glossary**: the page of a term shows what each related guide is about. Show every term of a guide even when Dutch labels are switched off in lists. Keep partial spelling matches separate from translations.
 
 ## Motion
 

@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { lastDay, validDate } from '../assets/js/dates.js';
 import { letters } from '../assets/js/letters.js';
 import { allTasks, chips, dueDate, movingStages, otherDates, questions, stages, validAnswers } from '../assets/js/moving-tasks.js';
-import { limits, links } from '../assets/js/official.js';
+import { checkedOn, limits, links, unopened } from '../assets/js/official.js';
+import { outside, source } from '../assets/js/flow-ui.js';
 import { plan, renderList, renderSentence, when } from '../assets/js/list.js';
 import { moving, movingRoute } from '../assets/js/moving.js';
 import { allTasks as buyingTasks } from '../assets/js/buying-steps.js';
@@ -177,7 +178,7 @@ test('every letter explains itself and leads somewhere', () => {
 test('guides point to official pages', () => {
   for (const id of Object.keys(allText).filter(id => !id.startsWith('ART-'))) assert(guideIds.has(id), id);
   for (const [id, guide] of Object.entries(allText)) {
-    assert(guide.reviewedOn && guide.intro && guide.watch.length, id);
+    assert(guide.intro && guide.watch.length, id);
     for (const {title, links} of guide.groups) {
       assert(title && links.length, id);
     }
@@ -186,6 +187,22 @@ test('guides point to official pages', () => {
     if (guide.table) assert(guide.table.rows.every(row => row.length === guide.table.head.length), id);
   }
   for (const guide of guides.filter(guide => guide.topic !== 'mortgage')) assert(allText[guide.id], guide.id);
+});
+
+test('a guide shows a date only if all its official pages have been opened', () => {
+  const byUrl = new Map(Object.entries(links).map(([key, link]) => [link[2], key]));
+  for (const key of unopened) assert(links[key], key);
+  for (const [id, guide] of Object.entries(allText)) {
+    const closed = guide.groups.some(group => group.links.some(link => unopened.has(byUrl.get(link.url))));
+    assert.equal(guide.reviewedOn, closed ? undefined : checkedOn, id);
+  }
+});
+
+test('links to pages in Dutch say so', () => {
+  for (const [key, [, , , lang]] of Object.entries(links)) assert([undefined, 'nl'].includes(lang), key);
+  assert.match(source({provider: 'DUO', lang: 'nl'}), /in Dutch/);
+  assert.doesNotMatch(source({provider: 'DUO', lang: 'en'}), /in Dutch/);
+  assert.match(outside({url: 'https://example.nl', lang: 'nl'}), /hreflang="nl"/);
 });
 
 // The site guides people to the right page. It does not copy what is on it.

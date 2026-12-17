@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { allTasks } from '../assets/js/moving-tasks.js';
 import { guides, topics } from '../assets/js/content.js';
-import { terms, letters, guideTerms, termById, initial, findTerms, matchesGuide, suggestions } from '../assets/js/glossary.js';
+import { terms, letters, guideTerms, termById, initial } from '../assets/js/glossary.js';
+import { correction, search } from '../assets/js/search.js';
 
 test('every task, guide and term has a route back to its source', () => {
   for (const task of allTasks.filter(task => task.guide)) assert(guideTerms.has(task.guide));
@@ -21,16 +22,34 @@ test('every task, guide and term has a route back to its source', () => {
   assert(letters.includes('0-9'));
 });
 
+const ids = query => search(query).guides.map(guide => guide.id);
+
 test('both languages, abbreviations and shared institutions resolve correctly', () => {
-  assert.deepEqual(findTerms('Belastingdienst').map(t => t.guides.length), [2]);
-  assert.equal(findTerms('Dutch Tax Administration')[0].nl, 'Belastingdienst');
-  assert.equal(findTerms('gvva')[0].en, 'Combined residence and work permit');
-  const results = guides.filter(g => matchesGuide(g, topics.find(t => t.id === g.topic), 'IND'));
-  assert.deepEqual(results.map(g => g.id), ['residence-permit']);
+  assert.equal(search('Belastingdienst').term.nl, 'Belastingdienst');
+  assert.equal(search('Dutch Tax Administration').terms[0].nl, 'Belastingdienst');
+  assert.equal(search('gvva').term.en, 'Combined residence and work permit');
+  assert.deepEqual(ids('IND'), ['residence-permit']);
 });
 
-test('a miss offers similar words without inventing an entry', () => {
-  assert.deepEqual(findTerms('huurcontrakt'), []);
-  assert(suggestions('huurcontrakt').some(t => t.nl === 'Huurcontract'));
-  assert.deepEqual(suggestions('xyz'), []);
+test('search matches words, not letters inside them', () => {
+  assert.deepEqual(ids('car'), ['car']);
+  assert.equal(ids('tax')[0], 'tax-return');
+  assert.equal(ids('childcare')[0], 'childcare');
+  assert(!ids('pet').includes('work-contract'));
+  assert(ids('belasting').includes('tax-return'), 'part of a long Dutch word');
+});
+
+test('search finds tasks, topics and everyday words', () => {
+  const tasks = query => search(query).tasks.map(task => task.label).join();
+  assert.match(tasks('dog'), /Register your dog/);
+  assert.match(tasks('medicine'), /medicine/);
+  assert.deepEqual(search('work').topics.map(topic => topic.id), ['work']);
+  for (const [query, id] of [['mold', 'rent-repairs'], ['sim card', 'phone'], ['learn dutch', 'learning-dutch'], ['ukraine', 'refugees'], ['refugee', 'refugees'], ['fired', 'losing-your-job'], ['doctor', 'gp']]) assert(ids(query).includes(id), query);
+});
+
+test('a miss offers the right spelling without inventing an entry', () => {
+  assert.equal(search('huurcontrakt').guides.length, 0);
+  assert.equal(correction('huurcontrakt'), 'huurcontract');
+  assert.equal(correction('insurence'), 'insurance');
+  assert.equal(correction('xyz'), undefined);
 });

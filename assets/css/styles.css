@@ -2,6 +2,10 @@
 @font-face { font-family: "Source Sans 3"; font-style: italic; font-weight: 200 900; font-display: swap; src: url('../fonts/SourceSans3-Italic.woff2') format('woff2'); }
 @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 200 900; font-display: swap; src: url('../fonts/SourceSerif4.woff2') format('woff2'); }
 @font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 200 900; font-display: swap; src: url('../fonts/SourceSerif4-Italic.woff2') format('woff2'); }
+/* The same widths as our fonts, so that little moves when they arrive. */
+@font-face { font-family: "Sans stand-in"; src: local("Arial"), local("Roboto"); size-adjust: 92.6%; ascent-override: 110%; descent-override: 43%; line-gap-override: 0%; }
+@font-face { font-family: "Serif stand-in"; src: local("Georgia"), local("Noto Serif"); size-adjust: 80%; ascent-override: 130%; descent-override: 42.5%; line-gap-override: 0%; }
+
 :root {
   color-scheme: light dark;
   --page: #fbfcfd;
@@ -31,8 +35,8 @@
   --water-line: #48637f;
   --water-accent: #ffb27a;
 
-  --font: "Source Sans 3", system-ui, sans-serif;
-  --book: "Source Serif 4", Georgia, serif;
+  --font: "Source Sans 3", "Sans stand-in", system-ui, sans-serif;
+  --book: "Source Serif 4", "Serif stand-in", Georgia, serif;
   --brand: "Iowan Old Style", Baskerville, Georgia, serif;
   --title-weight: 600;
   --title-track: -.012em;
@@ -101,7 +105,7 @@ button, a { touch-action: manipulation; }
 .menu-toggle { display: none; }
 
 /* Shared title and search */
-.page-intro .container { position:relative; border-bottom:1px solid var(--line); padding-block:24px 32px; }
+.page-intro .container { position:relative; padding-block:24px 32px; }
 .page-heading { padding-block:18px 22px; }
 h1 { font:var(--title-weight) clamp(2.4rem,4vw,3.8rem)/1.08 var(--book); letter-spacing:var(--title-track); overflow-wrap:anywhere; }
 .breadcrumb { display:flex; gap:10px; }
@@ -126,7 +130,7 @@ h1 { font:var(--title-weight) clamp(2.4rem,4vw,3.8rem)/1.08 var(--book); letter-
 .search-form:focus-within .search-submit { color:var(--link); }
 
 /* Guide index and Dutch equivalents */
-.page-content { padding-block:14px 54px; }
+.page-content { padding-block:22px 54px; }
 .directory-tools, .directory-tools label { display:flex; align-items:center; gap:10px; min-height:44px; }
 .directory-tools { justify-content:space-between; margin-block-end:12px; }
 .directory-tools label { cursor:pointer; }
@@ -141,9 +145,13 @@ h1 { font:var(--title-weight) clamp(2.4rem,4vw,3.8rem)/1.08 var(--book); letter-
 .page-content:has(#dutch:checked) .dutch { grid-template-rows:1fr; opacity:1; visibility:visible; }
 
 /* Homepage: a street of topics. Full-width colour comes from a shadow cut off above and below. */
-html:not(.inner-page):has([data-page-kind=home]) .site-header, [data-page-kind=home] .page-intro { background:var(--sky); }
-html:has([data-page-kind=home]) .masthead { border:0; }
-html:has([data-page-kind=home]) .utility-nav a { color:var(--ink); }
+/* The same sky hangs over the title of every page, down to the street its house stands on. */
+html:not(.inner-page):not(:has(:is([data-page-kind=search],[data-page-kind=buying],[data-page-kind=moving]))) .site-header, .page-intro { background:var(--sky); }
+html:has(.page-intro) .masthead { border:0; }
+[data-page-kind=search] .page-intro { background:none; }
+.page-intro { border-bottom:8px solid var(--street); }
+:is([data-page-kind=home],[data-page-kind=search]) .page-intro { border:0; }
+.utility-nav a, .breadcrumb a { color:var(--ink); }
 [data-page-kind=home] .page-intro .container { display:grid; grid-template-columns:1fr min(420px,38%); align-items:center; gap:0 40px; padding-block:26px 30px; border:0; }
 [data-page-kind=home] .page-heading { grid-row:1/3; padding:0; }
 [data-page-kind=home] h1 { font-size:clamp(2.5rem,4.5vw,3.5rem); line-height:1.04; }
@@ -262,7 +270,7 @@ progress::-moz-progress-bar { background: var(--accent); }
 .save-button { border-radius:var(--radius); }
 @media (hover:hover) {
   :is(.term-row,.gap-list a,#related-list a,#term-guides a):hover .icon { transform:translateX(3px); }
-  .utility-nav a:hover { color:var(--link); text-decoration:underline; text-underline-offset:4px; }
+  #guide-index a:hover, .utility-nav a:hover { color:var(--link); text-decoration:underline; text-underline-offset:4px; }
   .save-button:hover { background:var(--hover); }
   .text-button:hover, .related-guides a:hover { color:var(--ink); }
 }
@@ -332,10 +340,31 @@ progress::-moz-progress-bar { background: var(--accent); }
 [data-page-kind=search] .search-form { width:min(100%,720px); }
 [data-page-kind=search] .search-form input { font:400 1.45rem var(--book); }
 [data-page-kind=search] .page-content { padding-top:0; }
-#meaning { margin-top:10px; font-size:1.12rem; color:var(--muted); }
+#meaning { margin-top:10px; font-size:1.12rem; color:var(--ink); }
 .page-heading { padding-bottom:0; }
-#term-results, #suggestions { margin-bottom:28px; }
-#suggestions { margin-top:24px; }
+#task-results, #term-results { margin-top:38px; }
+#task-results:empty, #term-results:empty { display:none; }
+#task-results .gap-list { margin-top:0; }
+#suggestions { font-size:1.12rem; }
+#suggestions a { font-weight:600; }
+#top-results:not(:empty) { margin-bottom:18px; border-bottom:1px solid var(--line); }
+.topic-row { display:flex; align-items:center; gap:16px; min-height:64px; padding-top:6px; color:var(--ink); text-decoration:none; font:var(--title-weight) 1.45rem/1.3 var(--book); }
+.topic-row .house-small { width:42px; height:auto; align-self:flex-end; }
+.topic-row .icon { margin-inline-start:auto; width:16px; color:var(--link); }
+.house-small .shop { fill:var(--sign); }
+
+/* All guides, by topic */
+#guide-index section { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.4fr); gap:8px 40px; padding-block:26px; border-top:1px solid var(--line); }
+#guide-index section:first-child { border-top:0; }
+#guide-index h2 a { display:flex; align-items:flex-end; gap:14px; color:var(--ink); text-decoration:none; }
+#guide-index .house-small { width:48px; height:auto; flex-shrink:0; }
+#guide-index ul { columns:2; column-gap:32px; }
+#guide-index li { break-inside:avoid; }
+#guide-index li a { display:block; padding-block:9px; line-height:1.4; text-decoration:none; }
+
+.prose { max-width:68ch; }
+.prose > * + * { margin-top:16px; }
+.prose h2 { margin-top:36px !important; margin-bottom:0 !important; }
 .empty-state > a { display:inline-block; margin:0 22px 0 0; }
 .page-content h2:not(#topic-grid h2) { font:var(--title-weight) clamp(1.45rem,2vw,1.8rem)/1.25 var(--book); letter-spacing:var(--title-track); margin:0 0 16px; }
 
@@ -357,7 +386,8 @@ progress::-moz-progress-bar { background: var(--accent); }
 .term-row .icon, #term-guides .icon, #related-list .icon { width:16px; color:var(--link); }
 #term-guides a, #related-list a { justify-content:space-between; gap:12px; padding:14px 0; text-decoration:none; }
 #term-guides a { font:var(--title-weight) 1.4rem var(--book); }
-#term-results, [data-view=term] { padding-top:14px; }
+#term-results { padding-top:14px; }
+#term-guides p { max-width:68ch; margin:-6px 0 18px; }
 @media (hover:hover) {
   #examples a:hover, #personal a:hover { text-decoration:underline; text-underline-offset:4px; }
   #letters a:not([aria-current]):hover { background:var(--wash); border-radius:var(--radius); }
@@ -372,8 +402,13 @@ progress::-moz-progress-bar { background: var(--accent); }
   .search-link kbd { display:none; }
 
   .menu-toggle[aria-expanded=false] + nav { display:none; }
-  #main-nav { grid-column:1/-1; grid-row:2; margin:0; padding-bottom:8px; justify-content:space-between; }
-  .page-intro .container { padding-block:18px 16px; }
+  #main-nav { grid-column:1/-1; grid-row:2; margin:0; padding-bottom:8px; }
+  .menu-toggle[aria-expanded=true] + #main-nav { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+  /* Pages outside the app have no menu button. */
+  .wordmark + #main-nav { grid-area:1/2; padding:0; }
+  .wordmark + #main-nav :is(a:not(:first-child),.mark) { display:none; }
+  .page-intro .container { padding-block:14px 18px; }
+  .page-content { padding-top:14px; }
   #title-house svg { height:112px; }
   .page-intro .container:has(#title-house:not([hidden])) .page-heading { padding-inline-end:56px; }
   #examples { gap:4px 14px; margin-top:12px; }
@@ -381,6 +416,8 @@ progress::-moz-progress-bar { background: var(--accent); }
   #personal { gap:16px; }
   .letter-group { grid-template-columns:1fr; }
   #dictionary .letter-group h2 { margin:0; font-size:1.6rem; }
+  #guide-index section { display:block; padding-block:20px; }
+  #guide-index ul { columns:1; padding:10px 0 0 62px; }
   .term-row { grid-template-columns:minmax(0,1fr) auto; gap:4px 14px; padding-block:12px; }
   .term-row .icon { grid-column:2; grid-row:1/3; }
 }

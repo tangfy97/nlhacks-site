@@ -17,7 +17,7 @@ export function renderTopic(guide, helpers) {
     <button type="button" class="icon-button" data-dismiss aria-label="Close">${svg('<path d="m6 6 12 12M18 6 6 18"/>')}</button></header>
     <h2 id="topic-heading" tabindex="-1">${text(title.en)}</h2>
     ${signpostHtml(guide, 'h3')}
-    <p class="guide-checked">Checked ${reviewedOn}</p>
+    ${reviewedOn ? `<p class="guide-checked">Checked ${reviewedOn}</p>` : ''}
     <details><summary>Dutch terms</summary>${termRows(guideTerms.get(id))}</details>
     <details><summary>More ${label.toLowerCase()} guides</summary>${guides.filter(item => item !== guide).map(item=>`<a href="#guide/${item.id}">${text(item.title.en)}</a>`).join('')}</details>`;
 }
