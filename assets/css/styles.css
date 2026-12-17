@@ -407,8 +407,10 @@ progress::-moz-progress-bar { background: var(--accent); }
   /* Pages outside the app have no menu button. */
   .wordmark + #main-nav { grid-area:1/2; padding:0; }
   .wordmark + #main-nav :is(a:not(:first-child),.mark) { display:none; }
-  .page-intro .container { padding-block:14px 18px; }
-  .page-content { padding-top:14px; }
+  .page-intro .container { padding-block:6px 16px; }
+  .page-heading { padding-top:10px; }
+  .page-content { padding-top:10px; }
+  .article-tools { margin-bottom:6px; }
   #title-house svg { height:112px; }
   .page-intro .container:has(#title-house:not([hidden])) .page-heading { padding-inline-end:56px; }
   #examples { gap:4px 14px; margin-top:12px; }
