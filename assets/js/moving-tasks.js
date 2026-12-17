@@ -123,7 +123,7 @@ export function movingStages(answers = {}) {
       'Quotes for moving, rent and insurance.', ['premium'], 'budget', {travel: true}),
     brings('kids') && !short && task('school', 'Look for a school or childcare', 'Start early',
       'School is compulsory from the first day of the month after a child turns five. Most start at four. Ask about language classes for newcomers. For childcare, choose a provider in the official register, or you cannot get the allowance.',
-      'Each child’s ID, school reports and BSN once you have it.', ['school', 'schoolAge', 'childcare']),
+      'Each child’s ID, school reports and BSN once you have it.', ['school', 'schoolAge', 'childcare'], 'school'),
     brings('goods') && task('goods', 'Arrange customs relief for your belongings', `Import within ${limit.customsMove} of moving`,
       `You can bring used belongings without import duty if you have lived outside the EU for long enough and owned them for at least ${limit.customsOwned}. Your moving company files the declaration.`,
       'Signed inventory and proof of your move.', ['customs'], null, {deadline: {limit: 'customsMove', from: 'arrival'}}),
@@ -161,7 +161,7 @@ export function movingStages(answers = {}) {
       'ID, Dutch address and BSN if you have it.', ['iban', 'basicAccount'], 'bank-account'),
     brings('car') && task('car', 'Register your car', 'Before you drive it here',
       'Once you live here, you usually cannot drive with foreign plates. Apply for any tax exemption before the RDW inspects the car.',
-      'Original registration papers, ID and proof of insurance.', ['plates', 'carImport', 'carTax']),
+      'Original registration papers, ID and proof of insurance.', ['plates', 'carImport', 'carTax'], 'car'),
     !short && task('gp', 'Register with a GP', 'Before you need one',
       'Call a huisarts (GP) near your home and ask whether they take new patients. If every practice is full, ask your insurer for help.',
       'ID, insurance details and a list of your medicines.', ['findGP', 'urgent'], 'gp'),
@@ -173,7 +173,7 @@ export function movingStages(answers = {}) {
       'Contract, CV and proof of where you lived before you moved.', ['expat', 'expatForm'], '30-percent', {deadline: {limit: 'expat', from: 'work'}}),
     reason === 'business' && task('company', 'Register your business', 'When you start your business',
       'Most new businesses have to be in the KVK (Chamber of Commerce) register. You need an appointment.',
-      'ID, address and a description of what you do.', ['company']),
+      'ID, address and a description of what you do.', ['company'], 'self-employed'),
   ];
 
   const settling = !resident ? [] : [
@@ -191,7 +191,7 @@ export function movingStages(answers = {}) {
       'BSN for you and your children, and DigiD.', ['childBenefit'], 'allowances'),
     brings('licence') && task('licence', 'Check how long your driving licence is valid', `Within ${limit.licence} of arriving`,
       'Apply to exchange it well before the date. An application does not give you extra time. Some countries’ licences cannot be exchanged, and then you take the Dutch tests.',
-      'Original licence, passport photo and ID.', ['licenceSwap', 'licenceUse'], null, {deadline: {limit: 'licence', from: 'arrival'}}),
+      'Original licence, passport photo and ID.', ['licenceSwap', 'licenceUse'], 'driving-licence', {deadline: {limit: 'licence', from: 'arrival'}}),
     rules && !free && reason === 'family' && task('integration', 'Find out if you must do civic integration', 'When DUO writes to you',
       'People who come for a partner or family often have to. If it applies to you, DUO sends a letter and your municipality makes a plan with you. You usually have ' + limit.integrate + '.',
       'Residence card and any diplomas.', ['integrate'], 'civic-integration'),

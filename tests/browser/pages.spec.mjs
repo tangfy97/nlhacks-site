@@ -9,6 +9,9 @@ const pages = {
   'guide panel': 'guide/buy-21',
   'guide panel with many links': 'guide/buy-2',
   'guide with a table': 'guide/gp',
+  'guide about life here': 'guide/losing-your-job',
+  'guide with phone numbers': 'guide/emergency',
+  'topic list': 'topic/help',
   'guide with many links': 'guide/residence-permit',
   'all guides': 'guides',
   'topic': 'topic/housing',
@@ -82,4 +85,15 @@ test('a page still shows if the script fails', async ({ page }) => {
   await page.goto('/#glossary');
   await expect(page.locator('main')).toBeVisible();
   await expect(page.locator('footer')).toBeVisible();
+});
+
+test('the homepage leads to every topic without listing every guide on a phone', async ({ page }) => {
+  await page.goto('/#home');
+  const groups = page.locator('#topic-grid h2 a');
+  await expect(groups).toHaveCount(10);
+  const phone = page.viewportSize().width <= 650;
+  await expect(page.locator('#topic-grid li a:visible')).toHaveCount(phone ? 0 : await page.locator('#topic-grid li a').count());
+  await page.getByRole('link', { name: 'Work', exact: true }).click();
+  await page.getByRole('link', { name: /Losing your job/ }).click();
+  await expect(page.locator('#page-title')).toHaveText('Losing your job');
 });

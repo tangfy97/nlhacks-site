@@ -78,7 +78,7 @@ All colours are variables at the top of `assets/css/styles.css`. Never write a c
 
 ## Page rules
 
-**Home** is a practical index. Order: headline with search and the canal photograph, the moving sentence with the next three tasks, letters by sender beside the panel for buying a home, six guide groups. The photograph is hidden on phones. Groups become two columns at 860px and one at 650px.
+**Home** is a practical index. Order: headline with search and the canal photograph, the moving sentence with the next three tasks, letters by sender beside the panel for buying a home, the guide groups. The photograph is hidden on phones. Guide groups fill three columns from top to bottom, and two at 860px. On phones only the group names show, and each one opens its own list: every guide at once made the page three times as long.
 
 **Moving here** and **Buying a home** work the same way and share one module, `list.js`. Each is one page: the sentence beside the list it changes. No screens to go through and nothing to finish.
 

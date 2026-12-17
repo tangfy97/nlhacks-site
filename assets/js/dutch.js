@@ -11,6 +11,10 @@ export const dutchWords = [
   'afvalstoffenheffing', 'basisbetaalrekening', 'briefadres', 'eigen risico', 'huisarts', 'huisartsenpost', 'huurtoeslag', 'kinderbijslag',
   'kinderopvangtoeslag', 'kindgebonden budget', 'kraamzorg', 'kwijtschelding', 'M-aangifte', 'OV-chipkaart', 'OV-pas', 'pinnen', 'rioolheffing',
   'tandarts', 'verloskundige', 'waterschap', 'zorgtoeslag',
+  // Words for life after the move
+  'ACM ConsuWijzer', 'Afvalwijzer', 'Denk vooruit', 'Discriminatie.nl', 'Geldfit', 'Kiesraad', 'Mijnpensioenoverzicht', 'Scholen op de kaart', 'Slachtofferhulp', 'Veilig Thuis', 'Verloren of Gevonden',
+  'AOW', 'APK', 'BSO', 'CBR', 'CJIB', 'GGZ', 'IDW', 'KVK', 'aangifte', 'bedrijfsarts', 'cao', 'deurwaarder', 'gastouder', 'grofvuil', 'kinderdagverblijf', 'melding', 'milieustraat',
+  'proeftijd', 'statiegeld', 'vakantiegeld', 'vaststellingsovereenkomst', 'zzp’er',
   // Words for buying a home
   '30%-regeling', 'aankoopmakelaar', 'annuïteitenhypotheek', 'bankgarantie', 'bedenktijd', 'bijleenregeling', 'bouwkundige keuring', 'bouwrente',
   'canon', 'energielabel', 'erfpacht', 'financieringsvoorbehoud', 'gemeente', 'hypotheek', 'hypotheekadviseur', 'hypotheekakte', 'inboedelverzekering',
