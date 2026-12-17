@@ -167,7 +167,9 @@ body:has(#buy-topic[open]) { overflow:hidden; }
 #buy-topic .guide-checked { color:var(--muted); font-size:.9375rem; }
 
 #guide-body { overflow-wrap:anywhere; }
-.guide-intro { margin-bottom:26px; font-size:1.125rem; line-height:1.6; }
+.guide-intro { margin-bottom:26px; }
+/* On phones the first official link has to stay on the first screen. */
+@media (min-width:40.625em) { .guide-intro { font-size:1.125rem; line-height:1.6; } }
 #guide-body h2 { margin-bottom:10px; }
 .official-links li { border-top:1px solid var(--line); }
 .official-links li:last-child { border-bottom:1px solid var(--line); }
