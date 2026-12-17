@@ -20,6 +20,13 @@ An English-language directory for living in the Netherlands. Unpublished guides 
 
 Use `#glossary`, `#glossary/<letter>` or `#term/<slug>` for Dutch lookup. Press / for search and Escape to exit. Search checks both languages, then offers similar spellings on a miss. Run `node --test tests/*.mjs` to check lookup, data integrity and the design rules.
 
+## Browser checks
+
+`npm install` and `npx playwright install chromium webkit` set up the browser tests once. `npm test` then runs everything. The tools are for development only: the site itself still has no dependencies.
+
+- `tests/browser/pages.spec.mjs` opens every kind of page at 1280px, 375px in Safari's engine and 320px in dark mode. It checks accessibility with axe, sideways scrolling, script errors, third-party requests and layout jumps. Add new page types to its list.
+- `tests/browser/buying.spec.mjs` walks through the home-buying check, result, steps and guide panel, including focus and the keyboard.
+
 ## Publication
 
 A guide can link to official pages before its body is ready. Set `sources` to a list of records with `name` and an HTTPS `url`. The body appears only when `sections` (plain text `title` and `body`), at least one source and an actual `reviewedOn` date are present. No sources or dates are inferred.

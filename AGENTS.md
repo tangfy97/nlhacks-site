@@ -1,6 +1,6 @@
 # Working on nlhacks
 
-A static English-language site about living in the Netherlands. Plain HTML, CSS and JavaScript modules, with no build step and no dependencies.
+A static English-language site about living in the Netherlands. Plain HTML, CSS and JavaScript modules, with no build step and no runtime dependencies. Do not add a framework, component library or animation library.
 
 Read before you change anything:
 
@@ -22,11 +22,14 @@ Read before you change anything:
 ## Check your work
 
 ```bash
-python3 -m http.server 4173
-node --test tests/*.mjs
+python3 -m http.server 4173   # preview
+node --test tests/*.mjs       # quick: data and design rules
+npm test                      # everything, in real browsers
 ```
 
-Look at the changed pages at 1280px, 375px and 320px, in light and dark, and with the keyboard. The browser caches modules, so force a reload after editing.
+See README.md for the one-time browser setup. Run `npm test` before you push, and add a test for a bug you fix.
+
+Automatic checks do not judge looks. Look at the changed pages at 1280px, 375px and 320px, in light and dark, and with the keyboard. The browser caches modules, so force a reload after editing.
 
 ## Publishing
 

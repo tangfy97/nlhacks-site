@@ -128,8 +128,6 @@ function renderHome() {
     const done = stage.tasks.filter(task => state.completed.has(task.id)).length;
     return `<a href="#first-steps/${stage.id}"><span class="stage-index">${done === stage.tasks.length ? '✓' : '0' + (index + 1)}</span>${stage.title[language]}${arrow}</a>`;
   }).join('');
-  $('#examples').innerHTML = ['gemeente','zorgtoeslag','belastingdienst'].map(id =>
-    `<a lang="nl" translate="no" href="#term/${id}">${escapeHTML(termById.get(id).nl)}</a>`).join('');
 
   $('#topic-grid').innerHTML = topics.map((topic) => `<section class="topic-group" aria-labelledby="topic-${topic.id}">
     <h2 id="topic-${topic.id}"><a class="topic-heading-link" href="#topic/${topic.id}"><span>${copy(topic.title[language])}</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></h2>
@@ -396,4 +394,6 @@ document.addEventListener('keydown', (event) => {
 });
 $('#year').textContent = new Date().getFullYear();
 localize();
+// Same task as the render, so nothing paints in between and focus still works.
+document.documentElement.className = '';
 renderPage({ focus: location.hash === '#search' });

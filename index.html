@@ -11,6 +11,11 @@
   <link rel="preload" href="assets/fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/buying.css">
+  <script>
+    // Until the first render, hide what would jump or show the wrong page. Any error shows it again.
+    document.documentElement.className = /^#?(home)?$/.test(location.hash) ? 'loading' : 'loading inner-page';
+    addEventListener('error', () => { document.documentElement.className = ''; }, true);
+  </script>
   <script type="module" src="assets/js/app.js"></script>
 </head>
 <body>
@@ -43,11 +48,11 @@
           <button class="clear-search icon-button" id="clear-search" type="button" hidden aria-label="Clear search" data-i18n-aria="clearSearch"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
           <button class="search-submit icon-button" type="submit" aria-label="Search guides" data-i18n-aria="searchLabel"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></button>
         </form>
-        <nav id="examples" aria-label="Example terms"></nav>
+        <nav id="examples" aria-label="Example terms"><a lang="nl" translate="no" href="#term/gemeente">Gemeente</a><a lang="nl" translate="no" href="#term/zorgtoeslag">Zorgtoeslag</a><a lang="nl" translate="no" href="#term/belastingdienst">Belastingdienst</a></nav>
     </div></div>
     <div class="page-content container">
 
-      <section id="buy-lead" aria-label="Buying a home" hidden></section>
+      <section id="buy-lead" hidden></section>
       <section id="move" aria-labelledby="move-title" hidden>
         <div class="section-head"><h2 id="move-title">Moving checklist</h2><a href="#first-steps" id="move-count"></a></div>
         <nav id="stage-links" aria-label="Moving stages"></nav>
@@ -58,7 +63,7 @@
         <button id="print" class="text-button" type="button">Print checklist</button>
       </nav>
       <section id="term-results" aria-label="Dutch terms" hidden></section>
-      <div class="directory-tools" id="directory-tools">
+      <div class="directory-tools" id="directory-tools" hidden>
         <a id="all-guides" href="#guides"><span data-i18n="allGuides">All guides</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
         <span id="result-count" class="result-count" hidden></span>
         <label><input checked id="dutch" type="checkbox" role="switch"><span data-i18n="showDutch">Dutch terms</span></label>
