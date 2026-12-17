@@ -4,8 +4,8 @@ import { createMoving, movingRoute } from './moving.js';
 import { topics, guides } from './content.js';
 import { translate } from './i18n.js';
 import { letters as mail } from './letters.js';
-import { enter, reflow, resize, turn } from './motion.js';
-import { house, smallHouse } from './houses.js';
+import { enter, moor, reflow, resize, turn } from './motion.js';
+import { canal, house, smallHouse } from './houses.js';
 import { escapeHTML } from './html.js';
 import { markDutch } from './dutch.js';
 import { signpostHtml } from './flow-ui.js';
@@ -144,8 +144,48 @@ function openHouse(button) {
   button.setAttribute('aria-expanded', String(opening));
   list.hidden = !opening;
   openTopic = opening ? button.dataset.topic : undefined;
-  if (opening) enter(list, street.matches ? 6 : -6);
+  sail();
+  if (!opening) return;
+  // The guides move, the water under them does not.
+  for (const item of list.children) enter(item, street.matches ? 6 : -6);
+  if (!street.matches) moor($('.boat'));
 }
+// The barge lies at the open house. In the list the water comes to that house.
+function sail() {
+  const water = $('.canal');
+  const at = topics.findIndex(({ id }) => id === openTopic);
+  water.hidden = at < 0;
+  water.style.setProperty('--at', Math.max(at, 0));
+  for (const reflection of water.querySelectorAll('[data-reflection]')) reflection.toggleAttribute('data-open', reflection.dataset.reflection === openTopic);
+  if (at >= 0 && !street.matches) $('#guides-' + openTopic).before(water);
+}
+// The barge can be pulled along too, and opens each house it passes.
+$('#topic-grid').addEventListener('pointerdown', (down) => {
+  const water = down.target.closest('.canal');
+  if (!water || !street.matches || down.button) return;
+  down.preventDefault();
+  water.setPointerCapture(down.pointerId);
+  const houseAt = ({ clientX }) => {
+    const { left, width } = water.getBoundingClientRect();
+    return Math.min(topics.length - 1, Math.max(0, (clientX - left) / width * topics.length - .5));
+  };
+  const open = (at) => openHouse(document.querySelectorAll('#topic-grid .house')[Math.round(at)]);
+  const pull = (event) => {
+    if (!('pulled' in water.dataset) && Math.abs(event.clientX - down.clientX) < 5) return;
+    water.dataset.pulled = '';
+    open(houseAt(event));
+    water.style.setProperty('--at', houseAt(event));
+  };
+  const release = (event) => {
+    water.removeEventListener('pointermove', pull);
+    delete water.dataset.pulled;
+    if (event.type === 'pointerup') open(houseAt(event));
+    sail();
+  };
+  water.addEventListener('pointermove', pull);
+  water.addEventListener('pointerup', release, { once: true });
+  water.addEventListener('pointercancel', release, { once: true });
+});
 $('#topic-grid').addEventListener('click', ({ target }) => { const button = target.closest('.house'); if (button) openHouse(button); });
 street.addEventListener('change', () => {
   if (street.matches) openTopic ??= topics[0].id;
@@ -158,7 +198,8 @@ function renderHome() {
   renderLetter(openLetter);
   buying.renderHome();
   $('#topic-grid').innerHTML = topics.map(({ id, title }, i) => `<h2 style="--i:${i + 1}"><button class="house" type="button" data-topic="${id}" aria-expanded="${id === openTopic}" aria-controls="guides-${id}">${house(id)}${smallHouse(id)}<span class="house-name">${copy(title[language])}</span></button></h2>
-    <ul id="guides-${id}" ${id === openTopic ? '' : 'hidden'}>${guides.filter((guide) => guide.topic === id && (!guide.ref || ['buying', 'mortgage', 'buying-costs'].includes(guide.id))).map((guide) => `<li><a href="${guide.id === 'buying' ? '#topic/mortgage' : '#guide/' + guide.id}">${guideLabel(guide)}</a></li>`).join('')}</ul>`).join('');
+    <ul id="guides-${id}" ${id === openTopic ? '' : 'hidden'}>${guides.filter((guide) => guide.topic === id && (!guide.ref || ['buying', 'mortgage', 'buying-costs'].includes(guide.id))).map((guide) => `<li><a href="${guide.id === 'buying' ? '#topic/mortgage' : '#guide/' + guide.id}">${guideLabel(guide)}</a></li>`).join('')}</ul>`).join('') + canal(topics.map(({ id }) => id));
+  sail();
 }
 
 function renderDirectory(route) {

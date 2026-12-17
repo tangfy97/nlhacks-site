@@ -108,3 +108,31 @@ test('the homepage leads to every topic one house at a time', async ({ page }) =
   await page.getByRole('link', { name: /Losing your job/ }).click();
   await expect(page.locator('#page-title')).toHaveText('Losing your job');
 });
+
+test('the barge lies at the open house', async ({ page }) => {
+  await page.goto('/#home');
+  const boat = page.locator('.boat');
+  const middle = async (locator) => { const { x, width } = await locator.boundingBox(); return x + width / 2; };
+  const house = (name) => page.getByRole('button', { name, exact: true });
+  if (page.viewportSize().width <= 1000) {
+    await expect(boat).toBeHidden();
+    await house('Money').click();
+    await expect(boat).toBeVisible();
+    const top = (await boat.boundingBox()).y;
+    expect(top).toBeGreaterThan((await house('Money').boundingBox()).y);
+    expect(top).toBeLessThan((await house('Getting around').boundingBox()).y);
+    return;
+  }
+  await house('Money').click();
+  expect(Math.abs(await middle(boat) - await middle(house('Money')))).toBeLessThan(2);
+  // Pulled to another house, it opens that one and lies straight in front of it.
+  const { x, y, width, height } = await boat.boundingBox();
+  await page.mouse.move(x + width / 2, y + height / 3);
+  await page.mouse.down();
+  await page.mouse.move(await middle(house('Work')) + 20, y + height / 3, { steps: 8 });
+  await expect(house('Work')).toHaveAttribute('aria-expanded', 'true');
+  await page.mouse.up();
+  expect(Math.abs(await middle(boat) - await middle(house('Work')))).toBeLessThan(2);
+  await expect(page.locator('#topic-grid ul:visible')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /Losing your job/ })).toBeVisible();
+});

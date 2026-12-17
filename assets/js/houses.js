@@ -57,6 +57,11 @@ export function smallHouse(id) {
     <rect class="shop" x="20" y="62" width="80" height="74" stroke="${trim}" stroke-width="4"/>${sign(id, 29, 68, 62)}</svg>`;
 }
 
-/** A barge with moving boxes. */
-export const barge = `<svg class="barge" viewBox="0 0 260 96" aria-hidden="true"><g fill="#d9b48a" stroke="#8a6238" stroke-width="2.500"><path d="M78 28h36v32H78zM118 36h30v24h-30zM88 2h30v26H88z"/><path d="M96 28v10M133 36v8M103 2v8"/></g>
+const barge = `<svg class="barge" viewBox="0 0 260 96"><g fill="#d9b48a" stroke="#8a6238" stroke-width="2.500"><path d="M78 28h36v32H78zM118 36h30v24h-30zM88 2h30v26H88z"/><path d="M96 28v10M133 36v8M103 2v8"/></g>
   <path d="M166 60V24h52l12 36Z" fill="${white}"/><path d="M174 32h16v14h-16zM196 32h16l4 14h-20z" fill="#35557c"/><path d="M6 58H254Q250 92 214 92H48Q12 90 6 58Z" fill="#ff9138"/><path d="M4 58H256" stroke="${white}" stroke-width="7" stroke-linecap="round"/></svg>`;
+
+/** The water in front of the houses: their reflections, and the barge that lies at the open one. */
+export const canal = ids => `<div class="canal" aria-hidden="true">
+  <svg class="ripple" width="0" height="0"><filter id="ripple" x="-5%" width="110%"><feTurbulence type="fractalNoise" baseFrequency=".004 .07" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="12" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+  <div class="reflections">${ids.map(id => `<div data-reflection="${id}">${house(id)}${smallHouse(id)}<i></i></div>`).join('')}</div>
+  <div class="berth"><div class="boat">${barge}${barge}</div></div></div>`;

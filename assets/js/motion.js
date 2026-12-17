@@ -8,6 +8,11 @@ export function enter(element, from = 8) {
   if (element && moves()) element.animate([{opacity: 0, translate: `0 ${from}px`}, {opacity: 1, translate: '0 0'}], {duration: 240, easing: ease});
 }
 
+/** A boat comes in from the side. */
+export function moor(element) {
+  if (moves()) element.animate([{translate: '72px 0'}, {translate: '0 0'}], {duration: 800, easing: ease});
+}
+
 /** Changes a list. What stays slides to its new place and what is new lights up. */
 export function reflow(root, selector, update) {
   const items = () => [...root.querySelectorAll(selector)].map(item => [item.dataset.key ?? item.textContent, item]);

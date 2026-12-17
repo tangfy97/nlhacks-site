@@ -18,7 +18,7 @@
   --on-fill: #241a12;
   --lead: #ffedde;
 
-  /* The canal on the homepage. Text on the water uses the --water- colours. */
+  /* The canal on the homepage. Text on the water uses the --water colours. */
   --sky: #d5e6f3;
   --street: #8496ab;
   --window: #43597a;
@@ -29,7 +29,6 @@
   --water-ink: #f3f7fb;
   --water-muted: #cbd8e6;
   --water-line: #48637f;
-  --water-control: #9db1c8;
   --water-accent: #ffb27a;
 
   --font: "Source Sans 3", system-ui, sans-serif;
@@ -160,6 +159,24 @@ html:has([data-page-kind=home]) .utility-nav a { color:var(--ink); }
 .house { position:relative; display:block; width:100%; padding:0; border:0; background:none; text-align:start; }
 .house svg { display:block; }
 #topic-grid h2 { font:inherit; letter-spacing:0; }
+/* The water brings its own set of the same colours. */
+#topic-grid :is(.canal,ul) {
+  --page:var(--water); --hover:var(--water-hover); --ink:var(--water-ink); --muted:var(--water-muted); --link:var(--water-ink); --line:var(--water-line); --accent:var(--water-accent);
+  background:var(--page); color:var(--ink); box-shadow:0 0 0 100vmax var(--page); clip-path:inset(0 -100vmax);
+}
+.canal { position:relative; user-select:none; }
+.canal svg { display:block; }
+.ripple { position:absolute; }
+.reflections { position:absolute; inset:0; overflow:clip; opacity:.5; filter:url(#ripple); mask-image:linear-gradient(black, transparent); }
+.reflections > div { scale:1 -1; }
+.reflections .pane { fill:var(--window); }
+.reflections .shop { fill:var(--sign); }
+.reflections [data-open] :is(.pane,.shop) { fill:var(--lit); }
+.berth { position:absolute; left:0; translate:calc(var(--at) * 100%); }
+.boat { width:min(170px,14vw); }
+.boat .barge { width:100%; height:auto; }
+/* Its own reflection, upside down from the waterline. */
+.boat .barge + .barge { scale:1 -1; margin-top:-5px; opacity:.3; filter:url(#ripple); mask-image:linear-gradient(transparent 35%, black); }
 #topic-grid li a { display:block; padding-block:8px; color:var(--ink); line-height:1.35; text-decoration:none; }
 #topic-grid .guide-title { font-size:1.12rem; font-weight:600; }
 @media (min-width:1001px) {
@@ -174,7 +191,16 @@ html:has([data-page-kind=home]) .utility-nav a { color:var(--ink); }
   .house[aria-expanded=true] .house-name { background:var(--fill); color:var(--on-fill); border-color:var(--on-fill); }
   #topic-grid h2:has([aria-expanded=true]) { border-color:var(--fill); }
   .house:focus-visible { outline-offset:-3px; }
-  #topic-grid ul { grid-row:2; grid-column:1/-1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-content:start; gap:6px 32px; min-height:272px; padding-block:28px 24px; }
+  .canal { grid-row:2; grid-column:1/-1; height:150px; touch-action:pan-y; cursor:pointer; }
+  .canal .house-small { display:none; }
+  .reflections { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); align-items:start; }
+  .reflections > div { position:relative; }
+  .reflections i { position:absolute; inset:62% 2px 21.500%; background:var(--sign); opacity:.45; }
+  .reflections [data-open] i { background:var(--fill); opacity:1; }
+  .berth { top:46px; width:10%; display:grid; justify-content:center; }
+  .boat { cursor:grab; }
+  .canal[data-pulled], .canal[data-pulled] .boat { cursor:grabbing; }
+  #topic-grid ul { position:relative; margin-top:-1px; grid-row:3; grid-column:1/-1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-content:start; gap:6px 32px; min-height:256px; padding-block:14px 30px; }
 }
 @media (min-width:1001px) and (hover:hover) {
   .house:hover { translate:0 -6px; }
@@ -193,7 +219,13 @@ html:has([data-page-kind=home]) .utility-nav a { color:var(--ink); }
   .house-name { font:var(--title-weight) 1.3rem/1.25 var(--book); }
   .house::after { content:''; width:9px; height:9px; margin:0 6px 4px auto; border:solid var(--accent); border-width:0 2px 2px 0; rotate:45deg; }
   .house[aria-expanded=true]::after { margin:4px 6px 0 auto; rotate:225deg; }
-  #topic-grid ul { padding:8px 0 18px 64px; }
+  .canal { height:84px; }
+  .canal .house-full, .reflections > :not([data-open]) { display:none; }
+  .reflections > div { width:48px; }
+  .berth { inset:12px 0 auto auto; translate:none; }
+  .boat { width:124px; }
+  #topic-grid ul { padding:0 0 18px 64px; }
+  .house[aria-expanded=true] { border-color:var(--street); }
 }
 #title-house { position:absolute; inset:auto 0 0 auto; }
 #title-house svg { display:block; height:150px; }
@@ -385,8 +417,10 @@ h1 { width:fit-content; }
 
   /* First visit to the homepage: the street rises house by house. */
   .arriving #topic-grid .house { animation:arrive .5s var(--ease) backwards; animation-delay:calc(var(--i) * 30ms); }
-  .arriving .barge { animation:moor 1.2s var(--ease) both; }
+  .arriving .boat { animation:moor 1.4s var(--ease) both; }
   .house { transition:translate .25s var(--ease); }
+  .canal:not([data-pulled]) .berth { transition:translate .8s var(--ease); }
+  .reflections :is(.pane,.shop,i) { transition:fill .3s ease-out, background-color .3s ease-out; }
   .house :is(.pane,.shop) { transition:fill .2s ease-out; }
   .house-name { transition:background-color .15s ease-out, color .15s ease-out; }
   [data-top] #title-house { view-transition-name:house; }
@@ -394,7 +428,7 @@ h1 { width:fit-content; }
 @keyframes page-out { to { opacity:0; } }
 @keyframes page-in { from { opacity:0; translate:0 var(--from,8px); } }
 @keyframes arrive { from { translate:0 100%; clip-path:inset(0 0 100%); } to { clip-path:inset(0); } }
-@keyframes moor { from { translate:90px 0; } }
+@keyframes moor { from { translate:-240px 0; } }
 
 #guide-body { max-width:68ch; margin-bottom:36px; }
 #guide-body section { margin-bottom:28px; }
