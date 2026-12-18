@@ -12,7 +12,9 @@ export const back = svg('<path d="m15 5-7 7 7 7"/>');
 export const termRows = (terms, base = '') => terms.map(({id, nl, en}) => `<a class="term-row" href="${base}#term/${id}"><span lang="nl" translate="no">${escapeHTML(nl)}</span><span>${text(en)}</span>${chevron}</a>`).join('');
 
 /** The end of a link to an official page: who runs it, and whether it is in Dutch. */
-export const source = ({provider, lang}) => `<small>${text(provider)}${lang === 'nl' ? ', in Dutch' : ''} ↗</small>`;
+// The arrow says “another website”; the words around it already say which.
+const out = '<span class="out" aria-hidden="true">↗</span>';
+export const source = ({provider, lang}) => `<small>${text(provider)}${lang === 'nl' ? ', in Dutch' : ''} ${out}</small>`;
 export const outside = ({url, lang}) => `href="${escapeHTML(url)}" hreflang="${lang}" target="_blank" rel="noopener noreferrer"`;
 
 export function gapList(items) {
@@ -41,7 +43,7 @@ export function taskRow({id, label, how, documents, due, links, guide}, checked,
 }
 
 const officialLink = item => item.company
-  ? `<li><a ${outside(item)}><span>${text(item.provider)}</span> <small>${text(item.label)}${item.lang === 'nl' ? ', in Dutch' : ''} ↗</small></a></li>`
+  ? `<li><a ${outside(item)}><span>${text(item.provider)}</span> <small>${text(item.label)}${item.lang === 'nl' ? ', in Dutch' : ''} ${out}</small></a></li>`
   : `<li><a ${outside(item)}><span>${text(item.label)}</span> ${source(item)}</a></li>`;
 
 // A table of figures ends with the pages that state them.

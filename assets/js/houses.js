@@ -28,9 +28,9 @@ const signs = {
 };
 
 const looks = {
-  residence: ['#a3482f', 'step', 20], housing: ['#35557c', 'neck', 62], mortgage: ['#dde5ed', 'bell', 6], work: ['#7c3529', 'spout', 50],
-  family: ['#3c6358', 'step', 30], health: ['#c2643b', 'flat', 78], tax: ['#2b4163', 'neck', 10], banking: ['#cfd9e4', 'spout', 44],
-  transport: ['#8f3f2e', 'bell', 28], help: ['#48698f', 'step', 56],
+  residence: ['#965644', 'step', 20], housing: ['#435a75', 'neck', 62], mortgage: ['#d6dde5', 'bell', 6], work: ['#734138', 'spout', 50],
+  family: ['#456059', 'step', 30], health: ['#b07257', 'flat', 78], tax: ['#36465e', 'neck', 10], banking: ['#c6cfd9', 'spout', 44],
+  transport: ['#854c40', 'bell', 28], help: ['#576e89', 'step', 56],
 };
 
 const pane = (x, y, width, height, trim) => `<rect x="${x - 3}" y="${y - 3}" width="${width + 6}" height="${height + 6}" fill="${trim}"/><rect class="pane" x="${x}" y="${y}" width="${width}" height="${height}"/>`;
@@ -44,7 +44,7 @@ export function house(id) {
   const floors = [];
   for (let y = 162; y > top + 58; y -= 50) floors.push(pane(20, y, 28, 34, trim), pane(72, y, 28, 34, trim), `<path d="M34 ${y}v34M86 ${y}v34" stroke="${trim}" stroke-width="2.500"/>`);
   return `<svg class="house-full" viewBox="-3 0 126 330" aria-hidden="true"><path d="${outline}V${ground}H0Z" fill="${colour}"/>
-    <path d="${outline}" fill="none" stroke="${trim}" stroke-width="5" stroke-linejoin="round"/>${pane(50, top + 24, 20, 22, trim)}${floors.join('')}
+    <path d="${outline}" fill="none" stroke="${trim}" stroke-width="3" stroke-linejoin="round"/>${pane(50, top + 24, 20, 22, trim)}${floors.join('')}
     <rect x="11" y="266" width="62" height="54" fill="${trim}"/><rect class="shop" x="14" y="269" width="56" height="48"/>${sign(id, 21, 272, 42)}
     <rect x="81" y="264" width="30" height="66" fill="${trim}"/><rect x="84" y="267" width="24" height="63" fill="${ink}"/><rect class="pane" x="87" y="270" width="18" height="13"/></svg>`;
 }
@@ -53,7 +53,7 @@ export function house(id) {
 export function smallHouse(id) {
   const [colour, gable] = looks[id];
   const trim = ['mortgage', 'banking'].includes(id) ? ink : white;
-  return `<svg class="house-small" viewBox="-3 -1 126 152" aria-hidden="true"><path d="${gables[gable](4)}V150H0Z" fill="${colour}"/><path d="${gables[gable](4)}" fill="none" stroke="${trim}" stroke-width="5" stroke-linejoin="round"/>
+  return `<svg class="house-small" viewBox="-3 -1 126 152" aria-hidden="true"><path d="${gables[gable](4)}V150H0Z" fill="${colour}"/><path d="${gables[gable](4)}" fill="none" stroke="${trim}" stroke-width="3" stroke-linejoin="round"/>
     <rect class="shop" x="20" y="62" width="80" height="74" stroke="${trim}" stroke-width="4"/>${sign(id, 29, 68, 62)}</svg>`;
 }
 

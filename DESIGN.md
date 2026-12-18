@@ -16,24 +16,24 @@ All colours are variables at the top of `assets/css/styles.css`, each written on
 
 | Variable | Light | Dark | Use |
 |---|---|---|---|
-| `--page` | `#fbfcfd` | `#151d29` | Page background |
-| `--hover` | `#edf1f6` | `#212c3b` | Quiet panels, hover |
-| `--ink` | `#22324a` | `#dfe6ef` | Body text and headings |
-| `--muted` | `#3e4e64` | `#b0bccb` | Secondary text |
-| `--line` | `#d0d9e3` | `#374559` | Decorative dividers |
-| `--control` | `#74849a` | `#8494aa` | Borders of inputs, options and switches |
-| `--link` | `#1f4577` | `#a9c8f2` | Links |
+| `--page` | `#f6f7f8` | `#14191f` | Page background |
+| `--hover` | `#eceff2` | `#1d232a` | Quiet panels, hover |
+| `--ink` | `#1d2732` | `#e6eaee` | Body text and headings |
+| `--muted` | `#414c59` | `#aeb7c1` | Secondary text |
+| `--line` | `#dde2e7` | `#2b333c` | Decorative dividers |
+| `--control` | `#74849a` | `#7f8b98` | Borders of inputs, options and switches |
+| `--link` | `#224872` | `#a9c6e8` | Links |
 | `--fill` | `#ff9138` | `#f79a52` | Primary button, name board of the open house |
 | `--on-fill` | `#241a12` | `#241a12` | Text on `--fill` |
 | `--lead` | `#ffedde` | `#33291f` | Selected option, new task |
 | `--accent` | `#b34700` | `#ffb27a` | Focus ring, arrows, selected border, progress |
-| `--sky` | `#d5e6f3` | `#1d2c42` | Sky behind the houses |
-| `--street` | `#8496ab` | `#5d708a` | Kerb under the houses |
+| `--sky` | `#e8edf1` | `#1a2128` | Sky behind the houses |
+| `--street` | `#b9c3cd` | `#3a4550` | Kerb under the houses |
 | `--window` | `#43597a` | `#33465f` | Dark window |
 | `--lit` | `#ffcf7d` | `#ffcf7d` | Lit window: open or under the pointer |
 | `--sign` | `#f7f9fb` | `#f7f9fb` | Shop window behind a sign |
-| `--water` | `#1b3450` | `#10263c` | Canal, behind the open guides |
-| `--water-hover` | `#2a4868` | `#1e3a56` | Hover on the water |
+| `--water` | `#22394f` | `#111c27` | Canal, behind the open guides |
+| `--water-hover` | `#2f4a63` | `#1c2b3a` | Hover on the water |
 | `--water-ink` | `#f3f7fb` | `#f3f7fb` | Text on the water |
 | `--water-muted` | `#cbd8e6` | `#cbd8e6` | Secondary text on the water |
 | `--water-line` | `#48637f` | `#48637f` | Dividers on the water |
@@ -49,8 +49,8 @@ All colours are variables at the top of `assets/css/styles.css`, each written on
 
 ## Type
 
-- Headings: **Source Serif 4**, weight 600, tracking -0.012em (`--book`, `--title-weight`, `--title-track`).
-- Everything else: **Source Sans 3**, 400 for text and 600 for labels and buttons (`--font`).
+- Headings: **Source Serif 4**, weight 500, tracking -0.02em (`--book`, `--title-weight`, `--title-track`).
+- Everything else: **Source Sans 3**, 400 for text, 500 for rows of links and the names on the houses, 600 for labels and buttons (`--font`).
 - The wordmark uses `--brand` in bold italic, with an orange full stop and a small ™ after it. The ™ stands only there.
 - Our name, *nlhacks*, is always set like the logo: `--brand`, bold italic, tight, never translated (`.brand`, `translate="no"`). `text()` and `copy()` do this for copy; write it by hand in static HTML. In running text it has no full stop, so it never looks like the end of a sentence; the footer link keeps the orange one. Browser tab titles and link previews cannot be styled and stay plain.
 - The base size is 17px (`html { font-size: 106.25% }`) because Source Sans runs small. Use `rem`. Nothing renders below 15px.
@@ -68,12 +68,16 @@ All colours are variables at the top of `assets/css/styles.css`, each written on
 - Give the English meaning the first time: “*taxatie* (valuation)”.
 - Navigation, search, empty states and accessible names are in English.
 
+## Look: Fog
+
+Calm and Nordic: cool fog greys instead of a blue sky, a neutral charcoal in dark, hairline rules, lighter headings, and houses in muted colours with thin outlines, so the one orange board and the lit windows carry the attention. The kerb under the sky is 2px on inner pages and 3px under the houses. “Watch out” is a fine outline, not a filled panel.
+
 ## Layout
 
 - Content is at most 1160px wide, with side margins of 56px, 36px up to 1100px and 20px up to 650px. A list is at most 720px wide.
 - Corners use `--radius` (8px). Full rounding is for the switch; the small keyboard hint uses 4px.
 - Group with space first, then a 1px `--line` rule. No gradients or nested cards. Only something that floats over the page, such as the open list of choices, has a shadow (`--float`).
-- Rows that lead somewhere answer the pointer with `--wash` across their whole width, and their arrow moves 3px.
+- Rows that lead somewhere answer the pointer with `--wash` across their whole width, and their arrow moves 3px. The ↗ of a link to another website leans 2px the way it points and is hidden from screen readers, because the words beside it say where it goes. Underlined links firm up to 2px under the pointer.
 - Beside a list, the sentence stays in view on large screens. On phones the count and progress stay at the top instead.
 - Interactive targets are at least 44px high. Rows are 64 to 68px.
 - The navigation lists the four main entrances. On phones they open from Menu in two columns.

@@ -9,13 +9,13 @@
 :root {
   /* Each colour has its light and its dark value. The system chooses, unless someone picked one (theme.js). */
   color-scheme: light dark;
-  --page: light-dark(#fbfcfd, #151d29);
-  --hover: light-dark(#edf1f6, #212c3b);
-  --ink: light-dark(#22324a, #dfe6ef);
-  --muted: light-dark(#3e4e64, #b0bccb);
-  --line: light-dark(#d0d9e3, #374559);
-  --control: light-dark(#74849a, #8494aa);
-  --link: light-dark(#1f4577, #a9c8f2);
+  --page: light-dark(#f6f7f8, #14191f);
+  --hover: light-dark(#eceff2, #1d232a);
+  --ink: light-dark(#1d2732, #e6eaee);
+  --muted: light-dark(#414c59, #aeb7c1);
+  --line: light-dark(#dde2e7, #2b333c);
+  --control: light-dark(#74849a, #7f8b98);
+  --link: light-dark(#224872, #a9c6e8);
 
   /* Orange is for the next action and the current place. Fills carry dark text. */
   --accent: light-dark(#b34700, #ffb27a);
@@ -24,13 +24,13 @@
   --lead: light-dark(#ffedde, #33291f);
 
   /* The canal on the homepage. Text on the water uses the --water colours. */
-  --sky: light-dark(#d5e6f3, #1d2c42);
-  --street: light-dark(#8496ab, #5d708a);
+  --sky: light-dark(#e8edf1, #1a2128);
+  --street: light-dark(#b9c3cd, #3a4550);
   --window: light-dark(#43597a, #33465f);
   --lit: #ffcf7d;
   --sign: #f7f9fb;
-  --water: light-dark(#1b3450, #10263c);
-  --water-hover: light-dark(#2a4868, #1e3a56);
+  --water: light-dark(#22394f, #111c27);
+  --water-hover: light-dark(#2f4a63, #1c2b3a);
   --water-ink: #f3f7fb;
   --water-muted: #cbd8e6;
   --water-line: #48637f;
@@ -39,8 +39,8 @@
   --font: "Source Sans 3", "Sans stand-in", system-ui, sans-serif;
   --book: "Source Serif 4", "Serif stand-in", Georgia, serif;
   --brand: "Iowan Old Style", Baskerville, Georgia, serif;
-  --title-weight: 600;
-  --title-track: -.012em;
+  --title-weight: 500;
+  --title-track: -.02em;
   --radius: 8px;
   --wash: color-mix(in oklab, var(--link) 7%, transparent);
   --float: 0 1px 2px rgb(13 22 36 / .08), 0 12px 32px -8px rgb(13 22 36 / .22);
@@ -60,6 +60,7 @@ button, input { font: inherit; }
 button, a, input, summary { -webkit-tap-highlight-color: transparent; }
 button { color: inherit; cursor: pointer; }
 a { color: var(--link); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.out { display:inline-block; }
 p, h1, h2, h3 { margin: 0; }
 ul { margin: 0; padding: 0; list-style: none; }
 h1, h2, h3 { font-weight: 600; text-wrap: balance; }
@@ -139,9 +140,9 @@ h1 { font:var(--title-weight) min(clamp(2.4rem,4vw,3.8rem),13vw)/1.08 var(--book
 .site-header, .page-intro { background:var(--sky); }
 .masthead { border:0; }
 /* Pages without a title band keep the sky in the header, and the kerb right below it. */
-html:not(.inner-page):has(:is([data-page-kind=search],[data-page-kind=buying],[data-page-kind=moving])) .site-header { border-bottom:8px solid var(--street); }
+html:not(.inner-page):has(:is([data-page-kind=search],[data-page-kind=buying],[data-page-kind=moving])) .site-header { border-bottom:2px solid var(--street); }
 [data-page-kind=search] .page-intro { background:none; }
-.page-intro { border-bottom:8px solid var(--street); }
+.page-intro { border-bottom:2px solid var(--street); }
 :is([data-page-kind=home],[data-page-kind=search]) .page-intro { border:0; }
 .utility-nav a, .breadcrumb a { color:var(--ink); }
 [data-page-kind=home] .page-intro .container { display:grid; grid-template-columns:1fr min(420px,38%); align-items:center; gap:0 40px; padding-block:26px 30px; border:0; }
@@ -178,16 +179,16 @@ html:not(.inner-page):has(:is([data-page-kind=search],[data-page-kind=buying],[d
 /* Its own reflection, upside down from the waterline. */
 .boat .barge + .barge { scale:1 -1; margin-top:-5px; opacity:.3; filter:url(#ripple); mask-image:linear-gradient(transparent 35%, black); }
 #topic-grid li a { display:block; padding-block:8px; color:var(--ink); line-height:1.35; text-decoration:none; }
-#topic-grid .guide-title { font-size:1.12rem; font-weight:600; }
+#topic-grid .guide-title { font-size:1.12rem; font-weight:500; }
 @media (min-width:62.5625em) {
   #topic-grid { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); }
-  #topic-grid h2 { grid-row:1; position:relative; z-index:1; border-bottom:10px solid var(--street); }
+  #topic-grid h2 { grid-row:1; position:relative; z-index:1; border-bottom:3px solid var(--street); }
   /* Sky and street run on past both ends of the row. */
-  #topic-grid::before { content:''; grid-row:1; grid-column:1/-1; background:var(--sky); border-bottom:10px solid var(--street); margin-inline:calc(50% - 50vw); }
+  #topic-grid::before { content:''; grid-row:1; grid-column:1/-1; background:var(--sky); border-bottom:3px solid var(--street); margin-inline:calc(50% - 50vw); }
   #topic-grid h2 { grid-column:var(--i); }
   .house .house-small { display:none; }
   .house-full { width:100%; height:auto; }
-  .house-name { position:absolute; inset:62% 2px 21.500%; display:grid; place-items:center; border:2px solid var(--ink); border-radius:4px; background:var(--page); color:var(--ink); font-size:min(1rem,1.7vw); font-weight:600; line-height:1.12; text-align:center; text-wrap:balance; }
+  .house-name { position:absolute; inset:62% 2px 21.500%; display:grid; place-items:center; border:1.5px solid var(--ink); border-radius:3px; background:var(--page); color:var(--ink); font-size:min(1rem,1.7vw); font-weight:500; line-height:1.12; text-align:center; text-wrap:balance; }
   .house[aria-expanded=true] .house-name { background:var(--fill); color:var(--on-fill); border-color:var(--on-fill); }
   #topic-grid h2:has([aria-expanded=true]) { border-color:var(--fill); }
   .house:focus-visible { outline-offset:-3px; }
@@ -268,6 +269,8 @@ progress::-moz-progress-bar { background: var(--accent); }
   .text-button:hover, .related-guides a:hover { color:var(--ink); }
 }
 @media (prefers-reduced-motion:no-preference) {
+  /* The arrow of a link to another website leans the way it points. */
+  .out { transition:translate .2s var(--ease); }
   /* Colours change at once when someone switches between light and dark. */
   .theme-switching, .theme-switching * { transition:none !important; }
   #dutch::before { transition:transform 300ms var(--ease); }
@@ -390,6 +393,9 @@ progress::-moz-progress-bar { background: var(--accent); }
 #term-guides { max-width:68ch; }
 #term-guides p { max-width:68ch; margin:-6px 0 18px; }
 @media (hover:hover) {
+  a:hover .out { translate:2px -2px; }
+  /* Underlined links firm up under the pointer. */
+  :is(p, li, .breadcrumb, .table-source) a:hover { text-decoration-thickness:2px; }
   #examples a:hover, #personal a:hover { text-decoration:underline; text-underline-offset:4px; }
   #letters a:not([aria-current]):hover { background:var(--wash); border-radius:var(--radius); }
 }

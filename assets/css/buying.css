@@ -173,9 +173,9 @@ body:has(#buy-topic[open]) { overflow:hidden; }
 #guide-body h2 { margin-bottom:10px; }
 .official-links li { border-top:1px solid var(--line); }
 .official-links li:last-child { border-bottom:1px solid var(--line); }
-.official-links a { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 20px; padding:13px 0; font-weight:600; line-height:1.4; text-decoration:none; }
+.official-links a { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 20px; padding:13px 0; font-weight:500; line-height:1.4; text-decoration:none; }
 .official-links small { color:var(--muted); font-size:.9375rem; font-weight:400; }
-.watch-list { padding:20px 24px; border-radius:var(--radius); background:var(--hover); }
+.watch-list { padding:20px 24px; border:1px solid var(--line); border-radius:var(--radius); }
 .watch-list ul { padding-inline-start:20px; list-style:disc; }
 .watch-list li { padding-block:4px; }
 .watch-list li::marker { color:var(--accent); }
