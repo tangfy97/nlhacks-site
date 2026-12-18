@@ -19,6 +19,7 @@
   <link rel="preload" href="/assets/fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/styles.css">
   <link rel="stylesheet" href="/assets/css/buying.css">
+  <link rel="stylesheet" href="/assets/css/hacks.css">
   <script src="/assets/theme.js"></script>
 </head>
 <body>
@@ -27,12 +28,13 @@
     <div class="masthead container">
       <a class="wordmark" href="/" translate="no">nlhacks<span aria-hidden="true">.</span><sup aria-hidden="true">™</sup><span class="sr-only"> home</span></a>
       <nav class="utility-nav" id="main-nav" aria-label="Main navigation">
+        <a href="/hacks/">Hacks</a>
         <a href="/guide/" aria-current="page">Guides<span class="mark"></span></a>
         <a href="/#glossary">Dutch A–Z</a>
         <a href="/#first-steps">Moving here</a>
         <a href="/#topic/mortgage">Buying a home</a>
       </nav>
-      <a class="search-link" href="/#search" aria-label="Search terms and guides"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></a>
+      <a class="search-link" href="/#search" aria-label="Search guides, hacks and terms"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></a>
       <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg></button>
     </div>
   </header>
@@ -49,9 +51,66 @@
     <article class="article-view">
       <div class="article-tools"><p>Checked 17 December 2026</p><button class="text-button" type="button" data-guide="public-transport" hidden>Save</button></div>
       <div id="guide-body"><p class="guide-intro">Tap in and out with your bank card, phone or travel card on every train, tram, bus and metro. If you travel often, a subscription can be cheaper.</p>
-    <section><h2>Travel</h2><ul class="official-links"><li><a href="https://9292.nl/en" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Plan any trip</span> <small>9292 <span class="out" aria-hidden="true">↗</span></small></a></li><li><a href="https://www.ns.nl/en/service-and-contact/your-card/frequently-asked-questions-about-travelling-with-a-payment-card" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Tapping in with your bank card</span> <small>NS <span class="out" aria-hidden="true">↗</span></small></a></li><li><a href="https://www.ns.nl/reizen/hoe-reis-je-met-de-trein/daluren" hreflang="nl" target="_blank" rel="noopener noreferrer"><span>Off-peak hours</span> <small>NS, in Dutch <span class="out" aria-hidden="true">↗</span></small></a></li><li><a href="https://www.ovpay.nl/en" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Check a trip or correct it</span> <small>OVpay <span class="out" aria-hidden="true">↗</span></small></a></li><li><a href="https://www.ov-chipkaart.nl/reizen-met-de-ov-chipkaart" hreflang="nl" target="_blank" rel="noopener noreferrer"><span>Travel cards and what is changing</span> <small><i lang="nl" translate="no">OV-chipkaart</i>, in Dutch <span class="out" aria-hidden="true">↗</span></small></a></li><li><a href="https://duo.nl/particulier/student-travel-product/index.jsp" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Travel product for students</span> <small><i lang="nl" translate="no">DUO</i> <span class="out" aria-hidden="true">↗</span></small></a></li></ul></section>
+    <section><h2>Travel</h2><ul class="official-links"><li><a href="https://9292.nl/en" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Plan any trip</span> <small>9292 <span class="out" aria-hidden="true">↗</span></small></a></li><li><a href="https://www.ns.nl/en/service-and-contact/your-card/frequently-asked-questions-about-travelling-with-a-payment-card" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Tapping in with your bank card</span> <small>NS <span class="out" aria-hidden="true">↗</span></small></a></li><li><a href="https://www.ns.nl/reizen/hoe-reis-je-met-de-trein/daluren" hreflang="nl" target="_blank" rel="noopener noreferrer"><span>Off-peak hours</span> <small>NS, in Dutch <span class="out" aria-hidden="true">↗</span></small></a></li><li><a href="https://www.ovpay.nl/en" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Check a trip or correct it</span> <small><i lang="nl" translate="no">OVpay</i> <span class="out" aria-hidden="true">↗</span></small></a></li><li><a href="https://www.ov-chipkaart.nl/reizen-met-de-ov-chipkaart" hreflang="nl" target="_blank" rel="noopener noreferrer"><span>Travel cards and what is changing</span> <small><i lang="nl" translate="no">OV-chipkaart</i>, in Dutch <span class="out" aria-hidden="true">↗</span></small></a></li><li><a href="https://duo.nl/particulier/student-travel-product/index.jsp" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Travel product for students</span> <small><i lang="nl" translate="no">DUO</i> <span class="out" aria-hidden="true">↗</span></small></a></li></ul></section>
     <section class="watch-list"><h2>Watch out</h2><ul><li>Forgot to tap out? You pay more. You can ask for the money back online.</li><li>Change from one train company to another? Tap out and in again at the right posts.</li><li>Everyone needs their own card or phone.</li><li>Check when a discount applies. Off-peak (<i lang="nl" translate="no">daluren</i>) on the train is 9:00 to 16:00 and after 18:30 on weekdays, and all weekend.</li></ul></section>
     </div>
+      <section class="guide-hacks" aria-labelledby="guide-hacks-title"><h2 id="guide-hacks-title">Hacks</h2><ul class="hack-grid"><li class="hack" data-key="late-train" data-kind="money"><article aria-labelledby="hack-late-train">
+    <p class="hack-kind"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.6a4 4 0 1 0 0 6.8M7.2 11h6M7.2 13.4h6"/></svg><span>Save money</span></p>
+    <h3 class="hack-title" id="hack-late-train" tabindex="-1">Claim your fare back for a late train</h3>
+    <p class="hack-text">NS pays back part of your fare from 30 minutes of delay, and sooner on high-speed trains. Claim within 3 months, in <i lang="nl" translate="no">Mijn NS</i> or with the online form.</p>
+    <ul class="official-links hack-links"><li><a href="https://www.ns.nl/en/service-and-contact/refund/refunds-for-delays-on-a-domestic-route" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Money back for a delay</span> <small>NS <span class="out" aria-hidden="true">↗</span></small></a></li></ul>
+    
+    
+  </article></li><li class="hack" data-key="off-peak" data-kind="money"><article aria-labelledby="hack-off-peak">
+    <p class="hack-kind"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.6a4 4 0 1 0 0 6.8M7.2 11h6M7.2 13.4h6"/></svg><span>Save money</span></p>
+    <h3 class="hack-title" id="hack-off-peak" tabindex="-1">Travel off-peak for 40% less</h3>
+    <p class="hack-text">A <i lang="nl" translate="no">Dal Voordeel</i> subscription takes 40% off train fares outside rush hour, at weekends and on public holidays. On weekdays that is 9:00 to 16:00 and after 18:30.</p>
+    <ul class="official-links hack-links"><li><a href="https://www.ns.nl/reizen/hoe-reis-je-met-de-trein/daluren" hreflang="nl" target="_blank" rel="noopener noreferrer"><span>Off-peak hours</span> <small>NS, in Dutch <span class="out" aria-hidden="true">↗</span></small></a></li></ul>
+    
+    
+  </article></li><li class="hack" data-key="co-travel" data-kind="money"><article aria-labelledby="hack-co-travel">
+    <p class="hack-kind"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.6a4 4 0 1 0 0 6.8M7.2 11h6M7.2 13.4h6"/></svg><span>Save money</span></p>
+    <h3 class="hack-title" id="hack-co-travel" tabindex="-1">Take up to three people along at a discount</h3>
+    <p class="hack-text">With an NS season ticket, up to three people travelling with you off-peak get 40% off. Share it with a co-travel code. Not every subscription includes it.</p>
+    <ul class="official-links hack-links"><li><a href="https://www.ns.nl/en/travel/check-in-check-out/traveling-with-the-ov-chipkaart/co-travel-discount" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Co-travel discount</span> <small>NS <span class="out" aria-hidden="true">↗</span></small></a></li></ul>
+    
+    
+  </article></li><li class="hack" data-key="kids-train" data-kind="money"><article aria-labelledby="hack-kids-train">
+    <p class="hack-kind"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.6a4 4 0 1 0 0 6.8M7.2 11h6M7.2 13.4h6"/></svg><span>Save money</span></p>
+    <h3 class="hack-title" id="hack-kids-train" tabindex="-1">Children under four travel free</h3>
+    <p class="hack-text">Children up to 3 need no ticket. With <i lang="nl" translate="no">Kids Vrij</i>, up to three children aged 4 to 11 travel free with you, even in rush hour.</p>
+    <ul class="official-links hack-links"><li><a href="https://www.ns.nl/en/products/children-by-train" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Children on the train</span> <small>NS <span class="out" aria-hidden="true">↗</span></small></a></li></ul>
+    
+    
+  </article></li><li class="hack" data-key="bank-card-travel" data-kind="time"><article aria-labelledby="hack-bank-card-travel">
+    <p class="hack-kind"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.4V12l3.2 2"/></svg><span>Save time</span></p>
+    <h3 class="hack-title" id="hack-bank-card-travel" tabindex="-1">Tap your bank card instead of buying a ticket</h3>
+    <p class="hack-text">Tap in and out with a contactless bank card or phone. There is nothing to activate, and a day of trips comes off your account as one payment the next day.</p>
+    <ul class="official-links hack-links"><li><a href="https://www.ns.nl/en/travel/check-in-check-out/debit-card" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Travel with your bank card</span> <small>NS <span class="out" aria-hidden="true">↗</span></small></a></li></ul>
+    
+    
+  </article></li><li class="hack" data-key="wrong-tap" data-kind="money"><article aria-labelledby="hack-wrong-tap">
+    <p class="hack-kind"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.6a4 4 0 1 0 0 6.8M7.2 11h6M7.2 13.4h6"/></svg><span>Save money</span></p>
+    <h3 class="hack-title" id="hack-wrong-tap" tabindex="-1">Tapped in by mistake? Tap out at once</h3>
+    <p class="hack-text">Check out again at the same station within the hour and the trip is cancelled. You pay nothing.</p>
+    <ul class="official-links hack-links"><li><a href="https://www.ns.nl/en/travel/check-in-check-out/debit-card" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Travel with your bank card</span> <small>NS <span class="out" aria-hidden="true">↗</span></small></a></li></ul>
+    
+    
+  </article></li><li class="hack" data-key="missed-tap-out" data-kind="money"><article aria-labelledby="hack-missed-tap-out">
+    <p class="hack-kind"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.6a4 4 0 1 0 0 6.8M7.2 11h6M7.2 13.4h6"/></svg><span>Save money</span></p>
+    <h3 class="hack-title" id="hack-missed-tap-out" tabindex="-1">Forgot to tap out? Fix it online</h3>
+    <p class="hack-text">Travelled with a bank card? Add the missing check-out on the <i lang="nl" translate="no">OVpay</i> website from 6 hours after your trip, and the difference comes back to your account.</p>
+    <ul class="official-links hack-links"><li><a href="https://www.ns.nl/en/service-and-contact/refund/forgot-to-check-in-or-check-out" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Forgot to check in or out</span> <small>NS <span class="out" aria-hidden="true">↗</span></small></a></li></ul>
+    
+    
+  </article></li><li class="hack" data-key="group-ticket" data-kind="money"><article aria-labelledby="hack-group-ticket">
+    <p class="hack-kind"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.6a4 4 0 1 0 0 6.8M7.2 11h6M7.2 13.4h6"/></svg><span>Save money</span></p>
+    <h3 class="hack-title" id="hack-group-ticket" tabindex="-1">Travelling as a group? Share one ticket</h3>
+    <p class="hack-text">The Off-Peak Group Ticket covers 2 to 7 people who travel together outside rush hour.</p>
+    <ul class="official-links hack-links"><li><a href="https://www.ns.nl/en/tickets/off-peak-group-ticket" hreflang="en" target="_blank" rel="noopener noreferrer"><span>Off-peak group ticket</span> <small>NS <span class="out" aria-hidden="true">↗</span></small></a></li></ul>
+    
+    
+  </article></li></ul></section>
       <div class="article-layout">
         <section class="article-terms"><h2>Dutch terms</h2><div id="guide-terms"><a class="term-row" href="/#term/openbaar-vervoer-ov"><span lang="nl" translate="no">Openbaar vervoer (ov)</span><span>Public transport</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a><a class="term-row" href="/#term/inchecken-en-uitchecken"><span lang="nl" translate="no">Inchecken en uitchecken</span><span>Tapping in and out</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a><a class="term-row" href="/#term/ov-chipkaart"><span lang="nl" translate="no">OV-chipkaart</span><span>Older public transport card</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a><a class="term-row" href="/#term/ov-pas"><span lang="nl" translate="no">OV-pas</span><span>New public transport card</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></div></section>
         <aside class="related-guides"><h2>Related guides</h2><ul id="related-list"><li><a href="/guide/cycling/">Cycling</a></li><li><a href="/guide/driving-licence/">Driving licence</a></li><li><a href="/guide/car/">Having a car</a></li></ul></aside>
@@ -59,7 +118,7 @@
     </article>
     </div>
   </main>
-  <footer class="site-footer"><div class="footer-inner container"><a class="brand" href="/" translate="no">nlhacks<span aria-hidden="true">.</span></a><a href="/#glossary">Dutch A–Z</a><a href="/guide/">Guides</a><a href="/#about">About</a><span class="copyright">© <span class="brand" translate="no">nlhacks</span></span></div></footer>
+  <footer class="site-footer"><div class="footer-inner container"><a class="brand" href="/" translate="no">nlhacks<span aria-hidden="true">.</span></a><a href="/hacks/">Hacks</a><a href="/#glossary">Dutch A–Z</a><a href="/guide/">Guides</a><a href="/#about">About</a><span class="copyright">© <span class="brand" translate="no">nlhacks</span></span></div></footer>
   <script src="/assets/save.js"></script>
 </body>
 </html>

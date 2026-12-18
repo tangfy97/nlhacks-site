@@ -11,6 +11,8 @@ import { canal, house, smallHouse } from './houses.js';
 import { escapeHTML } from './html.js';
 import { markBrand, markDutch } from './dutch.js';
 import { gapList, outside, signpostHtml, source, termRows } from './flow-ui.js';
+import { createHacks, hackRow, hacksRoute } from './hacks-view.js';
+import { hacks as allHacks } from './hacks.js';
 
 const $ = (selector) => document.querySelector(selector);
 const guideById = new Map(guides.map((guide) => [guide.id, guide]));
@@ -60,6 +62,8 @@ function readRoute(hash = location.hash.slice(1)) {
   if (buy) return { view: 'buying', step: buy };
   const move = movingRoute(hash);
   if (move) return { view: 'moving', step: move };
+  const hack = hacksRoute(hash);
+  if (hack) return { view: 'hacks', hacks: hack };
   if (hash.startsWith('guide/') && guideById.has(hash.slice(6))) {
     const guide = guideById.get(hash.slice(6));
     if (guide.topic === 'mortgage') return { view:'buying', passage:guide.id };
@@ -87,7 +91,7 @@ function localize() {
 }
 
 function renderNavigation(route) {
-  const active = route.view === 'moving' ? '#first-steps' : route.view === 'buying' ? '#topic/mortgage' : route.term || route.view === 'glossary' ? '#glossary' :
+  const active = route.view === 'hacks' ? '#hacks' : route.view === 'moving' ? '#first-steps' : route.view === 'buying' ? '#topic/mortgage' : route.term || route.view === 'glossary' ? '#glossary' :
     route.guide || (route.view === 'directory' && route.query === undefined) ? '#guides' : '';
   $('#personal').hidden = route.view !== 'directory' || Boolean(route.topic) || route.query !== undefined;
   document.querySelectorAll('#main-nav a, #personal a').forEach(link => {
@@ -98,8 +102,9 @@ function renderNavigation(route) {
       link.insertAdjacentHTML('beforeend', '<span class="mark"></span>');
     } else link.removeAttribute('aria-current');
   });
-  $('#saved-count').textContent = `(${state.saved.size})`;
-  $('#saved-count').hidden = state.saved.size === 0;
+  const saved = state.saved.size + hacksView.count;
+  $('#saved-count').textContent = `(${saved})`;
+  $('#saved-count').hidden = saved === 0;
 }
 
 function guideLabel(guide) {
@@ -202,9 +207,16 @@ function renderHome() {
   $('#letter-senders').innerHTML = mail.map(({ id, sender }) => `<label class="chip"><input type="radio" name="letter" value="${id}" ${id === openLetter ? 'checked' : ''}><span lang="nl" translate="no" data-text="${sender}">${sender}</span></label>`).join('');
   renderLetter(openLetter);
   buying.renderHome();
+  hacksView.renderHome();
   $('#topic-grid').innerHTML = topics.map(({ id, title }, i) => `<h2 style="--i:${i + 1}"><button class="house" type="button" data-topic="${id}" aria-expanded="${id === openTopic}" aria-controls="guides-${id}">${house(id)}${smallHouse(id)}<span class="house-name">${copy(title[language])}</span></button></h2>
-    <ul id="guides-${id}" ${id === openTopic ? '' : 'hidden'}>${guides.filter((guide) => guide.topic === id && (!guide.ref || ['buying', 'mortgage', 'buying-costs'].includes(guide.id))).map((guide) => `<li><a href="${guide.id === 'buying' ? '#topic/mortgage' : '#guide/' + guide.id}">${guideLabel(guide)}</a></li>`).join('')}</ul>`).join('') + canal(topics.map(({ id }) => id));
+    <ul id="guides-${id}" ${id === openTopic ? '' : 'hidden'}>${guides.filter((guide) => guide.topic === id && (!guide.ref || ['buying', 'mortgage', 'buying-costs'].includes(guide.id))).map((guide) => `<li><a href="${guide.id === 'buying' ? '#topic/mortgage' : '#guide/' + guide.id}">${guideLabel(guide)}</a></li>`).join('')}${hackLink(id)}</ul>`).join('') + canal(topics.map(({ id }) => id));
   sail();
+}
+
+// The hacks of a topic, at the end of its guides.
+function hackLink(topic) {
+  const found = hacksView.forTopic(topic).length;
+  return found ? `<li class="hacks-link"><a href="#hacks/${topic}"><span class="guide-label"><span class="guide-title">${found} ${found === 1 ? 'hack' : 'hacks'}</span></span></a></li>` : '';
 }
 
 // Every guide, under the house it lives in.
@@ -216,16 +228,18 @@ function renderDirectory(route) {
   const all = !searching && !route.topic && !route.saved;
   $('#guide-index').hidden = !all;
   $('#guide-index').innerHTML = all ? guideIndex() : '';
+  renderDirectoryHacks(route, searching);
   $('#guide-list').hidden = all;
   $('#empty-state').hidden = true;
   if (all) {
     for (const id of ['top-results', 'guide-list', 'task-results', 'term-results']) $('#' + id).replaceChildren();
     return;
   }
-  const found = searching ? lookUp(route.query) : { topics: [], tasks: [], terms: [], guides: guides.filter(guide =>
+  const found = searching ? lookUp(route.query) : { topics: [], tasks: [], terms: [], hacks: [], guides: guides.filter(guide =>
     (!route.topic || guide.topic === route.topic) && (!route.saved || state.saved.has(guide.id))) };
   const filtered = found.guides;
-  const others = found.topics.length + found.tasks.length + found.terms.length + (found.term ? 1 : 0);
+  const others = found.topics.length + found.tasks.length + found.terms.length + found.hacks.length + (found.term ? 1 : 0) + (route.saved ? hacksView.count : 0);
+  $('#hack-results').innerHTML = found.hacks.length ? `<h2>Hacks</h2>${found.hacks.map(hackRow).join('')}` : '';
   // The Dutch word someone looked up, or the topic they named, then guides, tasks and other words.
   $('#top-results').innerHTML = (found.term ? termRows([found.term]) : '') + found.topics.map(({ id, title }) =>
     `<a class="topic-row" href="#topic/${id}">${smallHouse(id)}<span>${copy(title[language])}</span>${arrow}</a>`).join('');
@@ -246,6 +260,15 @@ function renderDirectory(route) {
   if (route.query) announce(t('resultsAnnouncement', { count: filtered.length + others }));
 }
 
+// A topic shows its first hacks after its guides. Saved shows the saved hacks.
+function renderDirectoryHacks(route, searching) {
+  const list = route.saved ? hacksView.saved() : route.topic && !searching ? hacksView.forTopic(route.topic) : [];
+  const shown = route.saved ? list : list.slice(0, 3);
+  $('#directory-hacks').hidden = !list.length;
+  $('#directory-hacks').innerHTML = list.length ? `<h2>Hacks</h2><ul class="hack-grid">${shown.map(hack => hacksView.card(hack)).join('')}</ul>
+    ${shown.length < list.length ? `<a class="all-hacks" href="#hacks/${route.topic}">All ${list.length} hacks${arrow}</a>` : ''}` : '';
+}
+
 function updateArticleSave(id) {
   const saved = state.saved.has(id);
   $('#article-save').textContent = t(saved ? 'unsave' : 'save');
@@ -258,17 +281,26 @@ function renderArticle(id) {
   $('#guide-body').hidden = !guide.groups;
   $('#guide-body').innerHTML = guide.groups ? signpostHtml(guide) : '';
   $('#guide-terms').innerHTML = termRows(guideTerms.get(id));
+  const tips = hacksView.forGuide(id);
+  $('#guide-hacks').hidden = !tips;
+  $('#guide-hack-list').innerHTML = tips;
   $('#related-list').innerHTML = guideLinks(guides.filter(item => item.topic === guide.topic && item.id !== id));
   updateArticleSave(id);
 }
 
 const buying = createBuying({ navigate, saved:state.saved, bookmark, guideTerms, announce, storage, termRows, escapeHTML, home: $('#buy-lead') });
 const moving = createMoving({ announce, storage, home: $('#move-lead') });
+const hacksView = createHacks({ storage, announce, $, onSave: () => {
+  const route = readRoute(shownHash.slice(1));
+  renderNavigation(route);
+  if (route.saved) reflow($('#directory-hacks'), '.hack', () => renderDirectory(route));
+} });
 // The guided flows bring their own headings and manage their own focus.
 const flows = { buying, moving };
 
 function pageTitle(route) {
   if (route.view === 'buying') return 'Buying a home';
+  if (route.view === 'hacks') return 'Hacks';
   if (route.view === 'moving') return 'Moving here';
   if (route.guide) return guideById.get(route.guide).title[language];
   if (route.topic) return topicById.get(route.topic).title[language];
@@ -299,8 +331,8 @@ function renderPage({ focus = false, scroll = false, restore = false } = {}) {
 }
 
 // Sharing a guide from here sends people, and search engines, to its own page.
-function ownPage(guide) {
-  $('link[rel=canonical]').href = 'https://nlhacks.loc.cc' + (guide ? pageOf(guide) : '/');
+function ownPage(guide, path) {
+  $('link[rel=canonical]').href = 'https://nlhacks.loc.cc' + (guide ? pageOf(guide) : path ?? '/');
 }
 
 function renderView(hash, { focus = false, scroll = false, restore = false } = {}) {
@@ -318,7 +350,7 @@ function renderView(hash, { focus = false, scroll = false, restore = false } = {
   $('#page-title').translate = !route.term;
   $('#meaning').hidden = !route.term;
   $('#meaning').innerHTML = copy(route.term?.[language] ?? '');
-  ownPage(guideById.get(route.guide));
+  ownPage(guideById.get(route.guide), route.view === 'hacks' ? '/hacks/' : undefined);
   document.title = home ? t('pageTitle') : `${title} · nlhacks`;
   $('#breadcrumb').hidden = home || searching;
   $('#breadcrumb-topic').innerHTML = route.term ? '<a href="#glossary">Dutch A–Z</a>' : route.guide ?
@@ -344,12 +376,15 @@ function renderView(hash, { focus = false, scroll = false, restore = false } = {
     `<li><a href="#guide/${guide.id}"><span>${copy(guide.title[language])}</span>${arrow}</a><p>${copy(guide.intro ?? '')}</p></li>`).join('');
   if (route.view === 'directory') renderDirectory(route);
   if (route.view === 'article') renderArticle(route.guide);
+  if (route.view === 'hacks') hacksView.render(route.hacks);
   if (flows[route.view] && !restore) {
     flows[route.view].focusPage(route.step);
     return;
   }
   if (focus) (searching ? search : $('#page-title')).focus({ preventScroll: true });
   if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
+  // A link to one hack shows it in its place among the others.
+  if (route.hacks?.hack && (focus || !restore)) hacksView.show(route.hacks.hack);
 }
 
 // The title of the current page, wherever that kind of page shows it.
@@ -406,11 +441,13 @@ function sync() {
   buying.sync();
   const before = [...state.saved].join();
   readSaved();
-  if (before === [...state.saved].join()) return;
+  const hacksChanged = hacksView.sync();
+  if (before === [...state.saved].join() && !hacksChanged) return;
   const route = readRoute(shownHash.slice(1));
   renderNavigation(route);
   if (route.view === 'directory') renderDirectory(route);
   if (route.guide) updateArticleSave(route.guide);
+  if (hacksChanged && (route.view === 'hacks' || route.view === 'home' || route.guide)) renderView(shownHash, { restore: true });
 }
 addEventListener('storage', sync);
 addEventListener('pageshow', (event) => { if (event.persisted) sync(); });

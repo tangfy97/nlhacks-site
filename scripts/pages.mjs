@@ -9,6 +9,8 @@ import { guides, topics } from '../assets/js/content.js';
 import { relatedGuides } from '../assets/js/buyer-model.js';
 import { signpostHtml, termRows, text } from '../assets/js/flow-ui.js';
 import { guideTerms } from '../assets/js/glossary.js';
+import { hackCard } from '../assets/js/hacks-view.js';
+import { hacks, hacksFor } from '../assets/js/hacks.js';
 import { house, smallHouse } from '../assets/js/houses.js';
 import { escapeHTML } from '../assets/js/html.js';
 import { pageOf } from '../assets/js/pages.js';
@@ -38,10 +40,11 @@ const head = ({title, description, path}) => `<!doctype html>
   <link rel="preload" href="/assets/fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/styles.css">
   <link rel="stylesheet" href="/assets/css/buying.css">
+  <link rel="stylesheet" href="/assets/css/hacks.css">
   <script src="/assets/theme.js"></script>
 </head>`;
 
-const nav = [['/guide/', 'Guides'], ['/#glossary', 'Dutch A–Z'], ['/#first-steps', 'Moving here'], ['/#topic/mortgage', 'Buying a home']];
+const nav = [['/hacks/', 'Hacks'], ['/guide/', 'Guides'], ['/#glossary', 'Dutch A–Z'], ['/#first-steps', 'Moving here'], ['/#topic/mortgage', 'Buying a home']];
 const page = ({title, crumbs = '', topic, body, current, script = '', ...rest}) => `${head({title, ...rest})}
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -51,7 +54,7 @@ const page = ({title, crumbs = '', topic, body, current, script = '', ...rest}) 
       <nav class="utility-nav" id="main-nav" aria-label="Main navigation">
         ${nav.map(([href, label]) => `<a href="${href}"${label === current ? ' aria-current="page"' : ''}>${label}${label === current ? '<span class="mark"></span>' : ''}</a>`).join('\n        ')}
       </nav>
-      <a class="search-link" href="/#search" aria-label="Search terms and guides"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></a>
+      <a class="search-link" href="/#search" aria-label="Search guides, hacks and terms"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></a>
       <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg></button>
     </div>
   </header>
@@ -65,7 +68,7 @@ const page = ({title, crumbs = '', topic, body, current, script = '', ...rest}) 
 ${body}
     </div>
   </main>
-  <footer class="site-footer"><div class="footer-inner container"><a class="brand" href="/" translate="no">nlhacks<span aria-hidden="true">.</span></a><a href="/#glossary">Dutch A–Z</a><a href="/guide/">Guides</a><a href="/#about">About</a><span class="copyright">© <span class="brand" translate="no">nlhacks</span></span></div></footer>${script}
+  <footer class="site-footer"><div class="footer-inner container"><a class="brand" href="/" translate="no">nlhacks<span aria-hidden="true">.</span></a><a href="/hacks/">Hacks</a><a href="/#glossary">Dutch A–Z</a><a href="/guide/">Guides</a><a href="/#about">About</a><span class="copyright">© <span class="brand" translate="no">nlhacks</span></span></div></footer>${script}
 </body>
 </html>
 `;
@@ -81,7 +84,8 @@ function guidePage(guide) {
     crumbs: `<span id="breadcrumb-topic"><a href="/#topic/${topic.id}">${escapeHTML(topic.title.en)}</a></span>`,
     body: `    <article class="article-view">
       <div class="article-tools">${guide.reviewedOn ? `<p>Checked ${guide.reviewedOn}</p>` : '<span></span>'}<button class="text-button" type="button" data-guide="${guide.id}" hidden>Save</button></div>
-      <div id="guide-body">${signpostHtml(guide)}</div>
+      <div id="guide-body">${signpostHtml(guide)}</div>${hacksFor(guide.id).length ? `
+      <section class="guide-hacks" aria-labelledby="guide-hacks-title"><h2 id="guide-hacks-title">Hacks</h2><ul class="hack-grid">${hacksFor(guide.id).map(hack => hackCard(hack, {guide: false})).join('')}</ul></section>` : ''}
       <div class="article-layout">
         <section class="article-terms"><h2>Dutch terms</h2><div id="guide-terms">${termRows(guideTerms.get(guide.id), '/')}</div></section>
         <aside class="related-guides"><h2>Related guides</h2><ul id="related-list">${others.map(link).join('')}</ul></aside>
@@ -96,17 +100,25 @@ const index = page({
       <ul>${guides.filter(guide => guide.topic === id).map(link).join('')}</ul></section>`).join('\n')}</div>`,
 });
 
+// Every hack, by topic, with the guide it belongs to.
+const hackPage = page({
+  title: 'Hacks', description: `${hacks.length} things official pages say that save money, time or trouble in the Netherlands, each with its source.`, path: '/hacks/', current: 'Hacks',
+  body: `    <div class="hacks-view">${topics.filter(({id}) => hacks.some(hack => hack.topic === id)).map(({id, title}) => `<section class="hack-topic"><h2><a href="/#hacks/${id}">${smallHouse(id)}<span>${text(title.en)}</span></a></h2>
+      <ul class="hack-grid">${hacks.filter(hack => hack.topic === id).map(hack => hackCard(hack, {guideHref: pageOf})).join('')}</ul></section>`).join('\n')}</div>`,
+});
+
 const missing = page({
   title: 'This page does not exist', description: 'The address may be mistyped, or the page has moved.',
   body: '    <div class="prose"><p>The address may be mistyped, or the page has moved. <a href="/#search">Search</a>, or look in <a href="/guide/">all guides</a>.</p></div>',
 });
 
-const addresses = ['/', '/guide/', ...guides.map(pageOf)];
+const addresses = ['/', '/hacks/', '/guide/', ...guides.map(pageOf)];
 
 /** Every generated file, by its path from the root of the site. */
 export const files = new Map([
   ...guides.map(guide => [pageOf(guide).slice(1) + 'index.html', guidePage(guide)]),
   ['guide/index.html', index],
+  ['hacks/index.html', hackPage],
   ['404.html', missing],
   ['robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`],
   ['sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${addresses.map(path => `  <url><loc>${site}${path}</loc></url>`).join('\n')}\n</urlset>\n`],

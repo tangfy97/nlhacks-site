@@ -2,6 +2,7 @@
 // or no longer states a limit or figure we repeat, and says when a page changed language.
 // From 1 December it lists the figures that are due for the yearly update.
 // Run it with: node scripts/check-official.mjs
+import { hacks } from '../assets/js/hacks.js';
 import { figures, limits, links, unopened } from '../assets/js/official.js';
 
 // A page that a script fills in later has no words to look for: those are read by a person.
@@ -11,6 +12,9 @@ for (const [key, [text, link, proof]] of [...Object.entries(limits), ...Object.e
   const url = links[link][2];
   proofs.set(url, [...(proofs.get(url) ?? []), {key, text, proof}]);
 }
+// A hack stands only while its page still says it.
+for (const {id, title, link, proofs: words} of hacks) for (const proof of words)
+  proofs.set(link.url, [...(proofs.get(link.url) ?? []), {key: 'hack ' + id, text: title, proof}]);
 const urls = new Set(Object.values(links).map(([, , url]) => url));
 
 const plain = html => html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
@@ -61,7 +65,7 @@ const stale = Object.entries(figures).filter(([, [, , , year]]) => year < due)
 const unproved = [...Object.entries(limits), ...Object.entries(figures)].filter(([, [, , proof]]) => !proof).map(([key, [text, link]]) => `${key} (${text}): ${links[link][2]}`);
 
 const list = (title, items) => items.length && console.log(`\n${title}\n${items.sort().map(item => '- ' + item).join('\n')}`);
-console.log(`Opened ${urls.size - unread.length} of ${urls.size} official pages and looked for ${Object.keys(limits).length + Object.keys(figures).length - unproved.length} limits and figures.`);
+console.log(`Opened ${urls.size - unread.length} of ${urls.size} official pages and looked for ${Object.keys(limits).length + Object.keys(figures).length - unproved.length} limits and figures and ${hacks.length} hacks.`);
 list('Page is gone: find the new one', broken);
 list('Rule may have changed: read the page, then update official.js', changed);
 list('Another language than official.js says', speaks);

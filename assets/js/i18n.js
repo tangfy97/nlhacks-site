@@ -2,7 +2,7 @@ export const messages = {
   en: {
     pageTitle: 'nlhacks · Living in the Netherlands', homeTitle: 'Living in the Netherlands',
     skip: 'Skip to content', home: 'Home', saved: 'Saved',
-    searchLabel: 'Search terms and guides', searchPlaceholder: 'Find a Dutch term or guide', clearSearch: 'Clear search', searchResults: 'Search results',
+    searchLabel: 'Search guides, hacks and terms', searchPlaceholder: 'Find a guide, hack or term', clearSearch: 'Clear search', searchResults: 'Search results',
     showDutch: 'Dutch terms', allGuides: 'All guides',
     savedGuides: 'Saved guides', breadcrumb: 'Breadcrumb',
     articleNotice: 'Guide in preparation',

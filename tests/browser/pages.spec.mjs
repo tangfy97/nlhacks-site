@@ -34,6 +34,13 @@ const pages = {
   'own page of a home-buying guide': '/guide/expat-tax-scheme-and-your-mortgage/',
   'guide list without the app': '/guide/',
   'page for missing files': '/404.html',
+  'all hacks': 'hacks',
+  'hacks of one kind in one topic': 'hacks/banking/trap',
+  'link to one hack': 'hack/late-train',
+  'hacks that match nothing': 'hacks/mortgage/money',
+  'search with hacks': 'search/deposit',
+  'topic with hacks': 'topic/transport',
+  'hacks without the app': '/hacks/',
 };
 
 for (const [name, hash] of Object.entries(pages)) {

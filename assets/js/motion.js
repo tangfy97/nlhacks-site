@@ -8,6 +8,16 @@ export function enter(element, from = 8) {
   if (element && moves()) element.animate([{opacity: 0, translate: `0 ${from}px`}, {opacity: 1, translate: '0 0'}], {duration: 240, easing: ease});
 }
 
+/** The next card of a deck comes in from the side it was asked from. */
+export function slide(element, direction) {
+  if (element && moves()) element.animate([{opacity: 0, translate: `${direction * 24}px 0`}, {opacity: 1, translate: '0 0'}], {duration: 280, easing: ease});
+}
+
+/** Draws the eye to something that was already there, such as a hack someone linked to. */
+export function glow(element) {
+  if (element) element.animate([{backgroundColor: 'var(--lead)'}, {backgroundColor: 'var(--lead)', offset: .4}, {backgroundColor: 'var(--page)'}], {duration: 1600, easing: 'ease-out'});
+}
+
 /** A boat comes in from the side. */
 export function moor(element) {
   if (moves()) element.animate([{translate: '72px 0'}, {translate: '0 0'}], {duration: 800, easing: ease});

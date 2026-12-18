@@ -80,7 +80,7 @@ Calm and Nordic: cool fog greys instead of a blue sky, a neutral charcoal in dar
 - Rows that lead somewhere answer the pointer with `--wash` across their whole width, and their arrow moves 3px. The ↗ of a link to another website leans 2px the way it points and is hidden from screen readers, because the words beside it say where it goes. Underlined links firm up to 2px under the pointer.
 - Beside a list, the sentence stays in view on large screens. On phones the count and progress stay at the top instead.
 - Interactive targets are at least 44px high. Rows are 64 to 68px.
-- The navigation lists the four main entrances. On phones they open from Menu in two columns.
+- The navigation lists the five main entrances: Hacks, Guides, Dutch A–Z, Moving here and Buying a home. On phones they open from Menu in two columns.
 - Every page works at 320px wide without sideways scrolling, including long Dutch compounds, and with text at twice its size. Write breakpoints in `em` (1000px is 62.5em), so that large text gets the layout of a narrower screen.
 
 ## Components
@@ -97,6 +97,9 @@ Calm and Nordic: cool fog greys instead of a blue sky, a neutral charcoal in dar
 - **Company links** look like official links, with the company as the source. They sit in their own group, alphabetically, and say only what the company's own page states. Our own app, MaskCopy, uses the same row and says it is ours.
 - **Official link row** (`.official-links`): a label that names the visitor’s question, then the organisation and ↗, with “in Dutch” if the page is. Group the rows once there are more than five.
 - **Guide panel** (`#buy-topic`): shows a signpost guide about buying a home, then its Dutch words and the other guides of that stage. It slides in from the right over the current page. Closing returns to the same place and focus.
+- **Hack card** (`.hack`): one thing an official page says, put as something to do. In this order: the kind with its line icon (euro sign for save money, shield for your right, warning triangle for a trap, clock for save time) in muted text, a serif title that says the hack on its own, at most 45 words, the official link rows (companies after it, alphabetically), then the guide it belongs to with its small house. A guide's own cards leave the guide out. The save button sits in the top corner. 1px `--line` border, `--radius`, no shadow. Cards stand in a grid of at least 20rem columns; on a phone, one column.
+- **Hack of the day** (`#hack-lead`): one card on the homepage, the same all day. Previous and next buttons beside the heading turn it; so do the arrow keys and a sideways swipe on the card. Only the card changes, and the heading says “Another hack” until you come back to the day's one. Never turn it by itself.
+- **Hack row** (`.hack-row`): in search results, the kind icon, the title and an arrow, leading to the hack on the Hacks page.
 - **Icons**: inline SVG, line style, `currentColor`. No emoji and no icon library.
 
 ## Page rules
@@ -106,6 +109,8 @@ Calm and Nordic: cool fog greys instead of a blue sky, a neutral charcoal in dar
 **Titles of inner pages** stand in the same sky as the homepage, above the same kerb. Text there is `--ink`. Pages of a topic show its house, lit, at the end of the title. It is decoration and has no link. Moving here, Buying a home and search have no title there, because the sentence, the list or the results are what people came for. They keep the sky in the header with the kerb right below it.
 
 **Own page of a guide** (`/guide/<name>/`) looks the same as the guide in the app and works without JavaScript. Only Save and the light or dark switch need a script (`assets/save.js`, `assets/theme.js`), so their buttons appear once that runs. On phones its header keeps only Guides, search and the switch.
+
+**Hacks** shows every hack as cards, filtered by a sentence: “Show [every hack, ways to save money, rights you have, traps to avoid, ways to save time] in [every topic, or one]”. A change rearranges the cards in place, updates the count and replaces the address (`#hacks/<topic>/<kind>`) without a new history entry. A link to one hack (`#hack/<id>`) opens its topic, brings the card into view, gives its title focus and lights it once. A topic page shows its first three hacks after its guides, a guide shows all of its own after the warnings, the open house on the homepage ends with its number of hacks, and search lists matching hacks after guides. Saved hacks sit on the Saved page under the guides. A hack is only what an official page or a company's own page states, with the words on that page in `proofs`, so the checker notices when it changes; never a tip from a forum that no page confirms. The page `/hacks/` lists them all by topic without JavaScript.
 
 **All guides** stands by topic: the small house with its name, then plain links in two columns, one on phones.
 

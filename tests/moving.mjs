@@ -14,6 +14,7 @@ import { guideText } from '../assets/js/moving-guides.js';
 import { lifeText } from '../assets/js/life-guides.js';
 import { buyingText } from '../assets/js/buying-guides.js';
 import { guides } from '../assets/js/content.js';
+import { hacks } from '../assets/js/hacks.js';
 
 const ids = answers => movingStages(answers).flatMap(stage => stage.tasks.map(task => task.id));
 const find = (answers, id) => movingStages(answers).flatMap(stage => stage.tasks).find(task => task.id === id);
@@ -213,8 +214,10 @@ test('guides stay short and copy no amounts, rates or years', () => {
     for (const table of tables) assert(table.rows.length <= 6, `${id}: a table of more than six rows belongs on the official page`);
     assert(watch.length <= 4, `${id} has more than four warnings`);
   }
-  for (const file of ['moving-guides.js', 'life-guides.js', 'buying-guides.js', 'moving-tasks.js', 'buying-steps.js', 'letters.js']) {
-    const source = readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8').replace(/30%( ruling|-regeling)|\b0[89]00-\d{4}/g, '');
+  for (const file of ['moving-guides.js', 'life-guides.js', 'buying-guides.js', 'moving-tasks.js', 'buying-steps.js', 'letters.js', 'hacks.js']) {
+    // The words a hack is checked against are copied from its page on purpose: they are in lower case.
+    const source = readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8').replace(/30%( ruling|-regeling)|\b0[89]00-\d{4}/g, '')
+      .replace(/'[^'\n]*'/g, quoted => file === 'hacks.js' && quoted === quoted.toLowerCase() ? "''" : quoted);
     assert.deepEqual(source.match(/€\s?\d[\d.,]*|\d\s?%|\b20\d\d\b/g) ?? [], [], `${file}: link to the official page instead`);
     assert.deepEqual(source.match(/\b(\d+|one|two|three|four|five|six|eight|twelve) (day|week|month|year)s?\b/gi) ?? [], [], `${file}: put time limits in official.js`);
   }
@@ -222,8 +225,8 @@ test('guides stay short and copy no amounts, rates or years', () => {
 
 test('every official link and limit is used, and every limit names its source', () => {
   const used = new Set([...Object.values(allText).flatMap(guide => guide.groups.flatMap(group => group.links)),
-    ...letters.flatMap(letter => letter.links), ...buyingTasks.flatMap(task => task.links), ...[...everyAnswer()].flatMap(a => movingStages(a).flatMap(s => s.tasks.flatMap(t => t.links)))].map(link => link.url));
-  const source = ['moving-guides.js', 'life-guides.js', 'moving-tasks.js', 'letters.js', 'passports.js', 'buying-steps.js', 'buying-guides.js'].map(file => readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8')).join();
+    ...letters.flatMap(letter => letter.links), ...buyingTasks.flatMap(task => task.links), ...hacks.flatMap(hack => [hack.link, ...hack.others]), ...[...everyAnswer()].flatMap(a => movingStages(a).flatMap(s => s.tasks.flatMap(t => t.links)))].map(link => link.url));
+  const source = ['moving-guides.js', 'life-guides.js', 'moving-tasks.js', 'letters.js', 'passports.js', 'buying-steps.js', 'buying-guides.js', 'hacks.js'].map(file => readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8')).join();
   for (const [key, [provider, label, url]] of Object.entries(links)) {
     assert(provider && label && url.startsWith('https://'), key);
     assert(used.has(url) || [...Object.values(limits), ...Object.values(figures)].some(item => item[1] === key), `${key} is not used`);

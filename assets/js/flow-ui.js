@@ -42,7 +42,7 @@ export function taskRow({id, label, how, documents, due, links, guide}, checked,
         </details></div>`;
 }
 
-const officialLink = item => item.company
+export const officialLink = item => item.company
   ? `<li><a ${outside(item)}><span>${text(item.provider)}</span> <small>${text(item.label)}${item.lang === 'nl' ? ', in Dutch' : ''} ${out}</small></a></li>`
   : `<li><a ${outside(item)}><span>${text(item.label)}</span> ${source(item)}</a></li>`;
 

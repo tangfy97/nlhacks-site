@@ -204,19 +204,22 @@ body:has(#buy-topic[open]) { overflow:hidden; }
     align-items:start;
   }
   .article-tools { grid-column:1/-1; }
-  #guide-body + .article-layout {
+  .guide-hacks { grid-column:1; }
+  #guide-body ~ .article-layout {
+    grid-column:2;
+    grid-row:2 / span 2;
     display:block;
     padding:0;
     border:0;
   }
-  #guide-body + .article-layout .term-row {
+  #guide-body ~ .article-layout .term-row {
     grid-template-columns:minmax(0,1fr) auto;
     gap:2px 12px;
     border-top:1px solid var(--line);
     padding-block:12px;
   }
-  #guide-body + .article-layout .term-row .icon { grid-column:2; grid-row:1/3; }
-  #guide-body + .article-layout .related-guides { margin-top:26px; }
+  #guide-body ~ .article-layout .term-row .icon { grid-column:2; grid-row:1/3; }
+  #guide-body ~ .article-layout .related-guides { margin-top:26px; }
 }
 
 @media(hover:hover) {

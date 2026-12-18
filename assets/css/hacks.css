@@ -1,0 +1,93 @@
+/* Hacks: cards that say one thing each, the sentence that filters them, and the
+   hack of the day. Colours and the curve come from styles.css. */
+
+.hack-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr)); gap:16px; }
+.hack { min-width:0; }
+.hack article { position:relative; display:flex; flex-direction:column; height:100%; padding:18px 22px 6px; border:1px solid var(--line); border-radius:var(--radius); background:var(--page); }
+.hack-kind { display:flex; align-items:center; gap:8px; min-height:30px; margin:0 44px 6px 0; color:var(--muted); font-size:.9412rem; font-weight:600; line-height:1.3; }
+.hack-kind .icon { width:20px; height:20px; flex-shrink:0; color:var(--link); }
+.hack-title { margin:0 0 8px; color:var(--ink); font:var(--title-weight) 1.32rem/1.28 var(--book); letter-spacing:var(--title-track); text-wrap:balance; overflow-wrap:anywhere; }
+.hack-title:focus { outline:0; }
+.hack-title:focus-visible { outline:3px solid var(--accent); outline-offset:4px; border-radius:2px; }
+.hack-text { margin:0 0 16px; text-wrap:pretty; }
+.hack-links { margin-top:auto; }
+.hack-links a { padding-block:11px; }
+.hack-links li:last-child { border-bottom:0; }
+.hack-guide { position:relative; display:flex; align-items:center; gap:10px; min-height:48px; border-top:1px solid var(--line); color:var(--ink); font-weight:500; line-height:1.3; text-decoration:none; }
+.hack-guide .house-small { width:20px; height:auto; flex-shrink:0; align-self:center; }
+.hack-guide .icon { width:16px; margin-inline-start:auto; flex-shrink:0; color:var(--link); }
+.hack-save { position:absolute; top:10px; inset-inline-end:8px; }
+
+/* The page of hacks */
+.hack-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 28px; margin:0 0 24px; }
+#hack-filter { font-size:1.3rem; }
+.hack-count { margin:0; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+#hack-empty a { font-weight:600; }
+
+/* One hack in a result list */
+.hack-row { position:relative; display:flex; align-items:center; gap:14px; min-height:60px; padding-block:10px; border-top:1px solid var(--line); color:var(--ink); font-weight:500; line-height:1.35; text-decoration:none; }
+.hack-row .icon { width:20px; height:20px; flex-shrink:0; color:var(--link); }
+.hack-row .icon:last-child { width:16px; margin-inline-start:auto; }
+#hack-results { margin-top:38px; }
+#hack-results:empty { display:none; }
+.directory-hacks { margin-top:44px; }
+.guide-hacks { margin-bottom:40px; }
+.all-hacks { display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:12px; font-weight:600; text-decoration:none; }
+.all-hacks .icon { width:16px; }
+
+/* The hack of the day: one card, turned with the arrows or by swiping it */
+#leads #hack-lead { grid-column:1/-1; padding-bottom:20px; }
+.deck-head { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+#leads .deck-head h2 { margin:0; }
+.deck-controls { display:flex; gap:4px; margin-inline-end:-10px; }
+.deck-controls .icon { width:20px; height:20px; }
+#leads .deck-head h2 { min-width:0; overflow-wrap:anywhere; }
+.hack-deck { margin:14px 0 4px; touch-action:pan-y; }
+.hack-deck .hack article { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); grid-template-rows:auto auto 1fr; column-gap:56px; padding:0; border:0; background:none; }
+.hack-deck .hack-kind { grid-column:1; }
+.hack-deck .hack-title { grid-column:1; font-size:clamp(1.45rem,2.4vw,1.9rem); }
+.hack-deck .hack-text { grid-column:1; margin-bottom:6px; font-size:1.06rem; }
+.hack-deck .hack-links { grid-column:2; grid-row:1/3; align-self:end; margin:0; }
+.hack-deck .hack-guide { grid-column:2; grid-row:3; align-self:start; }
+.hack-deck .hack-links li:last-child { border-bottom:0; }
+.hack-deck .hack-save { top:-8px; inset-inline-end:-10px; }
+
+/* Under each house on the homepage: how many hacks that topic has */
+#topic-grid .hacks-link .guide-title { font-weight:600; }
+
+@media (hover:hover) {
+  .hack-row::before, .hack-guide::before { content:''; position:absolute; inset:4px -12px; border-radius:var(--radius); background:var(--wash); opacity:0; pointer-events:none; }
+  .hack-row:hover::before, .hack-guide:hover::before { opacity:1; }
+  .all-hacks:hover { text-decoration:underline; text-underline-offset:4px; }
+  .deck-controls .icon-button:hover { background:var(--page); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .hack-row::before, .hack-guide::before { transition:opacity .12s ease-out; }
+  .hack-row .icon:last-child, .hack-guide .icon, .all-hacks .icon { transition:transform .2s var(--ease); }
+  .hack-row:hover .icon:last-child, .hack-guide:hover .icon, .all-hacks:hover .icon { transform:translateX(3px); }
+}
+
+@media (max-width:62.5em) {
+  .hack-deck .hack article { display:flex; }
+  .hack-deck .hack-links { margin-top:10px; }
+}
+@media (max-width:23.125em) {
+  #leads .deck-head h2 { font-size:1.4rem; }
+  .deck-controls { gap:0; }
+}
+@media (max-width:40.625em) {
+  #hack-filter { font-size:1.15rem; }
+  .hack-tools { margin-bottom:18px; }
+  .hack article { padding:16px 18px 4px; }
+  .hack-title { font-size:1.24rem; }
+}
+
+/* The page of hacks without JavaScript: every topic in turn */
+.hack-topic { padding-block:28px 12px; }
+.hack-topic + .hack-topic { border-top:1px solid var(--line); }
+.hack-topic h2 a { display:flex; align-items:flex-end; gap:14px; margin-bottom:18px; color:var(--ink); text-decoration:none; }
+.hack-topic h2 .house-small { width:40px; height:auto; flex-shrink:0; }
+@media print {
+  .hack-save, .deck-controls, #hack-filter select { display:none; }
+  .hack article { break-inside:avoid; }
+}

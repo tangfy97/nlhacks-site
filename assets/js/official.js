@@ -466,6 +466,49 @@ export const links = {
 
   compareTips: ['ACM ConsuWijzer', 'Comparison sites do not show every insurer', acm + 'vergelijken-en-overstappen/zorg-en-zorgverzekeringen/zorgverzekeringen-vergelijken-tips', 'nl'],
   energyQuit: ['ACM ConsuWijzer', 'Fees and notice when you leave', acm + 'elektriciteit-en-gas/overstappen-vergelijken-en-verhuizen/energiecontract-opzeggen-alles-over-opzegvergoeding-en-opzegtermijn', 'nl'],
+
+  // Sources of the hacks in hacks.js. Each states what its hack says.
+  nsDelay: ['NS', 'Money back for a delay', 'https://www.ns.nl/en/service-and-contact/refund/refunds-for-delays-on-a-domestic-route'],
+  nsKids: ['NS', 'Children on the train', 'https://www.ns.nl/en/products/children-by-train'],
+  nsCoTravel: ['NS', 'Co-travel discount', 'https://www.ns.nl/en/travel/check-in-check-out/traveling-with-the-ov-chipkaart/co-travel-discount'],
+  nsBike: ['NS', 'Bikes on the train', 'https://www.ns.nl/en/travel/on-the-train/bikes-on-the-train'],
+  nsCard: ['NS', 'Travel with your bank card', 'https://www.ns.nl/en/travel/check-in-check-out/debit-card'],
+  nsForgot: ['NS', 'Forgot to check in or out', 'https://www.ns.nl/en/service-and-contact/refund/forgot-to-check-in-or-check-out'],
+  nsGroup: ['NS', 'Off-peak group ticket', 'https://www.ns.nl/en/tickets/off-peak-group-ticket'],
+  nsOvFiets: ['NS', 'Rent an OV-fiets', 'https://www.ns.nl/en/products/door-to-door/ov-fiets'],
+  rdwSuspend: ['RDW', 'Suspend a vehicle', 'https://www.rdw.nl/schorsen', 'nl'],
+  rentTemporary: ['Rijksoverheid', 'When a rental may be temporary', rijk + 'themas/bouwen-en-wonen/woning-huren/vraag-en-antwoord/huurwoning-zoeken/wanneer-kan-ik-tijdelijk-huren', 'nl'],
+  midRent: ['Volkshuisvesting Nederland', 'Affordable Rent Act', 'https://www.volkshuisvestingnederland.nl/onderwerpen/huren-en-wonen/wet-betaalbare-huur', 'nl'],
+  serviceCosts: ['Huurcommissie', 'Check the yearly service costs', 'https://www.huurcommissie.nl/onderwerpen/huurder-sociale--en-middensector/servicekosten-sociale-middensector-huurder/jaarafrekening-servicekosten-beoordelen', 'nl'],
+  rentDefects: ['Huurcommissie', 'Lower rent for serious defects', 'https://www.huurcommissie.nl/onderwerpen/huurder-sociale--en-middensector/onderhoud-gebreken-sociale-middensector-huurder/tijdelijke-huurverlaging-ernstige-gebreken', 'nl'],
+  subscriptionCancel: ['ACM ConsuWijzer', 'Cancel a subscription', acm + 'aankoop-dienst-annuleren/abonnement-opzeggen', 'nl'],
+  numberPort: ['ACM ConsuWijzer', 'Keep your phone number', acm + 'vergelijken-en-overstappen/telecom/telefoonnummer-meenemen', 'nl'],
+  roaming: ['ACM ConsuWijzer', 'Calls and data in another EU country', acm + 'telefoon-internet-en-televisie/internationaal-bellen-en-internetten/hoeveel-betaal-ik-voor-mobiel-bellen-en-internetten-een-ander-eu-land', 'nl'],
+  packaging: ['Rijksoverheid', 'Deposit on bottles and cans', rijk + 'themas/klimaat-milieu-en-natuur/afval/verpakkingen-en-verpakkingsafval', 'nl'],
+  legalGuarantee: ['ACM ConsuWijzer', 'Legal guarantee', acm + 'garantie-reparatie-geld-terug/garantie', 'nl'],
+  proofBurden: ['ACM ConsuWijzer', 'Who has to prove a fault', acm + 'garantie-reparatie-geld-terug/bewijslast-bij-kapot-product', 'nl'],
+  telemarketing: ['ACM ConsuWijzer', 'When a company may call you', acm + 'telefonische-verkoop/telemarketing/wanneer-mag-bedrijf-ongevraagd-bellen', 'nl'],
+  holidayDays: ['Rijksoverheid', 'When holiday days expire', rijk + 'themas/werk/vakantiedagen-en-vakantiegeld/vakantiedagen/vraag-en-antwoord/vakantiedagen-en-vakantiegeld/hoe-kan-ik-mijn-vakantiedagen-opnemen', 'nl'],
+  nonCompete: ['Rijksoverheid', 'Non-compete clauses', rijk + 'themas/werk/arbeidsovereenkomst-en-cao/vraag-en-antwoord/arbeidsovereenkomst-en-cao/wat-is-een-concurrentiebeding', 'nl'],
+  homeWork: ['Rijksoverheid', 'Asking to work from home', rijk + 'themas/werk/arbeidsovereenkomst-en-cao/vraag-en-antwoord/arbeidsovereenkomst-en-cao/wanneer-mag-ik-werken-vanuit-huis', 'nl'],
+  acceptance: ['Rijksoverheid', 'Insurers must accept you', rijk + 'documenten/vraag-en-antwoord/zorgverzekering/acceptatieplicht-zorgverzekering', 'nl'],
+  collective: ['Rijksoverheid', 'Discounts on collective insurance', rijk + 'themas/familie-zorg-en-gezondheid/zorgverzekering/vraag-en-antwoord/zorgverzekering/korting-collectieve-zorgverzekering', 'nl'],
+  basicCover: ['Rijksoverheid', 'What basic insurance covers', rijk + 'documenten/vraag-en-antwoord/zorgverzekering/wat-zit-er-in-het-basispakket-van-de-zorgverzekering', 'nl'],
+  taxBack: ['Belastingdienst', 'How many years back you can file', tax + 'bldcontentnl/belastingdienst/prive/inkomstenbelasting/hoe_werkt_inkomstenbelasting/aangifte_doen/hoeveel-jaar-terug-belastingaangifte-doen', 'nl'],
+  provisional: ['Belastingdienst', 'Why ask for a provisional assessment', tax + 'nl/voorlopige-aanslag/content/waarom-zou-ik-een-voorlopige-aanslag-aanvragen', 'nl'],
+  migrationReturn: ['Belastingdienst', 'Return for the year you arrive or leave', tax + 'nl/buitenland/content/deels-niet-in-nederland-wonen-m-aangifte-doen', 'nl'],
+  parentFee: ['Rijksoverheid', 'Is the parent contribution compulsory?', rijk + 'themas/onderwijs/financiering-onderwijs/vraag-en-antwoord/financiering-onderwijs/is-de-vrijwillige-ouderbijdrage-op-de-basisschool-en-middelbare-school-verplicht', 'nl'],
+  library: ['Bibliotheek.nl', 'Find your library', 'https://www.bibliotheek.nl/', 'nl'],
+  museumkaart: ['Museumkaart', 'One card for a year of museums', 'https://www.museum.nl/nl/museumkaart', 'nl'],
+  cjp: ['CJP', 'Culture discounts from 12 to 30', 'https://www.cjp.nl/', 'nl'],
+  overstap: ['Overstapservice', 'Switching banks', 'https://www.overstapservice.nl/particulieren/veelgestelde-vragen/', 'nl'],
+  depositGuarantee: ['De Nederlandsche Bank', 'How much of your money is protected', 'https://www.dnb.nl/betrouwbare-financiele-sector/nederlandse-depositogarantie/tot-welk-bedrag-is-mijn-geld-beschermd/', 'nl'],
+  bkrInfo: ['Wijzer in geldzaken', 'What BKR registers', wijzer + 'lenen/vragen-over-een-BKR-registratie/', 'nl'],
+  payLater: ['Wijzer in geldzaken', 'Buy now, pay later', wijzer + 'lenen/buy-now-pay-later/', 'nl'],
+  payLaterRules: ['BKR', 'Pay later and the credit register', 'https://www.bkr.nl/nl/persberichten/bkr-klaar-voor-uitbreiding-kredietregister-door-implementatie-ccd2', 'nl'],
+  cardShare: ['Betaalvereniging Nederland', 'How people pay in shops', 'https://www.betaalvereniging.nl/', 'nl'],
+  collectionCosts: ['Rijksoverheid', 'What collection costs may be', rijk + 'documenten/vraag-en-antwoord/schulden/hoogte-incassokosten', 'nl'],
+  safeCopy: ['Rijksoverheid', 'A safe copy of your ID', rijk + 'documenten/vraag-en-antwoord/identiteitsfraude/veilige-kopie-identiteitsbewijs', 'nl'],
 };
 
 // These sites refuse scripts, so check-official.mjs cannot open the pages. A guide
@@ -482,7 +525,7 @@ export const unopened = new Set([
 
 // Companies are named first, so a list of them reads as a list of names.
 export const companies = new Set(['abnOpen', 'bunqOpen', 'ingOpen', 'knabOpen', 'revolutIban', 'funda', 'housingAnywhere', 'huurwoningen', 'kamernet', 'pararius',
-  'duwo', 'holland2stay', 'studentExperience', 'zorgwijzer', 'poliswijzer', 'pricewiseHealth', 'pricewise', 'overstappenHealth', 'overstappen', 'bellen', 'mobiel', 'easyswitch', 'gaslicht', 'maskcopy']);
+  'cjp', 'museumkaart', 'duwo', 'holland2stay', 'studentExperience', 'zorgwijzer', 'poliswijzer', 'pricewiseHealth', 'pricewise', 'overstappenHealth', 'overstappen', 'bellen', 'mobiel', 'easyswitch', 'gaslicht', 'maskcopy']);
 export const official = key => { const [provider, label, url, lang = 'en'] = links[key]; return {provider, label, url, lang, company: companies.has(key)}; };
 
 /** A guide: what this is, official links by question, then what to watch out for.
@@ -566,6 +609,31 @@ export const limits = {
   extraLeavePay: ['70%', 'birthLeave', '70%'],
   offPeakDay: ['9:00 to 16:00', 'offPeak', 'van 9.00 tot 16.00 uur'],
   offPeakEvening: ['18:30', 'offPeak', 'van 18.30 tot 6.30 uur'],
+  nsDelay: ['30 minutes', 'nsDelay', 'this applies from half an hour of delay'],
+  nsClaim: ['3 months', 'nsDelay', 'up to three months after your travel date'],
+  offPeakOff: ['40%', 'nsKids', 'you travel at a 40% discount during off-peak hours'],
+  coTravel: ['40%', 'nsCoTravel', 'you can get 40% off your train fare'],
+  ovpayFix: ['6 hours', 'nsForgot', 'from 6 hours after your journey'],
+  suspend: ['1 year', 'rdwSuspend', 'voor 1, 2 of 3 jaar schorsen'],
+  depositBack: ['14 days', 'deposit', 'binnen 14 dagen na het einde van de huur'],
+  depositCosts: ['30 days', 'deposit', 'binnen 30 dagen na beëindiging'],
+  midRent: ['186 points', 'midRent', 'tot en met 186 punten'],
+  serviceBy: ['1 July', 'serviceCosts', 'elk jaar vóór 1 juli'],
+  welcomeKeep: ['6 months', 'energyQuit', 'zegt u op binnen 6 maanden nadat uw contract is ingegaan'],
+  subscriptionNotice: ['1 month', 'subscriptionCancel', 'geldt maximaal 1 maand opzegtermijn'],
+  roamingAway: ['4 months', 'roaming', 'langer dan 4 maanden in een ander eu-land'],
+  proofYear: ['1 year', 'proofBurden', 'binnen 1 jaar kapot: verkoper moet bewijzen'],
+  holidayExpire: ['half a year', 'holidayDays', 'vervallen een half jaar na het kalenderjaar'],
+  holidayLate: ['5 years', 'holidayDays', 'pas na 5 jaar'],
+  flexAsk: ['2 months', 'homeWork', 'uiterlijk 2 maanden voor de gewenste ingangsdatum'],
+  flexReply: ['1 month', 'homeWork', 'uiterlijk 1 maand voor de gewenste ingangsdatum'],
+  taxBack: ['5 years', 'taxBack', 'tot 5 jaar terug'],
+  allowanceLate: ['31 December of the next year', 'allowanceDates', 'kunt u nog aanvragen tot en met 31 december'],
+  bankForward: ['13 months', 'overstap', 'gedurende 13 maanden automatisch doorgeleid'],
+  guarantee: ['€100,000', 'depositGuarantee', '100.000. de bescherming geldt per persoon, per bank'],
+  bkrFrom: ['€250', 'bkrInfo', 'leningen van meer dan €250 die langer dan 1 maand lopen'],
+  payLaterFrom: ['early 2027', 'payLaterRules', 'gaat naar verwachting begin 2027'],
+  withdrawBuy: ['14 days', 'changeMind', 'bedenktijd tot 14 dagen nadat het product is geleverd'],
 };
 export const limit = Object.fromEntries(Object.entries(limits).map(([key, [text]]) => [key, text]));
 

@@ -137,7 +137,7 @@ test('the printed list shows every stage and nothing else', async ({ page }) => 
   await page.goto('/#first-steps');
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('#moving-hub .list h3')).toHaveText(['Before you move', 'On arrival', 'Settling in']);
-  await expect(page.locator('.sentence')).toBeHidden();
+  await expect(page.locator('#moving-hub .sentence')).toBeHidden();
   await expect(page.locator('.task-body').first()).toBeHidden();
 });
 

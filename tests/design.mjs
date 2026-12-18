@@ -6,7 +6,7 @@ import { files } from '../scripts/pages.mjs';
 // Checks the measurable rules in DESIGN.md.
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const styles = read('assets/css/styles.css');
-const buying = read('assets/css/buying.css');
+const buying = read('assets/css/buying.css') + read('assets/css/hacks.css');
 // Each colour is one value, or light-dark(light, dark).
 const block = /:root \{([^}]*)\}/.exec(styles)[1];
 const pairs = [...block.matchAll(/--([\w-]+): (?:light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)|(#[0-9a-f]{6}));/g)]

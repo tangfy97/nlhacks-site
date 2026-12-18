@@ -16,6 +16,7 @@ A signpost, not an encyclopedia. It tells people what they need, when and where 
 - Give the figures people ask for most: salary limits for permits, tax rates, the minimum wage and tax-free allowances. Each lives in `figures` in `assets/js/official.js` with its year and the official page that states it, and shows in a table with that page under it. Do not copy anything else: fees, benefit amounts and lists of exceptions stay on the official page.
 - Update the figures every 1 December, or as soon as the new year's figure is published. `node scripts/check-official.mjs` lists the ones that are due. Never guess a figure that is not published yet: keep the old one with its year.
 - Name companies (banks, rental sites) only with a link to their own page, which must state what the link says. List them alphabetically, never rank them, and write no prices for them. Comparison sites count as companies.
+- A hack (`assets/js/hacks.js`) is only what an official page, or a company's own page, states. Give the words on that page in `proofs`, in lower case, so the checker keeps testing them. Tips from forums are where to look, never the source. One hack says one thing in at most 45 words, and its numbers come from `official.js`.
 - Our own app MaskCopy (`maskcopy` in `official.js`) may appear where people send copies of their ID. Its label always says it is ours.
 - A time limit stays only if missing it costs someone something. Links and limits for moving live in `assets/js/official.js`, nowhere else. Show a date only when we know the day its limit starts.
 

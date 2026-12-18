@@ -2,6 +2,7 @@ import { guides, topics } from './content.js';
 import { guideTerms, normalize, terms } from './glossary.js';
 import { buying } from './buying.js';
 import { moving } from './moving.js';
+import { hacks } from './hacks.js';
 
 // Search over guides, tasks and Dutch terms. Whole words come first: "car" finds
 // a car, and not childcare. Parts of words only count while nothing else fits.
@@ -56,6 +57,9 @@ const taskIndex = [moving, buying].flatMap(list => list.allTasks.map(task => ({
 })));
 const termIndex = terms.map(term => ({item: term, fields: index([[8, term.nl, [term.nl]], [5, term.en]])}));
 
+// A hack: its title first, then what it says and the guide it belongs to.
+const hackIndex = hacks.map(hack => ({item: hack, fields: index([[8, hack.title], [3, hack.text], [2, guides.find(guide => guide.id === hack.guide).title.en]])}));
+
 // A topic, for people who type the name of one.
 const topicIndex = topics.map(topic => ({item: topic, fields: index([[8, topic.title.en]])}));
 
@@ -72,7 +76,7 @@ const named = ({nl}, query) => [nl, nl.replace(/\s*\(.*\)/, ''), /\((.*)\)/.exec
 export function search(text) {
   const typed = split(text);
   const query = telling(typed);
-  if (!query.length) return {topics: [], guides: [], tasks: [], terms: []};
+  if (!query.length) return {topics: [], guides: [], tasks: [], terms: [], hacks: []};
   // What is inside a guide or task counts when no title, keyword or term fits.
   const look = entries => {
     const heads = find(entries, query);
@@ -90,6 +94,8 @@ export function search(text) {
     // A task that says the same as a guide above it is still the quicker answer.
     tasks: tasks.map(hit => hit.item).slice(0, 5),
     terms: words.filter(item => item !== term),
+    // Words that only hold a question together find no hack by themselves.
+    hacks: typed.some(word => !filler.has(word)) ? find(hackIndex, query).filter(hit => hit.close).map(hit => hit.item).slice(0, 6) : [],
   };
 }
 
@@ -105,7 +111,7 @@ function distance(a, b) {
   }
   return rows[a.length][b.length];
 }
-const vocabulary = [...new Set([...topicIndex, ...guideIndex, ...taskIndex, ...termIndex].flatMap(entry => entry.fields.flatMap(field => field.words)).filter(word => word.length > 3))];
+const vocabulary = [...new Set([...topicIndex, ...guideIndex, ...taskIndex, ...termIndex, ...hackIndex].flatMap(entry => entry.fields.flatMap(field => field.words)).filter(word => word.length > 3))];
 
 /** The query with its mistyped words replaced, if that finds something. */
 export function correction(text) {
@@ -117,5 +123,5 @@ export function correction(text) {
   }).join(' ');
   if (fixed === typed.join(' ')) return;
   const found = search(fixed);
-  return found.topics.length || found.guides.length || found.tasks.length || found.terms.length ? fixed : undefined;
+  return found.topics.length || found.guides.length || found.tasks.length || found.terms.length || found.hacks.length ? fixed : undefined;
 }
