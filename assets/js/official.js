@@ -23,6 +23,9 @@ const law = 'https://www.juridischloket.nl/en/';
 const firm = 'https://business.gov.nl/';
 const rdw = 'https://www.rdw.nl/en/';
 const acm = 'https://consument.acm.nl/';
+const tenant = rijk + 'themas/bouwen-en-wonen/woning-huren/vraag-en-antwoord/woning-huren/';
+const job = rijk + 'themas/werk/arbeidsovereenkomst-en-cao/vraag-en-antwoord/arbeidsovereenkomst-en-cao/';
+const care = rijk + 'themas/familie-zorg-en-gezondheid/zorgverzekering/vraag-en-antwoord/zorgverzekering/';
 const afm = 'https://www.afm.nl/nl-nl/consumenten/themas/hypotheken/';
 
 // 'nl' at the end: the page is in Dutch. The site says so beside the link.
@@ -509,6 +512,89 @@ export const links = {
   cardShare: ['Betaalvereniging Nederland', 'How people pay in shops', 'https://www.betaalvereniging.nl/', 'nl'],
   collectionCosts: ['Rijksoverheid', 'What collection costs may be', rijk + 'documenten/vraag-en-antwoord/schulden/hoogte-incassokosten', 'nl'],
   safeCopy: ['Rijksoverheid', 'A safe copy of your ID', rijk + 'documenten/vraag-en-antwoord/identiteitsfraude/veilige-kopie-identiteitsbewijs', 'nl'],
+  // Hacks and letters: buying, contracts and bills
+  debitBack: ['ACM ConsuWijzer', 'Reverse a direct debit', acm + 'rekeningen-en-incassoprocedures/automatisch-incasso-terugboeken', 'nl'],
+  receipt: ['ACM ConsuWijzer', 'A broken product without a receipt', acm + 'garantie-reparatie-geld-terug/aankoopbon-bij-kapot-product-of-ruilen', 'nl'],
+  giftCard: ['ACM ConsuWijzer', 'How long a gift card is valid', acm + 'garantie-reparatie-geld-terug/cadeaubon-tegoedbon-voorwaarden-en-geldigheid', 'nl'],
+  lateOrder: ['ACM ConsuWijzer', 'An order that does not arrive', acm + 'garantie-reparatie-geld-terug/aankoop-niet-geleverd', 'nl'],
+  downPayment: ['ACM ConsuWijzer', 'Paying part in advance', acm + 'rekeningen-en-incassoprocedures/wat-zijn-mijn-rechten-bij-een-aanbetaling', 'nl'],
+  unordered: ['ACM ConsuWijzer', 'A parcel you did not order', acm + 'misleidende-verkoop/ongevraagde-toezendingen', 'nl'],
+  middlemen: ['ACM ConsuWijzer', 'Websites that sell free government services', acm + 'misleidende-verkoop/een-aanvraag-bij-de-overheid-doen-pas-op-voor-online-bemiddelaars', 'nl'],
+  urgentRepair: ['ACM ConsuWijzer', 'An urgent repair without a shock', acm + 'misleidende-verkoop/met-spoed-een-klusbedrijf-nodig-voorkom-hoge-kosten', 'nl'],
+  firstPrice: ['ACM ConsuWijzer', 'What a price must include', acm + 'prijzen-en-kosten/prijzen/prijzen-en-bijkomende-kosten', 'nl'],
+  fakeDiscount: ['ACM ConsuWijzer', 'Discounts that are not', acm + 'misleidende-verkoop/laat-je-niet-misleiden-door-nepkortingen', 'nl'],
+  tripChange: ['ACM ConsuWijzer', 'Changing or cancelling a trip', acm + 'reizen-en-vakanties/ik-wil-mijn-reis-wijzigen-annuleren', 'nl'],
+  callOut: ['ACM ConsuWijzer', 'Call-out and inspection costs', acm + 'garantie-reparatie-geld-terug/voorrijkosten-en-onderzoekskosten', 'nl'],
+  childBuy: ['ACM ConsuWijzer', 'A purchase by your child', acm + 'aankoop-dienst-annuleren/aankoop-door-kind', 'nl'],
+  doorSales: ['ACM ConsuWijzer', 'Sales at the door', acm + 'aankoop-dienst-annuleren/huis-aan-huis-verkoop-colportage', 'nl'],
+  noAds: ['ACM ConsuWijzer', 'Stop advertising in your letterbox', acm + 'post/ik-wil-geen-reclame-mijn-brievenbus', 'nl'],
+  missedCall: ['ACM ConsuWijzer', 'A missed call from abroad', acm + 'telefonische-verkoop/telemarketing/Gemist-telefoontje-uit-het-buitenland', 'nl'],
+  sampleLetters: ['ACM ConsuWijzer', 'Sample letters to companies', acm + 'voorbeeldbrieven', 'nl'],
+  dataAccess: ['Your Europe', 'Ask what a company knows about you', 'https://europa.eu/youreurope/citizens/consumers/internet-telecoms/data-protection-online-privacy/index_en.htm'],
+  bailiffWords: ['KBvG', 'What a bailiff’s papers mean', 'https://www.kbvg.nl/gerechtsdeurwaarders/faq', 'nl'],
+  airRights: ['Your Europe', 'Air passenger rights', 'https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_en.htm'],
+  // Energy, internet and phone
+  energyAdvance: ['ACM ConsuWijzer', 'Your monthly energy advance', acm + 'elektriciteit-en-gas/wat-betaal-ik-voor-mijn-energie/termijnbedrag', 'nl'],
+  powerCut: ['ACM ConsuWijzer', 'Compensation for a power cut', acm + 'elektriciteit-en-gas/ik-heb-een-probleem/stroomstoring-vergoeding', 'nl'],
+  outage: ['ACM ConsuWijzer', 'When internet or phone is down', acm + 'telefoon-internet-en-televisie/klacht-over-telecomaanbieder/storing-wat-zijn-mijn-rechten', 'nl'],
+  ownRouter: ['ACM ConsuWijzer', 'Using your own router', acm + 'telefoon-internet-en-televisie/internet-keuze-netneutraliteit-en-snelheid/mag-ik-mijn-eigen-modem-router-of-decoder-kiezen', 'nl'],
+  netSpeed: ['ACM ConsuWijzer', 'The internet speed you were promised', acm + 'telefoon-internet-en-televisie/internet-keuze-netneutraliteit-en-snelheid/krijg-ik-de-beloofde-internetsnelheid', 'nl'],
+  termsChange: ['ACM ConsuWijzer', 'When your provider changes the contract', acm + 'telefoon-internet-en-televisie/abonnementen/aanbieder-verandert-prijzen-of-algemene-voorwaarden', 'nl'],
+  // Renting
+  agentRefuse: ['ACM ConsuWijzer', 'What an agent may charge a tenant', acm + 'prijzen-en-kosten/prijzen/kosten-bij-het-zoeken-naar-een-huurwoning', 'nl'],
+  rentEnd: ['Rijksoverheid', 'Ending your tenancy', tenant + 'huur-opzeggen-woning', 'nl'],
+  rentUpkeep: ['Rijksoverheid', 'Who pays for which repair', tenant + 'welke-kosten-zijn-voor-de-huurder-en-welke-voor-de-verhuurder', 'nl'],
+  rentAlter: ['Rijksoverheid', 'Changing your rental home', tenant + 'mag-ik-mijn-huurwoning-verbouwen-of-renoveren', 'nl'],
+  rentFree: ['Rijksoverheid', 'Rent increase in the free sector', tenant + 'maximale-huurverhoging-vrijesectorhuur-2027', 'nl'],
+  rentMove: ['Rijksoverheid', 'Moving allowance for tenants', tenant + 'wanneer-heb-ik-recht-op-verhuiskostenvergoeding', 'nl'],
+  rentSwap: ['Rijksoverheid', 'Swapping rental homes', tenant + 'kan-ik-mijn-huurwoning-ruilen-met-de-huurwoning-van-iemand-anders', 'nl'],
+  rentStay: ['Rijksoverheid', 'When the landlord ends the tenancy', tenant + 'verhuurder-zegt-huur-op-woning', 'nl'],
+  rentRepair: ['Rijksoverheid', 'A landlord who does no repairs', tenant + 'hoe-zorg-ik-ervoor-dat-de-verhuurder-slecht-onderhoud-aanpakt', 'nl'],
+  defectLetter: ['Huurcommissie', 'Report defects to your landlord', 'https://www.huurcommissie.nl/documenten/modelbrief/11/03/modelbrief-gebreken-aan-de-woning', 'nl'],
+  oldAppliance: ['Rijksoverheid', 'Handing in old appliances', rijk + 'documenten/vraag-en-antwoord/afval/waar-kan-ik-oude-en-gebruikte-huishoudelijke-apparaten-inleveren', 'nl'],
+  // Work
+  shortShift: ['Rijksoverheid', 'Pay for a short on-call shift', job + 'krijg-ik-als-oproepkracht-ook-loon-als-ik-maar-1-of-2-uur-heb-gewerkt', 'nl'],
+  endNotice: ['Rijksoverheid', 'Word about the end of your contract', job + 'wat-is-een-aanzegtermijn', 'nl'],
+  latePay: ['Rijksoverheid', 'When your pay is late', job + 'wanneer-betaalt-mijn-werkgever-mijn-loon', 'nl'],
+  changeHours: ['Rijksoverheid', 'Working more or fewer hours', job + 'wanneer-mag-ik-meer-of-minder-uren-werken', 'nl'],
+  fixedHours: ['Rijksoverheid', 'From on call to fixed hours', job + 'wanneer-verandert-mijn-oproepcontract-in-een-vast-dienstverband', 'nl'],
+  sickHoliday: ['Rijksoverheid', 'Holiday while you are ill', rijk + 'themas/werk/vakantiedagen-en-vakantiegeld/vakantiedagen/vraag-en-antwoord/vakantiedagen-en-vakantiegeld/volledig-loon-bij-opnemen-vakantiedagen-tijdens-ziekte', 'nl'],
+  wageRent: ['Rijksoverheid', 'Rent taken from your wage', rijk + 'themas/werk/minimumloon/vraag-en-antwoord/minimumloon/kosten-voor-huur-en-zorgverzekering-inhouden-op-minimumloon-werknemer', 'nl'],
+  resignNotice: ['Rijksoverheid', 'Your notice period', rijk + 'themas/werk/ontslag/vraag-en-antwoord/ontslag/ontslag-nemen-opzegtermijn-werknemer', 'nl'],
+  emergencyLeave: ['Rijksoverheid', 'Emergency leave', rijk + 'themas/werk/calamiteitenverlof', 'nl'],
+  carePay: ['Rijksoverheid', 'Your pay during care leave', rijk + 'documenten/vraag-en-antwoord/zorgverlof/zorgverlof-en-salaris', 'nl'],
+  careLength: ['Rijksoverheid', 'How long care leave lasts', rijk + 'documenten/vraag-en-antwoord/zorgverlof/duur-zorgverlof', 'nl'],
+  // Health
+  noShow: ['Rijksoverheid', 'Missing a hospital appointment', care + 'moet-ik-een-boete-betalen-als-ik-niet-op-een-ziekenhuisafspraak-kom', 'nl'],
+  secondOpinion: ['Rijksoverheid', 'A second opinion', care + 'wat-is-een-second-opinion-in-de-zorg', 'nl'],
+  waitingList: ['Rijksoverheid', 'Help with a waiting list', care + 'krijg-ik-te-maken-met-wachttijden-als-ik-zorg-nodig-heb', 'nl'],
+  careTax: ['Rijksoverheid', 'Care costs and your tax return', care + 'kan-ik-ziektekosten-via-de-belasting-aftrekken', 'nl'],
+  physio: ['Rijksoverheid', 'Physiotherapy and the basic insurance', care + 'is-fysiotherapie-opgenomen-in-het-basispakket', 'nl'],
+  careBill: ['Rijksoverheid', 'Check the bill for your care', care + 'zorgnota-controleren', 'nl'],
+  medicalFile: ['Rijksoverheid', 'A copy of your medical file', rijk + 'themas/familie-zorg-en-gezondheid/rechten-van-patient-en-privacy/uw-medisch-dossier/kopie-medisch-dossier', 'nl'],
+  childName: ['Rijksoverheid', 'Choosing a surname for your child', rijk + 'themas/familie-zorg-en-gezondheid/zwangerschap-en-geboorte/vraag-en-antwoord/zwangerschap-en-geboorte/achternaam-kind-kiezen', 'nl'],
+  // Government, fines and votes
+  waiver: ['Rijksoverheid', 'Not paying local taxes on a low income', rijk + 'documenten/vraag-en-antwoord/gemeenten/wanneer-kom-ik-in-aanmerking-voor-kwijtschelding-van-gemeentelijke-belastingen', 'nl'],
+  wozObject: ['Government.nl', 'Object to the value of your home', gov + 'taxes-benefits-and-allowances/valuation-of-immovable-property/can-i-object-to-a-woz-decision'],
+  fineAppeal: ['Openbaar Ministerie', 'Appeal a traffic fine', 'https://www.om.nl/onderwerpen/v/verkeersboete/beroep-verkeersboete', 'nl'],
+  objectHow: ['Rijksoverheid', 'What to write in an objection', rijk + 'documenten/vraag-en-antwoord/bezwaar-en-beroep/bezwaar-tegen-beslissing-overheid', 'nl'],
+  objectLate: ['Rijksoverheid', 'When a decision takes too long', rijk + 'documenten/vraag-en-antwoord/bezwaar-en-beroep/na-een-bezwaar', 'nl'],
+  legalMoney: ['Rijksoverheid', 'Help with the cost of a lawyer', rijk + 'themas/recht-veiligheid-en-defensie/hulp-bij-juridisch-probleem/financiele-bijdrage-van-de-overheid', 'nl'],
+  whoVotes: ['Rijksoverheid', 'Who may vote', rijk + 'documenten/vraag-en-antwoord/verkiezingen/wie-mag-stemmen', 'nl'],
+  voteDays: ['Rijksoverheid', 'When the elections are', rijk + 'documenten/vraag-en-antwoord/verkiezingen/wanneer-zijn-de-verkiezingen', 'nl'],
+  // The Dutch year
+  holidays: ['Government.nl', 'Public holidays', faq + 'work/public-holidays-in-the-netherlands'],
+  schoolYear: ['Government.nl', 'School holidays 2026–2027', gov + 'education/school-holidays/overview-of-school-holiday-dates-per-academic-year/school-holiday-dates-2026-2027'],
+  schoolNext: ['Government.nl', 'School holidays 2027–2028', gov + 'education/school-holidays/overview-of-school-holiday-dates-per-academic-year/school-holiday-dates-2027-2028'],
+  allowanceDays: ['Dienst Toeslagen', 'When allowances are paid', tax + 'nl/toeslagen/content/betaaldatums-toeslagen', 'nl'],
+  provisionalDays: ['Belastingdienst', 'Payment days for a provisional assessment', tax + 'nl/home/content/betaaldatums-voorlopige-aanslag', 'nl'],
+  taxOnline: ['Belastingdienst', 'What you can arrange online', tax + 'nl/home/content/help', 'nl'],
+  clocks: ['Rijksoverheid', 'When the clocks change', rijk + 'themas/overheid-en-democratie/zomertijd-wintertijd/vraag-en-antwoord/zomertijd-wintertijd/klok-verzetten-nederland', 'nl'],
+  sirenTest: ['Government.nl', 'The monthly siren', gov + 'justice-security-and-defence/counterterrorism-and-national-security/question-and-answer/public-warning-sirens'],
+  alertTest: ['NL-Alert', 'The test message', 'https://www.nl-alert.nl/testbericht', 'nl'],
+  fireworks: ['Rijksoverheid', 'Rules for fireworks', rijk + 'themas/recht-veiligheid-en-defensie/vuurwerk/regels-vuurwerk', 'nl'],
+  remembrance: ['Rijksoverheid', 'Remembrance Day', rijk + 'themas/overheid-en-democratie/tweede-wereldoorlog/nationale-herdenkingen', 'nl'],
+  budgetDay: ['Government.nl', 'Budget Day', gov + 'economy/budget-day/budget-day1'],
 };
 
 // These sites refuse scripts, so check-official.mjs cannot open the pages. A guide
@@ -634,6 +720,40 @@ export const limits = {
   bkrFrom: ['€250', 'bkrInfo', 'leningen van meer dan €250 die langer dan 1 maand lopen'],
   payLaterFrom: ['early 2027', 'payLaterRules', 'gaat naar verwachting begin 2027'],
   withdrawBuy: ['14 days', 'changeMind', 'bedenktijd tot 14 dagen nadat het product is geleverd'],
+  debitBack: ['8 weeks', 'debitBack', 'binnen 8 weken zelf terugboeken'],
+  debitWrong: ['13 months', 'debitBack', 'binnen 13 maanden na de afschrijving'],
+  giftCard: ['2 years', 'giftCard', 'minimaal 2 jaar geldig zijn'],
+  lateOrder: ['30 days', 'lateOrder', 'binnen 30 dagen leveren'],
+  downPayment: ['50%', 'downPayment', 'maximaal 50% van het aankoopbedrag'],
+  termsChange: ['a month', 'termsChange', 'een maand lang de tijd om op te zeggen'],
+  powerCut: ['4 hours', 'powerCut', 'langer heeft geduurd dan 4 uur'],
+  powerWork: ['3 days', 'powerCut', 'minimaal 3 dagen van tevoren'],
+  outage: ['12 hours', 'outage', 'duurt de storing langer dan 12 uur'],
+  agentYears: ['5 years', 'agentRefuse', 'tot 5 jaar geleden terugvragen'],
+  tripChange: ['7 days', 'tripChange', 'tot uiterlijk 7 dagen voor de reis begint'],
+  dataReply: ['1 month', 'dataAccess', 'reply to you within 1 month'],
+  schoolAsk: ['8 weeks', 'termTime', 'at least 8 weeks before the date'],
+  flightLate: ['3 hours', 'airRights', 'delay of 3 hours or more'],
+  shortShift: ['3 hours', 'shortShift', 'minimaal 3 uur loon uitbetaald krijgen'],
+  shortWeek: ['15 hours', 'shortShift', 'minder dan 15 uur per week'],
+  endFrom: ['6 months', 'endNotice', 'tijdelijk contract van 6 maanden of langer'],
+  endNotice: ['1 month', 'endNotice', 'uiterlijk 1 maand voor het einde van het contract'],
+  latePayMax: ['50%', 'latePay', 'met een maximum van 50% van uw loon'],
+  hoursAsk: ['2 months', 'changeHours', 'uiterlijk 2 maanden voor de gewenste ingangsdatum'],
+  hoursReply: ['1 month', 'changeHours', 'uiterlijk 1 maand voor de gewenste ingangsdatum moet uw werkgever schriftelijk reageren'],
+  fixedHours: ['3 months', 'fixedHours', 'afgelopen 3 maanden'],
+  wageRent: ['25%', 'wageRent', 'maximaal 25% van het bruto minimumloon'],
+  resign: ['1 month', 'resignNotice', 'opzegtermijn van 1 maand'],
+  holidayReply: ['2 weeks', 'holidayDays', 'binnen 2 weken'],
+  carePay: ['70%', 'carePay', 'minimaal 70% van uw salaris'],
+  rentNotice: ['1 month', 'rentEnd', 'meestal is dat 1 maand voor uw vertrek'],
+  rentAlter: ['8 weeks', 'rentAlter', 'binnen 8 weken reageren op uw verzoek'],
+  rentMove: ['5 years', 'rentMove', 'tot 5 jaar na uw verhuisdatum'],
+  rentRepair: ['6 weeks', 'rentRepair', 'binnen 6 weken te repareren'],
+  objection: ['6 weeks', 'objectHow', 'binnen 6 weken na bekendmaking van het besluit'],
+  wozObject: ['6 weeks', 'wozObject', 'within 6 weeks of the date on the woz decision'],
+  voteRegistered: ['1 February 2027', 'whoVotes', 'op 1 februari 2027'],
+  voteDay: ['17 March 2027', 'voteDays', 'op woensdag 17 maart 2027'],
 };
 export const limit = Object.fromEntries(Object.entries(limits).map(([key, [text]]) => [key, text]));
 
@@ -679,3 +799,19 @@ export const figures = {
 };
 export const figure = Object.fromEntries(Object.entries(figures).map(([key, [text]]) => [key, text]));
 export const year = Object.fromEntries(Object.entries(figures).map(([key, [, , , when]]) => [key, when]));
+
+// The steps of income tax, for the take-home pay calculator. Each part is a list of
+// [up to this income, start amount, rate on what is above the step before].
+// `proofs` are the numbers as the page writes them. Update everything together,
+// every 1 December, from the page under `link`.
+export const taxYear = {
+  year: 2027,
+  link: 'taxRates',
+  brackets: [[39337, .3584], [80819, .3802], [Infinity, .495]],
+  general: [[30910, 3164, 0], [80819, 3164, -.0634], [Infinity, 0, 0]],
+  labour: [[12438, 0, .08273], [26865, 1029, .30297], [47784, 5400, .01869], [136740, 5791, -.0651], [Infinity, 0, 0]],
+  expatShare: .27,
+  expatSalary: 53887,
+  expatYoung: 40961,
+  proofs: ['39.337', '80.819', '35,84%', '38,02%', '49,50%', '3.164', '30.910', '6,340%', '8,273%', '12.438', '1.029', '30,297%', '26.865', '5.400', '1,869%', '47.784', '5.791', '6,510%', '136.740'],
+};

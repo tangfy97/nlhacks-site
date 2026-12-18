@@ -17,6 +17,13 @@ const out = '<span class="out" aria-hidden="true">↗</span>';
 export const source = ({provider, lang}) => `<small>${text(provider)}${lang === 'nl' ? ', in Dutch' : ''} ${out}</small>`;
 export const outside = ({url, lang}) => `href="${escapeHTML(url)}" hreflang="${lang}" target="_blank" rel="noopener noreferrer"`;
 
+/** A choice inside a sentence. The words change, and the select lies over them. */
+export const pick = (name, label, options, value) => {
+  const chosen = options.find(option => option.id === value) ?? options[0];
+  return `<span class="pick"><span class="pick-text" aria-hidden="true">${text(chosen.say)}</span>${chevron}
+    <select name="${name}" aria-label="${label}">${options.map(option => `<option value="${option.id}" ${option.id === chosen.id ? 'selected' : ''}>${text(option.say)}</option>`).join('')}</select></span>`;
+};
+
 export function gapList(items) {
   return items.length ? `<ol class="gap-list">${items.map(({href, label, note}) => `<li data-key="${href}"><a href="${href}">
         <span>${text(label)}</span>${note ? `<span class="gap-step">${text(note)}</span>` : ''}${chevron}</a></li>`).join('')}</ol>` : '';

@@ -2,8 +2,9 @@
 // or no longer states a limit or figure we repeat, and says when a page changed language.
 // From 1 December it lists the figures that are due for the yearly update.
 // Run it with: node scripts/check-official.mjs
+import { events } from '../assets/js/tools/year.js';
 import { hacks } from '../assets/js/hacks.js';
-import { figures, limits, links, unopened } from '../assets/js/official.js';
+import { figures, limits, links, taxYear, unopened } from '../assets/js/official.js';
 
 // A page that a script fills in later has no words to look for: those are read by a person.
 const proofs = new Map();
@@ -15,6 +16,8 @@ for (const [key, [text, link, proof]] of [...Object.entries(limits), ...Object.e
 // A hack stands only while its page still says it.
 for (const {id, title, link, proofs: words} of hacks) for (const proof of words)
   proofs.set(link.url, [...(proofs.get(link.url) ?? []), {key: 'hack ' + id, text: title, proof}]);
+// The rates behind the take-home pay.
+for (const proof of taxYear.proofs) proofs.set(links[taxYear.link][2], [...(proofs.get(links[taxYear.link][2]) ?? []), {key: 'taxYear', text: String(taxYear.year), proof}]);
 const urls = new Set(Object.values(links).map(([, , url]) => url));
 
 const plain = html => html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
@@ -62,6 +65,8 @@ const today = new Date();
 const due = today.getMonth() === 11 ? today.getFullYear() + 1 : today.getFullYear();
 const stale = Object.entries(figures).filter(([, [, , , year]]) => year < due)
   .map(([key, [text, link, , year]]) => `${key} (${text}, ${year}): ${links[link][2]}`);
+if (taxYear.year < due) stale.push(`taxYear (the rates behind the take-home pay, ${taxYear.year}): ${links[taxYear.link][2]}`);
+if (!events.some(({date}) => date.startsWith(due))) stale.push(`tools/year.js: the days of ${due}`);
 const unproved = [...Object.entries(limits), ...Object.entries(figures)].filter(([, [, , proof]]) => !proof).map(([key, [text, link]]) => `${key} (${text}): ${links[link][2]}`);
 
 const list = (title, items) => items.length && console.log(`\n${title}\n${items.sort().map(item => '- ' + item).join('\n')}`);

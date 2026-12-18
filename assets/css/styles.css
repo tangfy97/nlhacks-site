@@ -22,6 +22,8 @@
   --fill: light-dark(#ff9138, #f79a52);
   --on-fill: #241a12;
   --lead: light-dark(#ffedde, #33291f);
+  /* A letter that is being written. */
+  --paper: light-dark(#ffffff, #1b2128);
 
   /* The canal on the homepage. Text on the water uses the --water colours. */
   --sky: light-dark(#e8edf1, #1a2128);
@@ -293,9 +295,6 @@ progress::-moz-progress-bar { background: var(--accent); }
   .masthead { min-height:68px; gap:12px; }
   .wordmark { font-size:1.75rem; }
   .utility-nav { gap:16px; }
-    .menu-toggle { display: flex; align-items: center; gap: 7px; background: transparent; padding: 0; min-height: 44px; border: 0; font-weight: 600; }
-  .menu-toggle[aria-expanded="true"] .icon path { d: path("M4 4L20 20M4 20L20 4"); }
-
   .search-form { width:100%; }
   .search-form::before { inset-inline:-8px; }
   .search-submit { height:44px; }
@@ -402,7 +401,10 @@ progress::-moz-progress-bar { background: var(--accent); }
 @media (max-width:53.75em) {
   .article-layout { display:block; }
 }
-@media (max-width:40.625em) {
+/* Six links need this much room. Below it they go behind a button. */
+@media (max-width:52em) {
+  .menu-toggle { display:flex; align-items:center; gap:7px; padding:0; border:0; background:transparent; font-weight:600; }
+  .menu-toggle[aria-expanded="true"] .icon path { d:path("M4 4L20 20M4 20L20 4"); }
   .masthead { display:grid; grid-template-columns:1fr auto auto auto; gap:0 16px; }
   .wordmark, .menu-toggle, .search-link { grid-row:1; min-height:64px; display:flex; align-items:center; }
   .search-link { grid-column:3; justify-content:center; width:36px; }
@@ -412,9 +414,12 @@ progress::-moz-progress-bar { background: var(--accent); }
   .menu-toggle[aria-expanded=false] + nav { display:none; }
   #main-nav { grid-column:1/-1; grid-row:2; margin:0; padding-bottom:8px; }
   .menu-toggle[aria-expanded=true] + #main-nav { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
-  /* Pages outside the app have no menu button. */
+  /* Pages outside the app have no menu button, so they keep the first links. */
   .wordmark + #main-nav { grid-area:1/2; padding:0; }
-  .wordmark + #main-nav :is(a:not(:first-child),.mark) { display:none; }
+  .wordmark + #main-nav :is(a:nth-child(n+4),.mark) { display:none; }
+}
+@media (max-width:40.625em) {
+  .wordmark + #main-nav a:not(:first-child) { display:none; }
   .page-intro .container { padding-block:6px 16px; }
   .page-heading { padding-top:10px; }
   .page-content { padding-top:10px; }

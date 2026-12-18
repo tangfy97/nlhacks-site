@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/buying.css">
   <link rel="stylesheet" href="assets/css/hacks.css">
+  <link rel="stylesheet" href="assets/css/tools.css">
   <script src="assets/theme.js"></script>
   <script>
     // Until the first render, hide what would jump or show the wrong page. Any error shows it again.
@@ -56,6 +57,8 @@
   <link rel="modulepreload" href="assets/js/passports.js">
   <link rel="modulepreload" href="assets/js/payments.js">
   <link rel="modulepreload" href="assets/js/search.js">
+  <link rel="modulepreload" href="assets/js/tools-view.js">
+  <link rel="modulepreload" href="assets/js/tools.js">
   <script type="module" src="assets/js/app.js"></script>
 </head>
 <body>
@@ -68,6 +71,7 @@
       </button>
       <nav class="utility-nav" id="main-nav" aria-label="Main navigation">
         <a href="#hacks">Hacks</a>
+        <a href="#tools">Tools</a>
         <a href="#guides">Guides</a>
         <a href="#glossary">Dutch A–Z</a>
         <a href="#first-steps">Moving here</a>
@@ -102,8 +106,9 @@
       <noscript><p><a href="/guide/">All guides</a></p></noscript>
     </section>
       <div id="leads" hidden><section id="move-lead"></section>
+        <nav id="tool-lead" aria-label="Tools"></nav>
         <section id="hack-lead" aria-labelledby="hack-lead-title"></section>
-        <section id="letter-lead"><fieldset class="chips"><legend><h2>I got a letter from</h2></legend><div id="letter-senders"></div></fieldset><div id="letter" role="status"></div></section>
+        <section id="letter-lead"><fieldset class="chips"><legend><h2>I got a letter from</h2></legend><div id="letter-senders"></div></fieldset><div id="letter" role="status"></div><a class="all-hacks" href="#tools/read">Read a Dutch letter<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></section>
         <section id="buy-lead"></section></div>
       <nav id="personal" aria-label="Guides" hidden>
         <a href="#guides">All guides</a>
@@ -119,6 +124,7 @@
       </div>
       <div id="guide-index" hidden></div>
       <ul class="guide-list" id="guide-list"></ul>
+      <section id="letter-results"></section>
       <section id="hack-results" class="hack-results"></section>
       <section id="directory-hacks" class="directory-hacks" hidden></section>
       <section id="task-results"></section>
@@ -131,6 +137,8 @@
       <ul class="hack-grid" id="hack-grid"></ul>
       <div class="empty-state" id="hack-empty" hidden><p>No hacks of this kind here yet.</p><a href="#hacks">Show every hack</a></div>
     </section>
+
+    <section class="tools-view" data-view="tools" id="tools" aria-labelledby="page-title" hidden></section>
 
     <section class="prose" data-view="about" aria-labelledby="page-title" hidden>
       <p><span class="brand" translate="no">nlhacks</span> helps people who live in the Netherlands, or are about to, find the right official page. It says what to arrange, when and where, and collects hacks: things official pages say that save money, time or trouble, each with the page that says it.</p>
@@ -157,6 +165,7 @@
     <article class="article-view" data-view="article" aria-labelledby="page-title" hidden>
       <div class="article-tools"><p id="guide-status">Guide in preparation</p><button class="text-button" id="article-save" type="button" aria-pressed="false"></button></div>
       <div id="guide-body" hidden></div>
+      <section class="guide-letters" id="guide-letters" aria-labelledby="guide-letters-title" hidden><h2 id="guide-letters-title">Letters to send</h2><div id="guide-letter-list"></div></section>
       <section class="guide-hacks" id="guide-hacks" aria-labelledby="guide-hacks-title" hidden><h2 id="guide-hacks-title">Hacks</h2><ul class="hack-grid" id="guide-hack-list"></ul></section>
       <div class="article-layout">
         <section class="article-terms">
@@ -170,7 +179,7 @@
   </main>
 
   <dialog id="buy-topic" aria-labelledby="topic-heading"></dialog>
-  <footer class="site-footer"><div class="footer-inner container"><a class="brand" href="#home" translate="no">nlhacks<span aria-hidden="true">.</span></a><a href="#hacks">Hacks</a><a href="#glossary">Dutch A–Z</a><a href="#guides">Guides</a><a href="#about">About</a><span class="copyright">© <span id="year">2026</span> <span class="brand" translate="no">nlhacks</span></span></div></footer>
+  <footer class="site-footer"><div class="footer-inner container"><a class="brand" href="#home" translate="no">nlhacks<span aria-hidden="true">.</span></a><a href="#hacks">Hacks</a><a href="#tools">Tools</a><a href="#glossary">Dutch A–Z</a><a href="#guides">Guides</a><a href="#about">About</a><span class="copyright">© <span id="year">2026</span> <span class="brand" translate="no">nlhacks</span></span></div></footer>
   <div class="sr-only" role="status" id="announcement" aria-atomic="true"></div>
 </body>
 </html>

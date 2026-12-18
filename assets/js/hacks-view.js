@@ -3,8 +3,9 @@
 import { guides, topics } from './content.js';
 import { hackById, hackOfTheDay, hacks, hacksFor, kinds } from './hacks.js';
 import { escapeHTML } from './html.js';
-import { chevron, officialLink, svg, text } from './flow-ui.js';
+import { chevron, officialLink, pick, svg, text } from './flow-ui.js';
 import { smallHouse } from './houses.js';
+import { letterFor } from './tools-view.js';
 import { count, glow, moves, reflow, slide } from './motion.js';
 
 const guideById = new Map(guides.map(guide => [guide.id, guide]));
@@ -26,7 +27,7 @@ const back = svg('<path d="m15 5-7 7 7 7"/>');
  * One hack. `saved` adds the save button, which needs a script. `guideHref`
  * leads to the guide behind it; leave it out on that guide itself.
  */
-export function hackCard(hack, {h = 'h3', saved, guideHref = guide => `#guide/${guide.id}`, guide = true} = {}) {
+export function hackCard(hack, {h = 'h3', saved, guideHref = guide => `#guide/${guide.id}`, guide = true, base = ''} = {}) {
   const kind = kindById.get(hack.kind);
   const about = guideById.get(hack.guide);
   return `<li class="hack" data-key="${hack.id}" data-kind="${hack.kind}"><article aria-labelledby="hack-${hack.id}">
@@ -34,6 +35,7 @@ export function hackCard(hack, {h = 'h3', saved, guideHref = guide => `#guide/${
     <${h} class="hack-title" id="hack-${hack.id}" tabindex="-1">${text(hack.title)}</${h}>
     <p class="hack-text">${text(hack.text)}</p>
     <ul class="official-links hack-links">${[hack.link, ...hack.others].map(officialLink).join('')}</ul>
+    ${letterFor(hack.id, base)}
     ${guide ? `<a class="hack-guide" href="${guideHref(about)}">${smallHouse(about.topic)}<span>${text(about.title.en)}</span>${chevron}</a>` : ''}
     ${saved === undefined ? '' : `<button class="icon-button save-button hack-save" type="button" data-save-hack="${hack.id}" aria-pressed="${saved}" aria-label="${saved ? 'Remove' : 'Save'} hack: ${escapeHTML(hack.title)}">${bookmark}</button>`}
   </article></li>`;
@@ -44,11 +46,6 @@ export const hackRow = hack => `<a class="hack-row" href="#hack/${hack.id}">${ki
 
 const kindOptions = [{id: 'all', say: 'every hack'}, ...kinds.map(({id}) => ({id, say: {money: 'ways to save money', right: 'rights you have', trap: 'traps to avoid', time: 'ways to save time'}[id]}))];
 const topicOptions = [{id: 'all', say: 'every topic'}, ...topics.filter(({id}) => hacks.some(hack => hack.topic === id)).map(({id, title}) => ({id, say: title.en}))];
-const pick = (name, label, options, value) => {
-  const chosen = options.find(option => option.id === value) ?? options[0];
-  return `<span class="pick"><span class="pick-text" aria-hidden="true">${text(chosen.say)}</span>${chevron}
-    <select name="${name}" aria-label="${label}">${options.map(option => `<option value="${option.id}" ${option.id === chosen.id ? 'selected' : ''}>${text(option.say)}</option>`).join('')}</select></span>`;
-};
 
 /** `#hacks`, `#hacks/<topic>`, `#hacks/<topic>/<kind>` or `#hack/<id>`. */
 export function hacksRoute(hash) {

@@ -28,7 +28,7 @@ test('a link to one hack shows it among the others and gives it focus', async ({
 });
 
 test('a kind a topic does not have says so and leads back', async ({ page }) => {
-  await page.goto('/#hacks/mortgage/money');
+  await page.goto('/#hacks/mortgage/time');
   await expect(cards(page)).toHaveCount(0);
   await expect(page.locator('#hack-empty')).toBeVisible();
   await page.locator('#hack-empty a').click();

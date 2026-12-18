@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { lastDay, validDate } from '../assets/js/dates.js';
 import { letters } from '../assets/js/letters.js';
 import { allTasks, chips, dueDate, movingStages, otherDates, questions, stages, validAnswers } from '../assets/js/moving-tasks.js';
-import { checkedOn, companies, figures, limits, links, unopened } from '../assets/js/official.js';
+import { checkedOn, companies, figures, limits, links, official, taxYear, unopened } from '../assets/js/official.js';
 import { outside, signpostHtml, source } from '../assets/js/flow-ui.js';
 import { plan, renderList, renderSentence, when } from '../assets/js/list.js';
 import { moving, movingRoute } from '../assets/js/moving.js';
@@ -15,6 +15,9 @@ import { lifeText } from '../assets/js/life-guides.js';
 import { buyingText } from '../assets/js/buying-guides.js';
 import { guides } from '../assets/js/content.js';
 import { hacks } from '../assets/js/hacks.js';
+import { kinds } from '../assets/js/tools/reader.js';
+import { templates } from '../assets/js/tools/templates.js';
+import { events } from '../assets/js/tools/year.js';
 
 const ids = answers => movingStages(answers).flatMap(stage => stage.tasks.map(task => task.id));
 const find = (answers, id) => movingStages(answers).flatMap(stage => stage.tasks).find(task => task.id === id);
@@ -223,15 +226,20 @@ test('guides stay short and copy no amounts, rates or years', () => {
   }
 });
 
+// The tools show pages of their own: under a letter, a day, a kind of letter and the pay.
+const toolLinks = [...Object.values(templates).flatMap(letter => letter.keys), ...events.map(event => event.key), ...kinds.flatMap(kind => kind.keys), taxYear.link, 'expat', 'holidayPayRule'].map(official);
+// Pages that carry a year in their address or name. Replace them every 1 December.
+const yearly = new Set([...events.map(event => event.key), 'rentFree', 'rentIncrease']);
+
 test('every official link and limit is used, and every limit names its source', () => {
   const used = new Set([...Object.values(allText).flatMap(guide => guide.groups.flatMap(group => group.links)),
-    ...letters.flatMap(letter => letter.links), ...buyingTasks.flatMap(task => task.links), ...hacks.flatMap(hack => [hack.link, ...hack.others]), ...[...everyAnswer()].flatMap(a => movingStages(a).flatMap(s => s.tasks.flatMap(t => t.links)))].map(link => link.url));
-  const source = ['moving-guides.js', 'life-guides.js', 'moving-tasks.js', 'letters.js', 'passports.js', 'buying-steps.js', 'buying-guides.js', 'hacks.js'].map(file => readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8')).join();
+    ...letters.flatMap(letter => letter.links), ...buyingTasks.flatMap(task => task.links), ...hacks.flatMap(hack => [hack.link, ...hack.others]), ...toolLinks, ...[...everyAnswer()].flatMap(a => movingStages(a).flatMap(s => s.tasks.flatMap(t => t.links)))].map(link => link.url));
+  const source = ['moving-guides.js', 'life-guides.js', 'moving-tasks.js', 'letters.js', 'passports.js', 'buying-steps.js', 'buying-guides.js', 'hacks.js', 'tools/templates.js', 'tools/reader.js', 'tools/year.js'].map(file => readFileSync(new URL('../assets/js/' + file, import.meta.url), 'utf8')).join();
   for (const [key, [provider, label, url]] of Object.entries(links)) {
     assert(provider && label && url.startsWith('https://'), key);
     assert(used.has(url) || [...Object.values(limits), ...Object.values(figures)].some(item => item[1] === key), `${key} is not used`);
     // A yearly figure's own page may carry the year. It is replaced every 1 December.
-    if (!Object.values(figures).some(item => item[1] === key)) assert.doesNotMatch(label + url, /20(2[4-9]|3\d)/, `${key} goes out of date. Find the page that is kept up to date.`);
+    if (!yearly.has(key) && !Object.values(figures).some(item => item[1] === key)) assert.doesNotMatch(label + url, /20(2[4-9]|3\d)/, `${key} goes out of date. Find the page that is kept up to date.`);
   }
   for (const [key, [text, link, proof]] of Object.entries(limits)) {
     assert(text && links[link] && (proof === null || proof === proof.toLowerCase()), key);

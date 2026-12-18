@@ -10,9 +10,10 @@ import { enter, moor, reflow, resize, turn } from './motion.js';
 import { canal, house, smallHouse } from './houses.js';
 import { escapeHTML } from './html.js';
 import { markBrand, markDutch } from './dutch.js';
-import { gapList, outside, signpostHtml, source, termRows } from './flow-ui.js';
+import { gapList, outside, signpostHtml, source, svg, termRows } from './flow-ui.js';
 import { createHacks, hackRow, hacksRoute } from './hacks-view.js';
-import { hacks as allHacks } from './hacks.js';
+import { letterById, toolById, toolsRoute } from './tools.js';
+import { createTools, letterLink, lettersOf, toolTiles } from './tools-view.js';
 
 const $ = (selector) => document.querySelector(selector);
 const guideById = new Map(guides.map((guide) => [guide.id, guide]));
@@ -48,7 +49,7 @@ document.addEventListener('keydown', event => {
   }
 });
 search.addEventListener('focus', () => setMenu(false));
-matchMedia('(max-width: 40.625em)').addEventListener('change', () => setMenu(false));
+matchMedia('(max-width: 52em)').addEventListener('change', () => setMenu(false));
 let announcementTimer;
 
 function announce(message) {
@@ -64,6 +65,8 @@ function readRoute(hash = location.hash.slice(1)) {
   if (move) return { view: 'moving', step: move };
   const hack = hacksRoute(hash);
   if (hack) return { view: 'hacks', hacks: hack };
+  const tool = toolsRoute(hash);
+  if (tool) return { view: 'tools', ...tool };
   if (hash.startsWith('guide/') && guideById.has(hash.slice(6))) {
     const guide = guideById.get(hash.slice(6));
     if (guide.topic === 'mortgage') return { view:'buying', passage:guide.id };
@@ -91,7 +94,7 @@ function localize() {
 }
 
 function renderNavigation(route) {
-  const active = route.view === 'hacks' ? '#hacks' : route.view === 'moving' ? '#first-steps' : route.view === 'buying' ? '#topic/mortgage' : route.term || route.view === 'glossary' ? '#glossary' :
+  const active = route.view === 'hacks' ? '#hacks' : route.view === 'tools' ? '#tools' : route.view === 'moving' ? '#first-steps' : route.view === 'buying' ? '#topic/mortgage' : route.term || route.view === 'glossary' ? '#glossary' :
     route.guide || (route.view === 'directory' && route.query === undefined) ? '#guides' : '';
   $('#personal').hidden = route.view !== 'directory' || Boolean(route.topic) || route.query !== undefined;
   document.querySelectorAll('#main-nav a, #personal a').forEach(link => {
@@ -208,6 +211,7 @@ function renderHome() {
   renderLetter(openLetter);
   buying.renderHome();
   hacksView.renderHome();
+  $('#tool-lead').innerHTML = toolTiles();
   $('#topic-grid').innerHTML = topics.map(({ id, title }, i) => `<h2 style="--i:${i + 1}"><button class="house" type="button" data-topic="${id}" aria-expanded="${id === openTopic}" aria-controls="guides-${id}">${house(id)}${smallHouse(id)}<span class="house-name">${copy(title[language])}</span></button></h2>
     <ul id="guides-${id}" ${id === openTopic ? '' : 'hidden'}>${guides.filter((guide) => guide.topic === id && (!guide.ref || ['buying', 'mortgage', 'buying-costs'].includes(guide.id))).map((guide) => `<li><a href="${guide.id === 'buying' ? '#topic/mortgage' : '#guide/' + guide.id}">${guideLabel(guide)}</a></li>`).join('')}${hackLink(id)}</ul>`).join('') + canal(topics.map(({ id }) => id));
   sail();
@@ -232,17 +236,19 @@ function renderDirectory(route) {
   $('#guide-list').hidden = all;
   $('#empty-state').hidden = true;
   if (all) {
-    for (const id of ['top-results', 'guide-list', 'task-results', 'term-results']) $('#' + id).replaceChildren();
+    for (const id of ['top-results', 'guide-list', 'letter-results', 'task-results', 'term-results']) $('#' + id).replaceChildren();
     return;
   }
   const found = searching ? lookUp(route.query) : { topics: [], tasks: [], terms: [], hacks: [], guides: guides.filter(guide =>
     (!route.topic || guide.topic === route.topic) && (!route.saved || state.saved.has(guide.id))) };
   const filtered = found.guides;
-  const others = found.topics.length + found.tasks.length + found.terms.length + found.hacks.length + (found.term ? 1 : 0) + (route.saved ? hacksView.count : 0);
+  const others = found.topics.length + found.tasks.length + found.terms.length + found.hacks.length + (found.tools?.length ?? 0) + (found.letters?.length ?? 0) + (found.term ? 1 : 0) + (route.saved ? hacksView.count : 0);
+  $('#letter-results').innerHTML = found.letters?.length ? `<h2>Letters to send</h2>${found.letters.map(letter => letterLink(letter)).join('')}` : '';
   $('#hack-results').innerHTML = found.hacks.length ? `<h2>Hacks</h2>${found.hacks.map(hackRow).join('')}` : '';
   // The Dutch word someone looked up, or the topic they named, then guides, tasks and other words.
   $('#top-results').innerHTML = (found.term ? termRows([found.term]) : '') + found.topics.map(({ id, title }) =>
-    `<a class="topic-row" href="#topic/${id}">${smallHouse(id)}<span>${copy(title[language])}</span>${arrow}</a>`).join('');
+    `<a class="topic-row" href="#topic/${id}">${smallHouse(id)}<span>${copy(title[language])}</span>${arrow}</a>`).join('') + (found.tools ?? []).map(({ id, title, icon }) =>
+    `<a class="topic-row" href="#tools/${id}">${svg(icon)}<span>${title}</span>${arrow}</a>`).join('');
   $('#task-results').innerHTML = found.tasks.length ? `<h2>To arrange</h2>${gapList(found.tasks.map(({ href, label, list }) => ({ href, label, note: list })))}` : '';
   $('#term-results').innerHTML = found.terms.length ? `<h2>Dutch terms</h2>${termRows(found.terms)}` : '';
   const meant = searching && route.query && !others && !filtered.length ? correction(route.query) : undefined;
@@ -281,6 +287,9 @@ function renderArticle(id) {
   $('#guide-body').hidden = !guide.groups;
   $('#guide-body').innerHTML = guide.groups ? signpostHtml(guide) : '';
   $('#guide-terms').innerHTML = termRows(guideTerms.get(id));
+  const mails = lettersOf(id);
+  $('#guide-letters').hidden = !mails;
+  $('#guide-letter-list').innerHTML = mails;
   const tips = hacksView.forGuide(id);
   $('#guide-hacks').hidden = !tips;
   $('#guide-hack-list').innerHTML = tips;
@@ -295,12 +304,14 @@ const hacksView = createHacks({ storage, announce, $, onSave: () => {
   renderNavigation(route);
   if (route.saved) reflow($('#directory-hacks'), '.hack', () => renderDirectory(route));
 } });
+const toolsView = createTools({ root: $('#tools'), announce });
 // The guided flows bring their own headings and manage their own focus.
 const flows = { buying, moving };
 
 function pageTitle(route) {
   if (route.view === 'buying') return 'Buying a home';
   if (route.view === 'hacks') return 'Hacks';
+  if (route.view === 'tools') return route.tool === 'write' && route.part ? letterById.get(route.part).title : route.tool ? toolById.get(route.tool).title : 'Tools';
   if (route.view === 'moving') return 'Moving here';
   if (route.guide) return guideById.get(route.guide).title[language];
   if (route.topic) return topicById.get(route.topic).title[language];
@@ -350,10 +361,10 @@ function renderView(hash, { focus = false, scroll = false, restore = false } = {
   $('#page-title').translate = !route.term;
   $('#meaning').hidden = !route.term;
   $('#meaning').innerHTML = copy(route.term?.[language] ?? '');
-  ownPage(guideById.get(route.guide), route.view === 'hacks' ? '/hacks/' : undefined);
+  ownPage(guideById.get(route.guide), route.view === 'hacks' ? '/hacks/' : route.view === 'tools' ? `/tools/${route.tool ? route.tool + '/' : ''}` : undefined);
   document.title = home ? t('pageTitle') : `${title} · nlhacks`;
   $('#breadcrumb').hidden = home || searching;
-  $('#breadcrumb-topic').innerHTML = route.term ? '<a href="#glossary">Dutch A–Z</a>' : route.guide ?
+  $('#breadcrumb-topic').innerHTML = route.term ? '<a href="#glossary">Dutch A–Z</a>' : route.tool ? `<a href="#tools${route.tool === 'write' && route.part ? '/write' : ''}">${route.tool === 'write' && route.part ? toolById.get('write').title : 'Tools'}</a>` : route.guide ?
     `<a href="#topic/${guideById.get(route.guide).topic}">${escapeHTML(topicById.get(guideById.get(route.guide).topic).title[language])}</a>` : '';
   $('#leads').hidden = !home;
   // The house of a topic stands beside the titles of its pages.
@@ -377,6 +388,7 @@ function renderView(hash, { focus = false, scroll = false, restore = false } = {
   if (route.view === 'directory') renderDirectory(route);
   if (route.view === 'article') renderArticle(route.guide);
   if (route.view === 'hacks') hacksView.render(route.hacks);
+  toolsView.render(route.view === 'tools' ? route : undefined);
   if (flows[route.view] && !restore) {
     flows[route.view].focusPage(route.step);
     return;
@@ -398,6 +410,7 @@ function titleIn(link) {
 
 const linksTo = href => [...document.querySelectorAll('a[href]')].filter(link => link.getAttribute('href') === href);
 
+let asked = 0;
 function navigate(hash, { replace = false, focus = true, opener = null } = {}) {
   if (location.hash === hash) {
     if (focus) renderPage({ focus: true, scroll: true });
@@ -414,13 +427,24 @@ function navigate(hash, { replace = false, focus = true, opener = null } = {}) {
     history.replaceState({ ...history.state, scrollY: window.scrollY, focusHref, focusIndex }, '');
   }
   const state = !passage ? null : overlay ? history.state : { base: shownHash };
-  const typing = location.hash.startsWith('#search') && hash.startsWith('#search');
-  const from = titleIn(opener);
-  history[replace ? 'replaceState' : 'pushState'](state, '', hash);
-  const draw = () => renderPage({ focus, scroll: focus });
-  // The panel moves by itself, and results keep up with typing.
-  if (passage || overlay || typing) draw();
-  else turn(draw, { from, to: shownTitle });
+  // A tool that is still on its way gets a moment to arrive, so the page turns once.
+  const mine = ++asked;
+  const route = readRoute(hash.slice(1));
+  const wait = route.view === 'tools' && toolsView.ready(route);
+  if (wait && wait !== true) {
+    Promise.race([wait, new Promise(resolve => setTimeout(resolve, 400))]).then(() => { if (mine === asked) go(); });
+    return;
+  }
+  go();
+  function go() {
+    const typing = location.hash.startsWith('#search') && hash.startsWith('#search');
+    const from = titleIn(opener);
+    history[replace ? 'replaceState' : 'pushState'](state, '', hash);
+    const draw = () => renderPage({ focus, scroll: focus });
+    // The panel moves by itself, and results keep up with typing.
+    if (passage || overlay || typing) draw();
+    else turn(draw, { from, to: shownTitle });
+  }
 }
 
 function setSearchQuery(query) {
@@ -501,6 +525,7 @@ $('#search-form').addEventListener('submit', (event) => {
 $('#clear-search').addEventListener('click', () => { setSearchQuery(''); search.value = ''; search.focus(); });
 $('#article-save').addEventListener('click', () => toggleSaved(readRoute().guide));
 window.addEventListener('popstate', (event) => {
+  asked++;
   // An entry without saved state was typed or reached for the first time.
   const restore = Boolean(event.state);
   // Closing or opening the panel is not a new page. Some browsers already animate a swipe back.

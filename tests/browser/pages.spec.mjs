@@ -37,10 +37,24 @@ const pages = {
   'all hacks': 'hacks',
   'hacks of one kind in one topic': 'hacks/banking/trap',
   'link to one hack': 'hack/late-train',
-  'hacks that match nothing': 'hacks/mortgage/money',
+  'hacks that match nothing': 'hacks/mortgage/time',
   'search with hacks': 'search/deposit',
   'topic with hacks': 'topic/transport',
   'hacks without the app': '/hacks/',
+  'all tools': 'tools',
+  'letter reader': 'tools/read',
+  'letters to send': 'tools/write',
+  'a letter to fill in': 'tools/write/report-defects',
+  'the year': 'tools/year',
+  'take-home pay': 'tools/pay',
+  'sentences': 'tools/say/start',
+  'guide with letters': 'guide/ending-rental',
+  'tools without the app': '/tools/',
+  'words without the app': '/tools/read/',
+  'letters without the app': '/tools/write/',
+  'the year without the app': '/tools/year/',
+  'pay without the app': '/tools/pay/',
+  'sentences without the app': '/tools/say/',
 };
 
 for (const [name, hash] of Object.entries(pages)) {
@@ -63,6 +77,11 @@ for (const [name, hash] of Object.entries(pages)) {
     await page.goto(hash.startsWith('/') ? hash : '/#' + hash);
     await expect(page.locator('h1, h2').filter({ visible: true }).first()).toBeVisible();
     if (hash === 'home') await page.getByRole('radio', { name: 'Waterschap' }).check();
+    // A pasted letter, with every meaning open.
+    if (hash === 'tools/read') {
+      await page.getByRole('radio', { name: 'An unpaid energy bill' }).check();
+      await page.getByRole('button', { name: 'Show every meaning' }).click();
+    }
     // Open everything, so hidden content is checked too.
     await page.evaluate(() => {
       const all = [...document.querySelectorAll('main details, dialog details')];
@@ -82,7 +101,7 @@ for (const [name, hash] of Object.entries(pages)) {
   });
 }
 
-for (const hash of ['home', 'buying/step/2', 'first-steps/arrival', 'guide/bsn', 'glossary']) {
+for (const hash of ['home', 'buying/step/2', 'first-steps/arrival', 'guide/bsn', 'glossary', 'tools/pay', 'tools/year']) {
   test(`${hash} does not jump while it loads`, async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', 'Safari does not report layout shifts.');
     // A slow script makes late content visible as a jump.
@@ -231,7 +250,7 @@ test('text at twice its size stays inside the page', async ({ playwright, baseUR
   test.skip(browserName !== 'chromium', 'Only Chromium can start with a larger font setting.');
   const browser = await playwright.chromium.launch({ args: ['--blink-settings=defaultFontSize=32'] });
   const page = await browser.newPage({ viewport: project.use.viewport, reducedMotion: 'reduce' });
-  for (const path of ['#home', '#guides', '#guide/gp', '#guide/buy-21', '#glossary', '#term/notaris', '#search/rent', '#first-steps', '#topic/mortgage', '#buying/guides', 'guide/gp/']) {
+  for (const path of ['#home', '#guides', '#guide/gp', '#guide/buy-21', '#glossary', '#term/notaris', '#search/rent', '#first-steps', '#topic/mortgage', '#buying/guides', 'guide/gp/', '#tools', '#tools/read', '#tools/write', '#tools/write/report-defects', '#tools/year', '#tools/pay', '#tools/say/gp', 'tools/write/', 'tools/pay/']) {
     await page.goto('about:blank');
     await page.goto(`${baseURL}/${path}`);
     expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize)), path).toBe(34);

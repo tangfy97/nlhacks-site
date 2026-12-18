@@ -6,7 +6,7 @@ import { files } from '../scripts/pages.mjs';
 // Checks the measurable rules in DESIGN.md.
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const styles = read('assets/css/styles.css');
-const buying = read('assets/css/buying.css') + read('assets/css/hacks.css');
+const buying = read('assets/css/buying.css') + read('assets/css/hacks.css') + read('assets/css/tools.css');
 // Each colour is one value, or light-dark(light, dark).
 const block = /:root \{([^}]*)\}/.exec(styles)[1];
 const pairs = [...block.matchAll(/--([\w-]+): (?:light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)|(#[0-9a-f]{6}));/g)]
@@ -37,7 +37,7 @@ test('text and controls keep their contrast in light and dark', () => {
 });
 
 test('colours live in the variables, and DESIGN.md lists the same values', () => {
-  const rest = styles.replace(/:root \{[^}]*\}/, '') + buying.replace(/#buy-topic::backdrop[^}]*\}/, '');
+  const rest = styles.replace(/:root \{[^}]*\}/, '') + buying.replace(/::backdrop[^}]*\}/g, '');
   assert.deepEqual(rest.match(/(?<=[:\s,(])#[0-9a-f]{3,8}\b(?=[\s;,)])/gi) ?? [], []);
   const design = read('DESIGN.md');
   for (const name of Object.keys(light))
