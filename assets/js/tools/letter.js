@@ -6,13 +6,22 @@ const list = (items, lang) => items.length < 2 ? items.join('') : items.slice(0,
 
 /** An amount as people type it: 1250, 1.250, 1,250.00 or 1.250,00. */
 export function amount(value) {
-  const plain = value.replace(/[€\s]/g, '');
+  const plain = value.replace(/[€\s]|euros?\b|\beur\b/gi, '').replace(/[.,](?:-|–|—)+$/, '');
   if (/^\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?$/.test(plain)) {
     const cents = /[.,](\d{1,2})$/.exec(plain)?.[1] ?? '0';
     return Number((/[.,]\d{1,2}$/.test(plain) ? plain.replace(/[.,]\d{1,2}$/, '') : plain).replace(/[.,]/g, '') + '.' + cents);
   }
   return /^\d+(?:[.,]\d{1,2})?$/.test(plain) ? Number(plain.replace(',', '.')) : NaN;
 }
+
+const names = [['januari', 'January'], ['februari', 'February'], ['maart', 'March'], ['mei', 'May'], ['juni', 'June'], ['juli', 'July'], ['augustus', 'August'], ['oktober', 'October'],
+  ['april', 'April'], ['september', 'September'], ['november', 'November'], ['december', 'December'], ['en', 'and'], ['tot', 'until'], ['uur', ''],
+  ['maandag', 'Monday'], ['dinsdag', 'Tuesday'], ['woensdag', 'Wednesday'], ['donderdag', 'Thursday'], ['vrijdag', 'Friday'], ['zaterdag', 'Saturday'], ['zondag', 'Sunday']];
+/** Months, weekdays and the words between them, in the language of the letter. */
+const moment = (value, lang) => names.reduce((line, [nl, en]) => {
+  const [from, to] = lang === 'nl' ? [en, nl] : [nl, en];
+  return from ? line.replace(new RegExp(`(?<![\\p{L}])${from}(?![\\p{L}])`, 'giu'), to) : line;
+}, value).replace(/ +$/, '');
 
 /** What a field says in the letter, or undefined while it is empty. */
 export function say(field, value, lang) {
@@ -24,6 +33,7 @@ export function say(field, value, lang) {
   if (!value?.trim?.()) return;
   if (field.type === 'date') return /^[12]\d{3}-\d\d-\d\d$/.test(value) ? longDate(value, lang) : undefined;
   if (field.type === 'money') { const sum = amount(value); return sum > 0 ? euro(sum, lang) : undefined; }
+  if (field.type === 'when') return moment(value.trim(), lang);
   return value.trim();
 }
 

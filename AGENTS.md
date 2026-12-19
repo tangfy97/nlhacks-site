@@ -18,7 +18,7 @@ A signpost, not an encyclopedia. It tells people what they need, when and where 
 - Name companies (banks, rental sites) only with a link to their own page, which must state what the link says. List them alphabetically, never rank them, and write no prices for them. Comparison sites count as companies.
 - A hack (`assets/js/hacks.js`) is only what an official page, or a company's own page, states. Give the words on that page in `proofs`, in lower case, so the checker keeps testing them. Tips from forums are where to look, never the source. One hack says one thing in at most 45 words, and its numbers come from `official.js`.
 - A letter in `assets/js/tools/templates.js` claims only what the official pages under its `keys` say, the same in both languages. A day in `tools/year.js` has the official page that names it. Both tell nobody what they are entitled to beyond that page.
-- What someone pastes, types or works out in a tool is never sent or kept, except their own name and address and the answers of the pay page, which stay in their browser.
+- What someone pastes, types or works out in a tool is never sent or kept, except their own name and address and the answers of the pay page, which stay in their browser. The rest lives in memory until the page closes: never write it to storage.
 - Our own app MaskCopy (`maskcopy` in `official.js`) may appear where people send copies of their ID. Its label always says it is ours.
 - A time limit stays only if missing it costs someone something. Links and limits for moving live in `assets/js/official.js`, nowhere else. Show a date only when we know the day its limit starts.
 

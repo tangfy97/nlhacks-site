@@ -8,7 +8,7 @@ const speaker = svg('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500
 const grow = svg('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>');
 
 /** The sentences of one moment, as a conversation. The page without JavaScript uses this too. */
-export const linesHtml = ({lines}, buttons = false) => `<ul class="lines">${lines.map(({nl, en, they}, index) => `<li class="line${they ? ' is-they' : ''}"><div>${they ? '<span class="sr-only">They say: </span>' : ''}<p class="line-nl" lang="nl" translate="no">${escapeHTML(nl)}</p><p class="line-en">${text(en)}</p>${buttons ? `<button class="text-button line-peek" type="button" aria-label="Show the English: ${escapeHTML(nl)}">Show the English</button>` : ''}</div>${buttons ? `<span class="line-tools"><button class="icon-button" type="button" data-hear="${index}" aria-label="Hear: ${escapeHTML(en)}" hidden>${speaker}</button>${they ? '' : `<button class="icon-button" type="button" data-show="${index}" aria-label="Show large: ${escapeHTML(en)}">${grow}</button>`}</span>` : ''}</li>`).join('')}</ul>`;
+export const linesHtml = ({lines}, buttons = false) => `<ul class="lines">${lines.map(({nl, en, they}, index) => `<li class="line${they ? ' is-they' : ''}"><div>${they ? '<span class="sr-only">They say: </span>' : ''}<p class="line-nl" lang="nl" translate="no">${escapeHTML(nl)}</p><p class="line-en"${buttons ? ' tabindex="-1"' : ''}>${text(en)}</p>${buttons ? `<button class="text-button line-peek" type="button" aria-label="Show the English: ${escapeHTML(nl)}">Show the English</button>` : ''}</div>${buttons ? `<span class="line-tools"><button class="icon-button" type="button" data-hear="${index}" aria-label="Hear: ${escapeHTML(en)}" hidden>${speaker}</button>${they ? '' : `<button class="icon-button" type="button" data-show="${index}" aria-label="Show large: ${escapeHTML(en)}">${grow}</button>`}</span>` : ''}</li>`).join('')}</ul>`;
 
 export function mount(root, {part, announce}) {
   const situation = situationById.get(part) ?? situations[0];
@@ -22,7 +22,7 @@ export function mount(root, {part, announce}) {
   const voice = () => globalThis.speechSynthesis?.getVoices().find(({lang, localService}) => localService && /^nl[-_]NL/i.test(lang));
   const offer = () => { if (voice()) for (const button of root.querySelectorAll('[data-hear]')) button.hidden = false; };
   offer();
-  globalThis.speechSynthesis?.addEventListener?.('voiceschanged', offer, {once: true});
+  globalThis.speechSynthesis?.addEventListener?.('voiceschanged', offer);
   // The current situation stays in sight in the row on a phone.
   const row = $('.say-nav'), here = $('[aria-current]');
   row.scrollLeft = here.offsetLeft - row.offsetLeft - 20;
@@ -64,6 +64,11 @@ export function mount(root, {part, announce}) {
       speechSynthesis.cancel();
       speechSynthesis.speak(words);
     } else if (target === dialog) dialog.close();
-    else if (target.closest('.line-peek')) target.closest('.line').classList.add('is-open');
+    else if (target.closest('.line-peek')) {
+      const line = target.closest('.line');
+      line.classList.add('is-open');
+      // The button is gone, so the sentence it made way for takes the focus.
+      line.querySelector('.line-en').focus({preventScroll: true});
+    }
   });
 }

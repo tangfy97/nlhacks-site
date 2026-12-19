@@ -82,8 +82,21 @@ test('a letter fills in, keeps its blanks in sight and drops what does not apply
 });
 
 test('an amount means the same with a Dutch or an English comma', () => {
-  for (const [typed, value] of [['1250', 1250], ['1.250', 1250], ['1,250', 1250], ['1.250,50', 1250.5], ['1,250.50', 1250.5], ['€ 12,5', 12.5], ['0.99', .99], ['1.250.000', 1250000]]) assert.equal(amount(typed), value, typed);
+  for (const [typed, value] of [['1250', 1250], ['1.250', 1250], ['1,250', 1250], ['1.250,50', 1250.5], ['1,250.50', 1250.5], ['€ 12,5', 12.5], ['0.99', .99], ['1.250.000', 1250000], ['1200 euro', 1200], ['EUR 1.200', 1200], ['1200,-', 1200], ['1.200,00 euro', 1200]]) assert.equal(amount(typed), value, typed);
   for (const wrong of ['', 'abc', '12.3456', '1,2,3', '-5']) assert(Number.isNaN(amount(wrong)), wrong);
+});
+
+test('months and weekdays come out in the language of the letter', () => {
+  const body = (id, values, lang) => asText(templates[id], values, lang).text;
+  assert.match(body('fixed-hours', {hours: '24', months: 'September, October and November 2026'}, 'nl'), /september, oktober en november 2026/);
+  assert.match(body('fixed-hours', {hours: '24', months: 'september, oktober en november 2026'}, 'en'), /September, October and November 2026/);
+  assert.match(body('work-from-home', {days: {chosen: ['dinsdag', 'donderdag']}}, 'nl'), /dinsdag en donderdag/);
+  assert.match(body('work-from-home', {days: {chosen: ['dinsdag', 'donderdag']}}, 'en'), /Tuesday and Thursday/);
+});
+
+test('a question that needs a Dutch answer says so', () => {
+  // An example with a Dutch word in it belongs to a field that asks for Dutch.
+  for (const [id, {fields}] of Object.entries(templates)) for (const field of fields) if (field.type === 'text' && /(?<![\p{L}])(?:een|en|tot|uur|klantnummer|manager|projectmanager|januari|dinsdag|maandag)(?![\p{L}])/iu.test(field.example)) assert(field.dutch, `${id}: ${field.id}`);
 });
 
 test('a hack and a guide lead to the letter that goes with them', () => {
@@ -110,6 +123,53 @@ test('the reader knows a warning from the thing itself', () => {
   assert.equal(from(letter('Betreft: aanmaning\n\nAls u niet betaalt, volgt een dwangbevel.')).kind.id, 'last');
   assert.equal(from(letter('DWANGBEVEL\n\nIn naam van de Koning.')).kind.id, 'order');
   assert.equal(from('Good morning, please send me the invoice for last month and tell me how to pay it today.').dutch, false);
+});
+
+test('money that someone has to pay is never money for them', () => {
+  const fine = from('Dienst Uitvoering Onderwijs\n10-01-2027\n\nU moet uw OV-kaart voor 10-02-2027 stopzetten. Doet u dit niet, dan krijgt u een boete van € 75 per halve maand.');
+  assert.notEqual(fine.amount?.role, 'get');
+  assert.equal(fine.kind, undefined, 'a warning of a fine is no fine');
+  assert.deepEqual(fine.deadlines.map(({date, act}) => [date, act]), [['2027-02-09', 'cancel']]);
+  assert.notEqual(from(letter('U ontvangt een factuur van € 40,00.')).amount?.role, 'get');
+  assert.equal(from(letter('U krijgt de boete van € 40,00 terug.')).amount.role, 'get');
+  const refund = from('Belastingdienst\n\nDagtekening 10 januari 2027\n\nVoorlopige aanslag inkomstenbelasting 2027\n\nU ontvangt € 1.240. Wij maken dit bedrag over op uw rekening.');
+  assert.deepEqual([refund.kind.id, refund.amount.role], ['refund', 'get']);
+});
+
+test('a traffic fine has another letter than any other fine', () => {
+  assert.deepEqual(from(letter('Betreft: boete\n\nU reed te hard. De snelheid was 62 km per uur.')).kind.write, ['fine-appeal']);
+  assert.equal(from(letter('Betreft: boete\n\nU hebt het formulier te laat ingestuurd.')).kind.write, undefined);
+});
+
+test('“you do not have to do anything, if” is no reason to do nothing', () => {
+  const insurer = from('Beste klant,\n\nPer 1 januari 2028 verandert uw premie. U betaalt dan € 159,95 per maand. U hoeft niets te doen als u bij ons verzekerd wilt blijven. Wilt u overstappen? Dan moet u uw zorgverzekering uiterlijk 31 december 2027 opzeggen.');
+  assert.equal(insurer.nothing, false);
+  assert.equal(insurer.kind.id, 'premium');
+  assert.equal(insurer.deadlines[0].date, '2027-12-31');
+  assert.equal(from(letter('U hoeft verder niets te doen.')).nothing, true);
+});
+
+test('a message that wants money by link is a warning, with nothing in it to act on', () => {
+  for (const message of ['CJIB: Uw boete van €149,00 staat nog open. Betaal binnen 24 uur via cjib-betalen.info om beslaglegging te voorkomen.', 'PostNL: Je pakket kan niet bezorgd worden. Betaal de kosten via postnl-pakket.info', 'Uw DigiD verloopt. Klik op de link om te verlengen: digid-nl.info/verleng']) {
+    const found = from(message);
+    assert(found.dutch, message);
+    assert.equal(found.kind.id, 'scam', message);
+    assert.deepEqual([found.deadlines, found.amount, found.numbers], [[], undefined, []], message);
+    const html = resultHtml(message, found, now);
+    assert.match(html, /is-serious/);
+    assert.equal(html.match(/#guide\/scams/g).length, 1);
+  }
+  assert.equal(from(letter('Uw factuur staat klaar. Het bedrag van € 45,00 schrijven wij rond 28 januari 2027 af. Bekijk uw factuur op www.voorbeeld.nl.')).kind.id, 'bill');
+});
+
+test('only Dutch counts as Dutch', () => {
+  for (const other of ['Madame, Monsieur, nous avons bien reçu votre demande de logement. La réponse vous parvient dans un délai de deux semaines.', 'Sehr geehrter Herr, wir haben Ihre Zahlung noch nicht erhalten. Bitte überweisen Sie den Betrag bis zum 30 Januar 2027.', 'Estimado cliente, le informamos de que el importe de la factura de su contrato de luz no ha sido abonado.']) assert.equal(from(other).dutch, false, other);
+});
+
+test('what they will do for you is not your last day, and a period can name its first day', () => {
+  assert.deepEqual(due1('U krijgt het document binnen 2 weken.'), []);
+  assert.deepEqual(due1('U moet het bedrag binnen 14 dagen na 10 januari 2027 betalen.'), [['2027-01-23', 'pay']]);
+  assert.equal(from(letter('U moet binnen 24 uur reageren.')).deadlines[0].said, '24 hours');
 });
 
 test('every example gives its sender, its kind and something to do', () => {

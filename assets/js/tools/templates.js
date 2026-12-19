@@ -8,6 +8,11 @@
 import { limit } from '../official.js';
 
 const text = (id, label, example = '') => ({id, label, type: 'text', example});
+// A word that goes into the letter as it is typed, so it has to be Dutch.
+const word = (id, label, example) => ({id, label, type: 'text', example, dutch: true});
+// A moment. Months and weekdays come out in the language of the letter.
+const when = (id, label, example) => ({id, label, type: 'when', example});
+const weekdays = (id, label) => pick(id, label, '', ...[['Monday', 'maandag'], ['Tuesday', 'dinsdag'], ['Wednesday', 'woensdag'], ['Thursday', 'donderdag'], ['Friday', 'vrijdag'], ['Saturday', 'zaterdag'], ['Sunday', 'zondag']]);
 const day = (id, label) => ({id, label, type: 'date'});
 const money = (id, label) => ({id, label, type: 'money'});
 // Answers to pick in English that come out in Dutch. `example` is for adding your own, in Dutch.
@@ -115,7 +120,7 @@ export const templates = {
   // Work
   resign: {
     to: 'employer', send: 'Hand it in or e-mail it before the first of the month, and ask for a confirmation.', keys: ['resignNotice'],
-    fields: [text('job', 'Your job', 'projectmanager'), day('end', 'Last day of your contract')],
+    fields: [word('job', 'Your job', 'projectmanager'), day('end', 'Last day of your contract')],
     subject: ['Opzegging arbeidsovereenkomst', 'End of my employment contract'],
     body: [
       ['Hierbij zeg ik mijn arbeidsovereenkomst als {job} op. Mijn laatste dag is {end}.', 'With this letter I end my employment contract as {job}. My last day is {end}.'],
@@ -125,7 +130,7 @@ export const templates = {
   },
   'change-hours': {
     to: 'employer', send: `Send it at least ${limit.hoursAsk} before the new hours start.`, keys: ['changeHours'],
-    fields: [text('now', 'Hours a week now', '40'), text('wanted', 'Hours a week you want', '32'), day('start', 'From which day'), text('days', 'Which days', 'maandag tot en met donderdag')],
+    fields: [text('now', 'Hours a week now', '40'), text('wanted', 'Hours a week you want', '32'), day('start', 'From which day'), weekdays('days', 'Which days')],
     subject: ['Verzoek tot wijziging van mijn arbeidsduur', 'Request to change my working hours'],
     body: [
       ['Ik werk nu {now} uur per week. Op grond van de Wet flexibel werken verzoek ik u mijn arbeidsduur per {start} te wijzigen naar {wanted} uur per week.', 'I now work {now} hours a week. Under the Flexible Working Act I ask you to change my hours to {wanted} a week as of {start}.'],
@@ -135,7 +140,7 @@ export const templates = {
   },
   'work-from-home': {
     to: 'employer', send: `Send it at least ${limit.hoursAsk} before you want to start.`, keys: ['homeWork'],
-    fields: [text('days', 'Which days at home', 'dinsdag en donderdag'), day('start', 'From which day')],
+    fields: [weekdays('days', 'Which days at home'), day('start', 'From which day')],
     subject: ['Verzoek om thuis te werken', 'Request to work from home'],
     body: [
       ['Op grond van de Wet flexibel werken verzoek ik u mijn arbeidsplaats te wijzigen. Vanaf {start} wil ik graag thuiswerken op {days}. Op de andere dagen werk ik op kantoor.', 'Under the Flexible Working Act I ask you to change my place of work. From {start} I would like to work from home on {days}. On the other days I work at the office.'],
@@ -144,7 +149,7 @@ export const templates = {
   },
   'late-pay': {
     to: 'employer', send: 'E-mail it and keep a copy. You need the letter if you go to a judge.', keys: ['latePay'],
-    fields: [text('month', 'Pay for which month', 'november 2026'), day('due', 'Day it should have been paid'), money('amount', 'Amount, if you know it')],
+    fields: [when('month', 'Pay for which month', 'November 2026'), day('due', 'Day it should have been paid'), money('amount', 'Amount, if you know it')],
     subject: ['Salaris over {month} niet ontvangen', 'Salary for {month} not received'],
     body: [
       ['Ik heb mijn salaris over {month} nog niet ontvangen. Dit moest uiterlijk op {due} zijn betaald.', 'I have not received my salary for {month} yet. It should have been paid by {due}.'],
@@ -155,7 +160,7 @@ export const templates = {
   },
   'fixed-hours': {
     to: 'employer', send: 'Add your payslips or rosters of the last three months.', keys: ['fixedHours'],
-    fields: [text('hours', 'Average hours a week', '24'), text('months', 'Over which months', 'september, oktober en november 2026')],
+    fields: [text('hours', 'Average hours a week', '24'), when('months', 'Over which months', 'September, October and November 2026')],
     subject: ['Verzoek om een vast aantal uren', 'Request for a fixed number of hours'],
     body: [
       ['Ik werk bij u als oproepkracht. In {months} heb ik gemiddeld {hours} uur per week gewerkt.', 'I work for you on call. In {months} I worked {hours} hours a week on average.'],
@@ -206,7 +211,7 @@ export const templates = {
   },
   'change-mind': {
     to: 'shop', send: `Send it within ${limit.withdrawBuy} of receiving the product, then send the product back.`, keys: ['changeMind', 'sampleLetters'],
-    fields: [text('product', 'What you bought', 'een jas'), text('order', 'Order number', '98765'), day('received', 'When it arrived'), text('iban', 'Your account number', 'NL00 BANK 0123 4567 89')],
+    fields: [word('product', 'What you bought', 'een jas'), text('order', 'Order number', '98765'), day('received', 'When it arrived'), text('iban', 'Your account number', 'NL00 BANK 0123 4567 89')],
     subject: ['Herroeping van bestelling {order}', 'Cancelling order {order}'],
     body: [
       ['Op {received} heb ik {product} ontvangen, bestelnummer {order}. Ik zie af van deze koop. Ik maak gebruik van de wettelijke bedenktijd.', 'On {received} I received {product}, order number {order}. I cancel this purchase. I am using the legal cooling-off period.'],
@@ -216,7 +221,7 @@ export const templates = {
   },
   'faulty-product': {
     to: 'shop', send: 'Write to the shop, not to the maker. Add a photo and your proof of payment.', keys: ['legalGuarantee', 'sampleLetters'],
-    fields: [text('product', 'What you bought', 'een wasmachine'), day('bought', 'When you bought it'), pick('problem', 'What is wrong', 'de deur sluit niet', ['it does not switch on any more', 'het gaat niet meer aan'], ['it broke', 'het is kapotgegaan'], ['a part came off', 'er is een onderdeel afgebroken'], ['it does not do what was promised', 'het doet niet wat is beloofd']),
+    fields: [word('product', 'What you bought', 'een wasmachine'), day('bought', 'When you bought it'), pick('problem', 'What is wrong', 'de deur sluit niet', ['it does not switch on any more', 'het gaat niet meer aan'], ['it broke', 'het is kapotgegaan'], ['a part came off', 'er is een onderdeel afgebroken'], ['it does not do what was promised', 'het doet niet wat is beloofd']),
       choice('want', 'What you want', ['repair', 'A free repair', 'het product gratis te repareren'], ['replace', 'A new one', 'het product gratis te vervangen'])],
     subject: ['Gebrek aan {product}', 'A problem with {product}'],
     body: [
@@ -227,7 +232,7 @@ export const templates = {
   },
   'late-order': {
     to: 'shop', send: 'E-mail is fine. Keep the order confirmation.', keys: ['lateOrder', 'sampleLetters'],
-    fields: [text('order', 'Order number', '98765'), text('product', 'What you ordered', 'een bank'), day('ordered', 'When you ordered'), day('last', 'Last chance to deliver'), text('iban', 'Your account number', 'NL00 BANK 0123 4567 89')],
+    fields: [text('order', 'Order number', '98765'), word('product', 'What you ordered', 'een bank'), day('ordered', 'When you ordered'), day('last', 'Last chance to deliver'), text('iban', 'Your account number', 'NL00 BANK 0123 4567 89')],
     subject: ['Bestelling {order} niet geleverd', 'Order {order} not delivered'],
     body: [
       ['Op {ordered} heb ik bij u {product} besteld, bestelnummer {order}. Ik heb de bestelling nog niet ontvangen en de levertijd is voorbij.', 'On {ordered} I ordered {product} from you, order number {order}. I have not received the order and the delivery time has passed.'],
@@ -256,7 +261,7 @@ export const templates = {
   },
   'outage-claim': {
     to: 'provider', send: 'Write down when it started and stopped, and keep your chats with the provider.', keys: ['outage', 'sampleLetters'],
-    fields: [text('number', 'Customer number', '123456'), pick('service', 'What did not work', 'vaste telefoon', ['internet', 'internet'], ['television', 'televisie'], ['phone', 'telefoon']), text('from', 'From when', '3 december 2026, 08.00 uur'), text('to', 'Until when', '4 december 2026, 14.00 uur')],
+    fields: [text('number', 'Customer number', '123456'), pick('service', 'What did not work', 'vaste telefoon', ['internet', 'internet'], ['television', 'televisie'], ['phone', 'telefoon']), when('from', 'From when', '3 December 2026, 08.00'), when('to', 'Until when', '4 December 2026, 14.00')],
     subject: ['Vergoeding voor storing, klantnummer {number}', 'Compensation for an outage, customer number {number}'],
     body: [
       ['Van {from} tot {to} werkte mijn {service} niet. De storing lag niet aan mijn eigen apparatuur.', 'My {service} did not work from {from} until {to}. My own equipment was not the cause.'],
@@ -295,7 +300,7 @@ export const templates = {
   },
   'data-request': {
     to: 'company or organisation', send: 'Ask for the person who handles privacy. Do not send a full copy of your passport.', keys: ['dataAccess', 'safeCopy'],
-    fields: [text('account', 'How they know you', 'klantnummer 123456')],
+    fields: [word('account', 'How they know you', 'klantnummer 123456')],
     subject: ['Verzoek om inzage in mijn persoonsgegevens', 'Request to see my personal data'],
     body: [
       ['Op grond van artikel 15 van de Algemene verordening gegevensbescherming (AVG) vraag ik u welke persoonsgegevens u van mij hebt. U kent mij als: {account}.', 'Under article 15 of the General Data Protection Regulation (GDPR) I ask which personal data you hold about me. You know me as: {account}.'],
@@ -327,7 +332,7 @@ export const templates = {
   'fine-appeal': {
     to: 'officier van justitie', address: ['Parket CVOM', 'Afdeling Mulder', 'Postbus 50.000', '3500 MJ Utrecht'],
     send: 'Only for a fine with the letter M at the top right. Appealing online is quicker. It has to arrive before the date on the fine.', keys: ['fineAppeal', 'fineObject'],
-    fields: [text('number', 'Number on the fine', '1234 5678 9012 3456'), day('date', 'Date of the offence'), text('birth', 'Your date and place of birth', '1 januari 1990, Lissabon'), pick('why', 'Why you disagree', 'de borden elkaar tegenspreken', ['I had already sold the car', 'ik de auto toen al had verkocht'], ['the number plate is not mine', 'het kenteken niet van mij is'], ['the sign could not be seen', 'het verkeersbord niet zichtbaar was'], ['there was an emergency', 'er een noodgeval was'])],
+    fields: [text('number', 'Number on the fine', '1234 5678 9012 3456'), day('date', 'Date of the offence'), when('birth', 'Your date and place of birth', '1 January 1990, Lisbon'), pick('why', 'Why you disagree', 'de borden elkaar tegenspreken', ['I had already sold the car', 'ik de auto toen al had verkocht'], ['the number plate is not mine', 'het kenteken niet van mij is'], ['the sign could not be seen', 'het verkeersbord niet zichtbaar was'], ['there was an emergency', 'er een noodgeval was'])],
     subject: ['Beroep tegen verkeersboete {number}', 'Appeal against traffic fine {number}'],
     body: [
       ['Ik ga in beroep tegen de verkeersboete met CJIB-nummer {number}, voor een overtreding op {date}.', 'I appeal against the traffic fine with CJIB number {number}, for an offence on {date}.'],
@@ -350,7 +355,7 @@ export const templates = {
   // Health and family
   'medical-file': {
     to: 'doctor or hospital', send: 'Hand it in or e-mail it. They may ask you to show your ID.', keys: ['medicalFile'],
-    fields: [text('birth', 'Your date of birth', '1 januari 1990'), choice('form', 'How you want it', ['digital', 'As a file', 'digitaal'], ['paper', 'On paper', 'op papier'])],
+    fields: [day('birth', 'Your date of birth'), choice('form', 'How you want it', ['digital', 'As a file', 'digitaal'], ['paper', 'On paper', 'op papier'])],
     subject: ['Verzoek om een kopie van mijn medisch dossier', 'Request for a copy of my medical file'],
     body: [
       ['Ik ben patiënt bij u. Mijn geboortedatum is {birth}. Ik wil graag een kopie van mijn medisch dossier ontvangen, {form}.', 'I am a patient of yours. My date of birth is {birth}. I would like to receive a copy of my medical file, {form}.'],
@@ -359,7 +364,7 @@ export const templates = {
   },
   'new-patient': {
     to: 'GP practice', send: 'E-mail a few practices near you. Call if you hear nothing within a week.', keys: ['findGP'],
-    fields: [text('people', 'For how many people', 'twee volwassenen en een kind'), text('address', 'Your address', 'Voorbeeldstraat 1, Utrecht')],
+    fields: [word('people', 'For how many people', 'twee volwassenen en een kind'), text('address', 'Your address', 'Voorbeeldstraat 1, Utrecht')],
     subject: ['Inschrijven als nieuwe patiënt', 'Registering as a new patient'],
     body: [
       ['Wij zoeken een huisarts in de buurt. Het gaat om {people}. Ons adres is {address}.', 'We are looking for a GP nearby. It is for {people}. Our address is {address}.'],

@@ -29,7 +29,7 @@ const acts = [
   ['send', 'Send', /stuur|opsturen|toesturen|insturen|inleveren|lever .{0,40}\bin\b|aanleveren|terugsturen/gi],
   ['file', 'File your tax return', /aangifte (?:te )?do(?:en|et)|doe(?:t u)? .{0,30}aangifte|aangifte/gi],
   ['activate', 'Activate', /activeer|activeren|activeringscode/gi],
-  ['cancel', 'Cancel', /opzeggen|zeg(?:t u)? .{0,40}\bop\b|annuleren/gi],
+  ['cancel', 'Cancel', /opzeggen|zeg(?:t u)? .{0,40}\bop\b|annuleren|stopzetten|zet(?: u)? .{0,40}\bstop\b/gi],
   ['call', 'Call', /\bbel(?:t u)?\b|\bbellen\b/gi],
   ['come', 'Be there', /afspraak|verwachten (?:wij|we) u|verschijnen|zitting|oproep|uitnodig|spreekuur/gi],
   ['reply', 'Reply', /reageer|reageren|reactie|antwoord|neem .{0,30}contact|contact op|laat .{0,30}weten|meld/gi],
@@ -42,8 +42,8 @@ function actNear(sentence, at) {
   }
   return best && {id: best.id, label: best.label};
 }
-// “Wij reageren binnen 6 weken” is their time, not yours.
-const theirs = sentence => /\b(?:wij|we)\b/i.test(sentence) && !/\b(?:u moet|moet u|dient u|u dient|kunt u|u kunt|betaalt u|reageert u|stuurt u|verzoeken (?:wij|we) u|vragen (?:wij|we) u|als u)\b/i.test(sentence) && !/(?:^|[.\s])(?:betaal|reageer|stuur|maak|lever|meld|neem)\s/i.test(sentence);
+// “Wij reageren binnen 6 weken” is their time, not yours. So is “u krijgt binnen 2 weken bericht”.
+const theirs = sentence => /\b(?:wij|we|u krijgt|krijgt u|u ontvangt|ontvangt u)\b/i.test(sentence) && !/\b(?:u moet|moet u|dient u|u dient|kunt u|u kunt|betaalt u|reageert u|stuurt u|verzoeken (?:wij|we) u|vragen (?:wij|we) u|als u)\b/i.test(sentence) && !/(?:^|[.\s])(?:betaal|reageer|stuur|maak|lever|meld|neem)\s/i.test(sentence);
 
 function findDates(text, today) {
   const found = [];
@@ -80,11 +80,13 @@ function roleOf(text, {start, end}, sentence) {
   return 'on';
 }
 
-const periodPattern = new RegExp(`binnen\\s+(?:de\\s+)?(\\d{1,3}|${Object.keys(numbers).join('|')})\\s+(werkdag(?:en)?|dag(?:en)?|we(?:ek|ken)|maand(?:en)?|ja(?:ar|ren))(?![\\p{L}])`, 'giu');
-const unitOf = word => /^werkdag/.test(word) ? 'working day' : /^dag/.test(word) ? 'day' : /^we/.test(word) ? 'week' : /^maand/.test(word) ? 'month' : 'year';
+const periodPattern = new RegExp(`binnen\\s+(?:de\\s+)?(\\d{1,3}|${Object.keys(numbers).join('|')})\\s+(werkdag(?:en)?|dag(?:en)?|uur|we(?:ek|ken)|maand(?:en)?|ja(?:ar|ren))(?![\\p{L}])`, 'giu');
+const unitOf = word => /^werkdag/.test(word) ? 'working day' : word === 'uur' ? 'hour' : /^dag/.test(word) ? 'day' : /^we/.test(word) ? 'week' : /^maand/.test(word) ? 'month' : 'year';
 const fromLetter = /^[^.]{0,40}?\bna\s+(?:de\s+)?(?:dagtekening|datum|verzend|bekendmaking|ontvangst|vandaag|deze brief|dit besluit)/i;
 
-function findPeriods(text, letterDate) {
+const exact = said => !/working|hour/.test(said);
+
+function findPeriods(text, letterDate, dates) {
   return [...text.matchAll(periodPattern)].map(match => {
     const start = match.index, end = start + match[0].length;
     const amount = Number(match[1]) || numbers[match[1].toLowerCase()];
@@ -94,13 +96,18 @@ function findPeriods(text, letterDate) {
     const rest = text.slice(end, to);
     const said = `${amount} ${unit}${amount === 1 ? '' : 's'}`;
     // After something else, such as a repair, nobody but the reader knows the first day.
-    const other = /^\s*na\s/i.test(rest) && !fromLetter.test(rest);
+    // “binnen 14 dagen na 10 december” says the first day itself.
+    const named = /^\s*na\s+$/i.test(text.slice(end, dates.find(date => date.start > end)?.start ?? end)) ? dates.find(date => date.start > end).value : undefined;
+    const first = named ?? letterDate;
+    const other = !named && /^\s*na\s/i.test(rest) && !fromLetter.test(rest);
     const own = !theirs(sentence);
-    const date = own && !other && unit !== 'working day' && letterDate ? lastDay(letterDate, said) : undefined;
+    const date = own && !other && exact(said) && first ? lastDay(first, said) : undefined;
     return {start, end, said, date, own, other, ...actNear(sentence, start - from)};
   });
 }
 
+// “Dan krijgt u een boete van € 75” is no money for you.
+const cost = /\bboetes?\b|\been (?:factuur|rekening|nota|aanslag|naheffingsaanslag|aanmaning)\b/i;
 const money = /€\s?(-?\d{1,3}(?:[. ]\d{3})+(?:,\d{2})?|-?\d+(?:,(?:\d{2}|-{1,2}))?)|(\d+(?:\.\d{3})*,\d{2})\s?(?:euro|eur)\b/gi;
 function findAmounts(text) {
   const found = [];
@@ -111,7 +118,7 @@ function findAmounts(text) {
     const sentence = text.slice(from, to);
     const line = text.slice(text.lastIndexOf('\n', start) + 1, start);
     const near = /[\p{L}]/u.test(line) ? line : sentence;
-    const get = /ontvangt u|u ontvangt|krijgt u|u krijgt|terugkrijg|krijgt .{0,40}terug|uitbetal|tegoed|te goed|maken (?:wij|we) .{0,60}over|storten/i.test(sentence) && !/betaalt u|u betaalt|te betalen|moet u .{0,40}betalen/i.test(sentence);
+    const get = (!cost.test(sentence) || /\bterug\b/i.test(sentence)) && /ontvangt u|u ontvangt|krijgt u|u krijgt|terugkrijg|krijgt .{0,40}terug|uitbetal|tegoed|te goed|maken (?:wij|we) .{0,60}over|storten/i.test(sentence) && !/betaalt u|u betaalt|te betalen|moet u .{0,40}betalen/i.test(sentence);
     const pay = /te betalen|openstaand|staat .{0,30}open|verschuldigd|betaal|betalen|voldoen|overmaken|over te maken/i.test(near + ' ' + sentence);
     const total = /totaal|totale|te betalen|openstaand bedrag|in totaal/i.test(near);
     found.push({start, end, value, role: get ? 'get' : total ? 'total' : pay ? 'pay' : 'other'});
@@ -155,14 +162,17 @@ const findSender = text => senders.map(([id, pattern, sure]) => ({id, sure, at: 
 
 /**
  * Kinds of letters, the most serious first. `write` names a letter in templates.js
- * that answers it, `guide` the guide that explains it, `keys` official pages.
+ * that answers it, `guide` the guide that explains it, `keys` official pages. `when`
+ * looks at the whole letter: see signs().
  */
 export const kinds = [
   {id: 'summons', find: /dagvaarding|gedagvaard/i, title: 'A summons to court', say: 'Someone is taking you to court. Look for the day of the hearing and get free legal advice today.', serious: true, guide: 'legal-help', keys: ['bailiffWords', 'lawHelp']},
   {id: 'order', find: /dwangbevel|in naam van de koning/i, title: 'An order to pay that a bailiff can carry out', say: 'With this paper a bailiff can take your money or your things. Get free help today, even if you think it is a mistake.', serious: true, guide: 'debts', keys: ['bailiffWords', 'debtHelp']},
   {id: 'seizure', find: /beslaglegging|loonbeslag|beslag (?:gelegd|op uw)/i, title: 'Seizure of your money or things', say: 'A bailiff has claimed something of yours. Get free help today.', serious: true, guide: 'debts', keys: ['bailiffWords', 'debtHelp']},
+  {id: 'scam', when: ({link, size}) => link && size < 60, find: /betaal|betalen|\bklik/i, title: 'Maybe a scam: it wants you to pay by link', say: 'A message with a link to pay is often a scam. Do not use the link. Type in the address of the organisation yourself.', serious: true, guide: 'scams', keys: ['fakeMail']},
   {id: 'parking', find: /naheffingsaanslag/i, title: 'An extra tax bill, often for parking', say: 'Pay it, or object before the last day if you did pay for parking.', guide: 'fines', write: ['object-decision'], keys: ['objectHow']},
-  {id: 'fine', find: /\bboete\b|verkeersovertreding/i, title: 'A fine', say: 'Pay or appeal before the date in the letter.', guide: 'fines', write: ['fine-appeal'], keys: ['fineAppeal']},
+  {id: 'fine', when: ({traffic}) => traffic, find: /\bboete\b|verkeersovertreding/i, title: 'A traffic fine', say: 'Pay or appeal before the date in the letter.', guide: 'fines', write: ['fine-appeal'], keys: ['fineAppeal']},
+  {id: 'other-fine', when: ({traffic}) => !traffic, find: /\bboete\b/i, title: 'A fine', say: 'Check who it is from. The letter has to say how to object, and by when.', guide: undefined, keys: []},
   {id: 'last', find: /aanmaning|sommatie/i, title: 'A last reminder to pay', say: 'You are late with a payment. Pay it, or write back at once if you do not agree or cannot pay it all.', serious: true, guide: 'debts', write: ['payment-plan', 'dispute-bill'], keys: ['collectionCosts']},
   {id: 'reminder', find: /betalingsherinnering|herinnering/i, title: 'A reminder', say: 'They have not had a payment or an answer yet. If you did pay, send them the proof.', guide: 'debts', write: ['payment-plan', 'dispute-bill'], keys: ['debtBill']},
   {id: 'contract-end', find: /(?:arbeidsovereenkomst|contract)[^.]{0,60}(?:niet (?:wordt )?verleng|eindigt|loopt[^.]{0,20}af)|niet verlengen[^.]{0,60}(?:arbeidsovereenkomst|contract)/i, title: 'The end of your contract', say: 'Check the last day, and whether you are owed a payment.', guide: 'losing-your-job', keys: ['endNotice', 'transitionSize']},
@@ -175,12 +185,20 @@ export const kinds = [
   {id: 'decision', find: /\b(?:besluit|besloten|beschikking)\b|toegekend|afgewezen/i, title: 'A decision', say: `Read whether it is a yes or a no. Against a decision by the government you can usually object within ${limit.objection}.`, guide: 'legal-help', write: ['object-decision'], keys: ['objectHow']},
   {id: 'tax', find: /\baanslag(?:biljet)?\b/i, title: 'A tax bill', say: 'Check whether the details are right, then pay by the date.', guide: 'local-taxes', write: ['waive-taxes', 'object-decision'], keys: ['municipalTax']},
   {id: 'year', find: /jaarafrekening|eindafrekening|jaarnota/i, title: 'A yearly or final bill', say: 'Compare the meter readings with your own before you pay.', guide: 'utilities', write: ['energy-advance'], keys: ['energyAdvance']},
+  {id: 'premium', when: ({health}) => health, find: /(?:nieuwe|wijzig|verander|verhog|stijg)[^.]{0,60}premie|premie[^.]{0,60}(?:wijzig|verander|omhoog|stijg)|nieuwe polis/i, title: 'A new price for your health insurance', say: `Compare it with others. If you want to leave, cancel by ${limit.switchBy}.`, guide: 'health-insurance', keys: ['switchInsurer']},
   {id: 'bill', find: /\bfactuur\b|\brekening\b|\bnota\b/i, title: 'A bill', say: 'Check that you know the company and that the amount is right.', guide: 'payments', write: ['dispute-bill'], keys: []},
 ];
 // “Anders volgt een dwangbevel” is a warning, not an order.
-const warning = /\b(?:anders|als u niet|indien u niet|als (?:wij|we) (?:geen|niets)|volgt|kan|kunnen|mogelijk|zullen|zal|dreig|voorkom)/i;
+const warning = /\b(?:anders|als u niet|doet u (?:dit|dat) niet|niet,? dan|indien u niet|als (?:wij|we) (?:geen|niets)|volgt|kan|kunnen|mogelijk|zullen|zal|dreig|voorkom)/i;
+// What a whole letter tells about the kind it can be.
+const signs = text => ({
+  link: /https?:\/\/|\bwww\.|\b[a-z0-9-]{3,}\.(?:nl|com|info|net|org|eu|me|co|app|link|site|online|top|xyz|ly)\b|\bop (?:de|deze) link\b/i.test(text), size: text.match(/\p{L}+/gu)?.length ?? 0,
+  traffic: /verkeer|snelheid|kenteken|voertuig|gereden|\bkm\b|rood licht|parkeer/i.test(text), health: /zorgverzeker|basisverzekering|eigen risico/i.test(text),
+});
 function findKind(text) {
-  const scored = kinds.map((kind, order) => {
+  const sign = signs(text);
+  if (kinds.find(({id}) => id === 'scam').when(sign) && kinds.find(({id}) => id === 'scam').find.test(text)) return kinds.find(({id}) => id === 'scam');
+  const scored = kinds.filter(({id, when}) => id !== 'scam' && (!when || when(sign))).map((kind, order) => {
     let score = 0;
     for (const match of text.matchAll(new RegExp(kind.find.source, 'gi'))) {
       const start = text.lastIndexOf('\n', match.index) + 1;
@@ -201,6 +219,13 @@ const findWords = text => [...text.matchAll(wordPattern)].map(match => ({start: 
 
 // The little words that fill every Dutch letter, and hardly any other.
 const little = /(?<![\p{L}])(?:de|het|een|van|u|uw|niet|voor|met|dat|zijn|wij|deze|bij|naar|ook|wordt|heeft|geen|moet)(?![\p{L}])/giu;
+// A text message leaves the little words out. The words of letters then tell.
+// One little word again and again, such as “de”, can just as well be Spanish.
+function inDutch(text, all, words) {
+  const some = (text.match(little) ?? []).map(word => word.toLowerCase());
+  const share = some.length / all.length;
+  return share > .12 && (new Set(some).size > 1 || words.length > 1) || share > .04 && share + words.length / all.length > .2;
+}
 
 /** `dated` is the date on the letter when the visitor fills it in. */
 export function read(text, {today, dated} = {}) {
@@ -212,7 +237,8 @@ export function read(text, {today, dated} = {}) {
   });
   const onLetter = dates.find(date => date.role === 'letter' && date.value <= addDays(today, 7))?.value;
   const letterDate = dated || onLetter;
-  const periods = findPeriods(text, letterDate);
+  const periods = findPeriods(text, letterDate, dates);
+  const known = findWords(text);
   const label = act => act?.label ?? 'Last day';
   const deadlines = [
     ...dates.filter(date => date.role === 'before' || date.role === 'last').map(({value, role, start, end, act}) => ({date: role === 'before' ? addDays(value, -1) : value, act: act?.id, label: label(act), start, end})),
@@ -226,14 +252,22 @@ export function read(text, {today, dated} = {}) {
     .filter(({date, label: name}) => { const key = date + name; return !seen.has(key) && seen.add(key); });
   const amounts = findAmounts(text);
   const main = amounts.find(amount => amount.role === 'get') ?? amounts.filter(amount => amount.role === 'total').at(-1) ?? amounts.find(amount => amount.role === 'pay');
+  const first = findKind(text);
+  // A tax bill or a yearly bill with money for you is a refund.
+  const kind = main?.role === 'get' && ['tax', 'year', 'bill'].includes(first?.id) ? kinds.find(({id}) => id === 'refund') : first;
+  // Nothing in a scam is a day or an amount to keep.
+  const scam = kind?.id === 'scam';
+  const calm = /hoeft (?:u )?(?:verder )?niets te doen/i.exec(text);
+  const promise = calm && sentenceAt(text, calm.index, calm.index + calm[0].length);
   return {
-    dutch: all.length > 0 && (text.match(little)?.length ?? 0) / all.length > .12,
+    dutch: inDutch(text, all, known),
     enough: all.length >= 8,
-    sender: findSender(text), kind: findKind(text), letterDate, onLetter,
-    deadlines: unique, days, replies: periods.filter(period => !period.own).map(({said, start, end}) => ({said, start, end})),
-    amount: main, otherAmounts: amounts.filter(amount => amount !== main && amount.value !== main?.value),
-    numbers: findNumbers(text), words: findWords(text),
-    nothing: /hoeft (?:u )?(?:verder )?niets te doen/i.test(text),
+    sender: findSender(text), kind, letterDate, onLetter,
+    deadlines: scam ? [] : unique, days: scam ? [] : days, replies: periods.filter(period => !period.own).map(({said, start, end}) => ({said, start, end})),
+    amount: scam ? undefined : main, otherAmounts: amounts.filter(amount => amount !== main && amount.value !== main?.value),
+    numbers: scam ? [] : findNumbers(text), words: known,
+    // “U hoeft niets te doen als u wilt blijven” leaves something to choose.
+    nothing: Boolean(calm) && !/\b(?:als|indien|wanneer|tenzij|wilt u|bent u)\b/i.test(text.slice(promise.from, promise.to)),
   };
 }
 

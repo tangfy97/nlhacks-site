@@ -6,7 +6,7 @@ export const tools = [
   {id: 'write', title: 'Write it in Dutch', keywords: 'letter template example write cancel complaint objection notice email brief', icon: '<path d="M5 3.500h9l5 5V20.500H5z"/><path d="M14 3.500v5h5M8.500 12.500h7M8.500 16h4.500"/>'},
   {id: 'year', title: 'The Dutch year', keywords: 'calendar holidays public days off dates king’s day school bridge deadline agenda 2027', icon: '<path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500V8M15.500 3.500V8"/><path d="M8.500 15h3"/>'},
   {id: 'pay', title: 'Take-home pay', keywords: 'salary net gross calculator tax income wage 30% ruling raise', icon: '<path d="M3.500 6.500h17v11h-17z"/><circle cx="12" cy="12" r="2.600"/><path d="M6.500 12h.1M17.400 12h.1"/>'},
-  {id: 'say', title: 'Say it in Dutch', keywords: 'phrases speak sentences conversation practise appointment pronounce', icon: '<path d="M4 4.500h16v11.500h-8.500L7 20v-4H4z"/><path d="M8 8.750h8M8 12h5"/>'},
+  {id: 'say', title: 'Say it in Dutch', keywords: 'phrases speak sentences conversation practise appointment pronounce pronunciation hello thank pinnen receipt order menu', icon: '<path d="M4 4.500h16v11.500h-8.500L7 20v-4H4z"/><path d="M8 8.750h8M8 12h5"/>'},
 ];
 export const toolById = new Map(tools.map(tool => [tool.id, tool]));
 

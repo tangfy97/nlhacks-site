@@ -6,9 +6,9 @@ import { guides } from '../content.js';
 import { escapeHTML } from '../html.js';
 import { official } from '../official.js';
 import { letterById, letterGroups } from '../tools.js';
-import { asText, blanks, compose, frame } from './letter.js';
+import { amount, asText, blanks, compose, frame } from './letter.js';
 import { templates } from './templates.js';
-import { flash, toClipboard } from './ui.js';
+import { copyFrom, fault } from './ui.js';
 
 const guideById = new Map(guides.map(guide => [guide.id, guide]));
 const guideIcon = svg('<path d="M5 4h11.500a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11.500"/>');
@@ -17,15 +17,18 @@ const me = {
   write(value) { try { sessionStorage.setItem('nlhacks-sender', JSON.stringify(value)); } catch { /* It only saves typing. */ } },
 };
 
+// The answers stay while this page is open, so a look at a guide does not lose them.
+const kept = new Map();
+
 const listHtml = () => `<div class="letter-index">${letterGroups.map(({title, letters}) => `<section><h2>${text(title)}</h2><ul>${letters.map(letter => `<li><a href="#tools/write/${letter.id}">${text(letter.title)}${chevron}</a></li>`).join('')}</ul></section>`).join('')}</div>`;
 
-function fieldHtml({id, label, type, options, example}) {
+function fieldHtml({id, label, type, options, example, dutch}) {
   const name = 'field-' + id;
   if (type === 'choice') return `<fieldset class="chips field" data-field="${id}"><legend>${text(label)}</legend>${options.map(({value, en}) => `<label class="chip"><input type="radio" name="${name}" value="${value}"><span>${text(en)}</span></label>`).join('')}</fieldset>`;
   if (type === 'pick') return `<fieldset class="chips field" data-field="${id}"><legend>${text(label)}</legend>${options.map(({en, nl}) => `<label class="chip"><input type="checkbox" name="${name}" value="${escapeHTML(nl)}"><span>${text(en)}</span></label>`).join('')}
-    <label class="own">Something else, in Dutch <input type="text" name="${name}-own" lang="nl" placeholder="${escapeHTML(example)}" autocomplete="off"></label></fieldset>`;
-  const kind = type === 'date' ? 'type="date"' : `type="text" ${type === 'money' ? 'inputmode="decimal" placeholder="0.00"' : `placeholder="${escapeHTML(example)}"`} autocomplete="off"`;
-  return `<label class="field" data-field="${id}">${text(label)}${type === 'money' ? '<span class="money">€ ' : ''}<input name="${name}" ${kind}>${type === 'money' ? '</span>' : ''}</label>`;
+    ${example ? `<label class="own">Something else, in Dutch <input type="text" name="${name}-own" lang="nl" placeholder="${escapeHTML(example)}" autocomplete="off"></label>` : ''}</fieldset>`;
+  const kind = type === 'date' ? 'type="date"' : `type="text" ${type === 'money' ? 'inputmode="decimal" placeholder="0.00"' : `placeholder="${escapeHTML(example)}"${dutch ? ' lang="nl"' : ''}`} autocomplete="off"`;
+  return `<label class="field" data-field="${id}">${text(label)}${dutch ? ', in Dutch' : ''}${type === 'money' ? '<span class="money">€ ' : ''}<input name="${name}" ${kind}>${type === 'money' ? '</span>' : ''}</label>`;
 }
 
 const pieceHtml = pieces => pieces.map(({text: words, field, blank}) => blank ? `<span class="blank" data-goto="${field}" lang="en">${text(blank)}</span>` : field ? `<span class="filled" data-goto="${field}">${escapeHTML(words)}</span>` : escapeHTML(words)).join('');
@@ -66,15 +69,21 @@ export function mount(root, {announce, part}) {
   function collect() {
     for (const field of template.fields) {
       const name = 'field-' + field.id;
-      if (field.type === 'pick') values[field.id] = {chosen: [...form.querySelectorAll(`[name="${name}"]:checked`)].map(input => input.value), own: form.elements[name + '-own'].value};
+      if (field.type === 'pick') values[field.id] = {chosen: [...form.querySelectorAll(`[name="${name}"]:checked`)].map(input => input.value), own: form.elements[name + '-own']?.value ?? ''};
       else if (field.type === 'choice') values[field.id] = form.querySelector(`[name="${name}"]:checked`)?.value ?? '';
       else values[field.id] = form.elements[name].value;
     }
     sender = {...sender, name: form.elements.name.value.trim()};
     if (!template.plain) Object.assign(sender, {address: form.elements.address.value.trim(), place: form.elements.place.value.trim()});
   }
+  function fill() {
+    for (const [name, value] of kept.get(part) ?? []) for (const input of form.querySelectorAll(`[name="${name}"]`)) {
+      if (['radio', 'checkbox'].includes(input.type)) input.checked ||= input.value === value; else input.value = value;
+    }
+  }
   function draw() {
     collect();
+    kept.set(part, [...new FormData(form)].filter(([name]) => name.startsWith('field-')));
     paper.lang = lang;
     paper.innerHTML = paperHtml(template, values, lang, sender);
     const left = blanks(template, values).length + (sender.name ? 0 : 1);
@@ -87,24 +96,29 @@ export function mount(root, {announce, part}) {
     return letterText.text;
   }
 
-  form.addEventListener('input', () => { draw(); me.write(sender); });
+  form.addEventListener('input', ({target}) => {
+    // A mistake goes as soon as it is put right, and shows once someone has finished typing.
+    if (target.ariaInvalid) check(target);
+    draw(); me.write(sender);
+  });
+  const check = input => { if (input.inputMode === 'decimal') fault(input, input.value.trim() && !(amount(input.value) > 0) ? 'Fill in an amount, such as 1250.00.' : '', {after: input.closest('.field'), announce}); };
+  form.addEventListener('change', ({target}) => check(target));
   form.addEventListener('submit', event => event.preventDefault());
   root.addEventListener('change', ({target}) => { if (target.name === 'letter-lang') { lang = target.value; draw(); } });
-  root.addEventListener('click', async ({target}) => {
+  root.addEventListener('click', ({target}) => {
     // A blank in the letter leads to the question that fills it.
     const to = target.closest('[data-goto]')?.dataset.goto;
     if (to === 'sender') { $('.sender').open = true; form.elements.name.focus(); }
     else if (to) form.querySelector(`[data-field="${to}"] input`)?.focus();
     const copy = target.closest('[data-copy-letter]');
     if (copy) {
-      const done = await toClipboard(draw());
-      if (done) flash(copy);
-      announce(done ? 'Letter copied' : 'Unable to copy. Select the letter and copy it yourself.');
+      copyFrom(copy, draw(), {announce, done: 'Letter copied', failed: 'Unable to copy. Select the letter and copy it yourself.', after: copy.parentElement});
     }
     if (target.closest('[data-print]')) {
       $('[value=nl]').checked = true; lang = 'nl'; draw();
       print();
     }
   });
+  fill();
   draw();
 }

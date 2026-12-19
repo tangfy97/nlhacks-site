@@ -3,9 +3,10 @@ import { officialLink, pick, text } from '../flow-ui.js';
 import { official, taxYear } from '../official.js';
 import { count } from '../motion.js';
 import { ofNextHundred, pay } from './pay.js';
-import { euro } from './ui.js';
+import { amount } from './letter.js';
+import { euro, fault } from './ui.js';
 
-const least = 500, most = 20000;
+const least = 500, most = 20000, mostPension = 30;
 const options = {
   holiday: [{id: 'yes', say: 'with holiday pay on top'}, {id: 'no', say: 'with holiday pay included'}],
   expat: [{id: 'none', say: 'no tax-free part'}, {id: 'full', say: 'the 30% ruling'}, {id: 'young', say: 'the 30% ruling, under 30 with a master’s degree'}],
@@ -24,7 +25,7 @@ export const payTable = () => `<table class="pay-table"><thead><tr><th scope="co
 export function mount(root, {announce}) {
   const answers = tab.read();
   root.innerHTML = `<div class="tool-split pay-split"><form class="sentence pay-ask">
-      <label class="pay-month"><span>My salary a month, before tax</span><span class="money">€ <input name="month" type="text" inputmode="numeric" autocomplete="off" value="${answers.month}"></span></label>
+      <label class="pay-month"><span>My salary a month, before tax</span><span class="money">€ <input name="month" type="text" inputmode="decimal" autocomplete="off" value="${answers.month}"></span></label>
       <input class="pay-slide" type="range" min="2000" max="12000" step="50" value="${answers.month}" aria-label="Salary a month, before tax">
       <p class="clause"><span class="clause-start">It is</span> ${pick('holiday', 'Holiday pay', options.holiday, answers.holiday ? 'yes' : 'no')}</p>
       <p class="clause"><span class="clause-start">I have</span> ${pick('expat', 'Tax-free part for people recruited abroad', options.expat, answers.expat)}</p>
@@ -43,36 +44,51 @@ export function mount(root, {announce}) {
     $('.is-net').style.width = share(result.net);
     $('.is-saved').style.width = share(result.saved);
     $('.is-tax').style.width = share(result.tax);
-    const rows = [['Salary before tax', result.base], ...(result.extra ? [['Holiday pay before tax', result.extra]] : []), ...(result.saved ? [['Pension, your part', -result.saved]] : []), ['Tax', -result.tax], ['In your bank', result.net, 'sum'], ...(result.extra ? [['Of which holiday pay', result.holidayNet, 'part']] : []), ...(result.free ? [['Free of tax, from the 30% ruling', result.free, 'part']] : [])];
+    const rows = [['Salary before tax', result.base], ...(result.extra ? [['Holiday pay before tax', result.extra]] : []), ...(result.saved ? [['Pension, your part', -result.saved, 'saved']] : []), ['Tax', -result.tax, 'tax'], ['In your bank', result.net, 'sum'], ...(result.extra ? [['Of which holiday pay', result.holidayNet, 'part']] : []), ...(result.free ? [['Free of tax, from the 30% ruling', result.free, 'part']] : [])];
     $('.pay-rows tbody').innerHTML = rows.map(([label, value, kind = '']) => `<tr class="${kind && 'is-' + kind + '-row'}"><th scope="row">${label}</th><td>${euro(value)}</td></tr>`).join('');
     $('.pay-next').innerHTML = `Of a raise of €100 a month you keep <b>${euro(ofNextHundred(answers))}</b>.`;
     $('.pay-note').innerHTML = result.expatTooLow ? text(`With this salary the ruling gives you nothing. You need more than ${euro(answers.expat === 'young' ? taxYear.expatYoung : taxYear.expatSalary)} a year after the tax-free part.`) : '';
     tab.write(answers);
     return result;
   }
-  const amount = value => Number(value.replace(/[^\d]/g, ''));
-  let wait;
+  // While an answer is wrong there is no result. An old one would look like the new one.
+  const none = () => {
+    $('.pay-sum b').textContent = '–';
+    for (const cell of root.querySelectorAll('.pay-rows td, .pay-next b')) cell.textContent = '–';
+    for (const part of root.querySelectorAll('.pay-bar span')) part.style.width = 0;
+    $('.pay-note').textContent = '';
+  };
+  const fields = {
+    month: {value: typed => Math.round(amount(typed)), fine: value => value >= least && value <= most, say: `Fill in a monthly salary between ${euro(least)} and ${euro(most)}.`},
+    pension: {value: typed => typed.trim() ? Number(typed.replace(/[%\s]/g, '').replace(',', '.')) : 0, fine: value => value >= 0 && value <= mostPension, say: `Fill in a number from 0 to ${mostPension}.`},
+  };
+  const wrong = () => Object.keys(fields).filter(name => !fields[name].fine(fields[name].value($(`[name=${name}]`).value)));
+  /** Under the answer itself. Halfway through a number is no mistake yet, so it waits. */
+  const check = () => {
+    if (!root.isConnected) return;
+    const names = wrong();
+    for (const name of Object.keys(fields)) fault($(`[name=${name}]`), names.includes(name) ? fields[name].say : '', {after: $(`[name=${name}]`).closest('label'), announce});
+    if (names.length) { clearTimeout(wait); none(); }
+  };
+  let wait, late;
   const tell = () => { clearTimeout(wait); wait = setTimeout(() => announce(`${euro(pay(answers).month)} a month in your bank, ${percent(pay(answers).share)} of your salary`), 700); };
 
   root.addEventListener('input', ({target}) => {
-    if (target.name === 'month' || target.matches('.pay-slide')) {
-      const value = amount(target.value);
-      const other = target.name === 'month' ? $('.pay-slide') : $('[name=month]');
-      other.value = value;
-      const wrong = target.name === 'month' && (value < least || value > most);
-      $('[name=month]').toggleAttribute('aria-invalid', false);
-      if (wrong) $('[name=month]').setAttribute('aria-invalid', 'true');
-      $('.pay-note').textContent = wrong ? `Fill in a monthly salary between ${euro(least)} and ${euro(most)}.` : '';
-      if (wrong) return;
-      answers.month = value;
-    } else if (target.name === 'pension') answers.pension = Math.min(30, Math.max(0, parseFloat(target.value.replace(',', '.')) || 0));
-    else return;
+    if (target.matches('.pay-slide')) $('[name=month]').value = target.value;
+    else if (!fields[target.name]) return;
+    clearTimeout(late);
+    if (wrong().length) { clearTimeout(wait); late = setTimeout(check, 900); return; }
+    check();
+    for (const name of Object.keys(fields)) answers[name] = fields[name].value($(`[name=${name}]`).value);
+    if (target.name === 'month') $('.pay-slide').value = answers.month;
     draw(); tell();
   });
   root.addEventListener('change', ({target}) => {
+    if (fields[target.name]) { clearTimeout(late); check(); }
     if (!options[target.name]) return;
     if (target.name === 'holiday') answers.holiday = target.value === 'yes'; else answers.expat = target.value;
     target.closest('.pick').querySelector('.pick-text').innerHTML = text(options[target.name].find(({id}) => id === target.value).say);
+    if (wrong().length) { tab.write(answers); return; }
     draw(); tell();
   });
   root.addEventListener('submit', event => event.preventDefault());
