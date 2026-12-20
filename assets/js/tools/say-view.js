@@ -1,7 +1,7 @@
 // Sentences for everyday moments. Tap one to show it full screen to someone.
 import { svg, text } from '../flow-ui.js';
 import { escapeHTML } from '../html.js';
-import { enter } from '../motion.js';
+import { enter, grow as growFrom } from '../motion.js';
 import { situationById, situations } from './phrases.js';
 
 const speaker = svg('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>');
@@ -50,6 +50,8 @@ export function mount(root, {part, announce}) {
     enter(fresh.querySelector('.lines'), 6);
     announce(situationById.get(next).title);
   });
+  let opened;
+  dialog.addEventListener('close', () => growFrom(dialog, $('.large-nl'), opened, false));
   root.addEventListener('click', ({target}) => {
     const show = target.closest('[data-show]');
     const hear = target.closest('[data-hear]');
@@ -57,7 +59,9 @@ export function mount(root, {part, announce}) {
       const {nl, en} = situation.lines[show.dataset.show];
       $('.large-nl').textContent = nl;
       $('.large-en').textContent = en;
+      opened = show.closest('.line').querySelector('.line-nl');
       dialog.showModal();
+      growFrom(dialog, $('.large-nl'), opened, true);
     } else if (hear) {
       const words = new SpeechSynthesisUtterance(situation.lines[hear.dataset.hear].nl);
       Object.assign(words, {voice: voice(), lang: 'nl-NL', rate: .9});

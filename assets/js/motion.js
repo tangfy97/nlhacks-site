@@ -54,13 +54,65 @@ export function resize(element, update) {
   enter(element.firstElementChild, 4);
 }
 
-/** Writes text with a number in it. The number rolls up or down when it changes. */
+const rolled = new WeakMap();
+/**
+ * Writes text with a number in it. Each digit that changes rolls to its new value, up or down
+ * with the number. A change that follows at once, as with a slider, is written without rolling.
+ */
 export function count(element, text) {
   const old = element.textContent;
   if (old === text) return;
-  element.innerHTML = text.replace(/\d+/, '<span class="count">$&</span>');
-  const [was, now] = [old, text].map(value => parseInt(value.match(/\d+/)?.[0]));
-  if (was !== now && was >= 0) enter(element.querySelector('.count'), now < was ? -10 : 10);
+  const quick = performance.now() - (rolled.get(element) ?? -1000) < 400;
+  rolled.set(element, performance.now());
+  element.textContent = text;
+  const [was, now] = [old, text].map(value => value.match(/\d[\d,]*/));
+  if (!was || !now || quick || !moves()) return;
+  const value = ([digits]) => Number(digits.replaceAll(',', ''));
+  if (value(was) === value(now)) return;
+  const step = value(now) > value(was) ? 1 : -1;
+  // Digits keep their place from the right: units roll over units.
+  const digits = [...now[0]].map((digit, index) => {
+    const before = was[0].at(index - now[0].length) ?? '';
+    return digit === before || digit === ',' ? digit : `<span class="count"><span data-old="${before}">${digit}</span></span>`;
+  }).join('');
+  element.replaceChildren(text.slice(0, now.index), document.createRange().createContextualFragment(digits), text.slice(now.index + now[0].length));
+  element.style.setProperty('--old', `${-100 * step}%`);
+  const rolls = [...element.querySelectorAll('[data-old]')].map(digit => digit.animate([{translate: `0 ${100 * step}%`}, {translate: '0 0'}], {duration: 420, easing: ease}).finished);
+  // Then it is plain text again, which a screen reader says as one number.
+  Promise.all(rolls).then(() => { if (element.querySelector('.count')) element.textContent = text; }, () => {});
+}
+
+/** One icon makes way for another in the same place. */
+export function swap(old, next) {
+  const [small, full] = [{opacity: 0, scale: .25, filter: 'blur(4px)'}, {opacity: 1, scale: 1, filter: 'blur(0)'}];
+  old.style.opacity = 0;
+  next.style.opacity = '';
+  if (!moves()) return;
+  old.animate([full, small], {duration: 200, easing: ease});
+  next.animate([small, full], {duration: 300, easing: ease});
+}
+
+/**
+ * A window grows out of the words that opened it, and goes back into them. `words` are the
+ * same words in the window. Closing halfway starts from where the window is.
+ */
+export function grow(window, words, origin, opening) {
+  if (!moves()) return;
+  const now = window.getBoundingClientRect();
+  window.getAnimations().filter(({id}) => id === 'grow').forEach(animation => animation.cancel());
+  // The words themselves, not the box they stand in, which can be much wider.
+  const around = element => { const range = document.createRange(); range.selectNodeContents(element); return range.getBoundingClientRect(); };
+  const rest = window.getBoundingClientRect();
+  const [large, small] = [words, origin].map(around);
+  if (!rest.width || !small.width) return;
+  const size = element => parseFloat(getComputedStyle(element).fontSize);
+  const scale = size(origin) / size(words);
+  const middle = ({left, top, width, height}) => [left + width / 2, top + height / 2];
+  const [[x, y], [fromX, fromY]] = [middle(small), middle(large)];
+  const away = {translate: `${x - rest.left - (fromX - rest.left) * scale}px ${y - rest.top - (fromY - rest.top) * scale}px`, scale};
+  const here = {translate: `${now.left - rest.left}px ${now.top - rest.top}px`, scale: now.width / rest.width};
+  const frames = opening ? [away, {translate: '0 0', scale: 1}] : [here, away];
+  window.animate(frames.map(frame => ({...frame, transformOrigin: '0 0'})), {id: 'grow', duration: opening ? 400 : 250, easing: ease, fill: opening ? 'none' : 'forwards'});
 }
 
 let pending = () => {};

@@ -256,5 +256,13 @@ test('text at twice its size stays inside the page', async ({ playwright, baseUR
     expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize)), path).toBe(34);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
   }
+  // The hack of the day changes, and these days bring the longest words.
+  for (const day of ['2026-12-20', '2027-03-07', '2027-05-05']) {
+    await page.clock.setFixedTime(new Date(`${day}T10:00:00`));
+    await page.goto('about:blank');
+    await page.goto(`${baseURL}/#home`);
+    await expect(page.locator('.hack-deck .hack').first()).toBeAttached();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), day).toBeLessThanOrEqual(0);
+  }
   await browser.close();
 });

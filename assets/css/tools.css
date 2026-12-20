@@ -109,22 +109,33 @@ mark { padding:0 .15em; border-radius:3px; background:var(--lead); color:inherit
 .sender { border-block:1px solid var(--line); }
 .sender summary { padding-block:12px; color:var(--link); font-weight:600; cursor:pointer; }
 .sender .field { padding-bottom:16px; }
-.letter-side { min-width:0; }
+.letter-side { min-width:0; container-type:inline-size; }
 .paper { padding:36px 38px 40px; border:1px solid var(--line); border-radius:var(--radius); background:var(--paper); line-height:1.6; overflow-wrap:anywhere; }
 .paper p + p { margin-top:1.1em; }
 .paper-about { font-weight:600; }
 .blank { padding:1px 8px; border:1.5px dashed var(--control); border-radius:5px; color:var(--muted); font-size:.94em; font-style:normal; font-weight:400; cursor:pointer; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
 .filled { cursor:pointer; text-decoration:underline; text-decoration-color:var(--fill); text-decoration-thickness:2px; text-underline-offset:4px; }
-.paper-tools { display:flex; flex-wrap:wrap; gap:4px; width:max-content; max-width:100%; margin-bottom:12px; padding:4px; border-radius:calc(var(--radius) + 4px); background:var(--hover); }
-.paper-tools label { position:relative; display:flex; align-items:center; min-height:44px; padding:6px 18px; border-radius:var(--radius); cursor:pointer; }
+.paper-tools { position:relative; isolation:isolate; display:grid; grid-template-columns:1fr 1fr; width:max-content; max-width:100%; margin-bottom:12px; padding:4px; border-radius:calc(var(--radius) + 4px); background:var(--hover); }
+.paper-tools label { position:relative; display:flex; align-items:center; justify-content:center; min-height:44px; padding:6px 18px; border-radius:var(--radius); color:var(--muted); font-weight:600; cursor:pointer; }
 .paper-tools input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
-.paper-tools label:has(:checked) { background:var(--page); box-shadow:0 0 0 1px var(--control); font-weight:600; }
+.paper-tools label:has(:checked) { color:var(--ink); }
+/* One panel lies under the language that is chosen, and slides to the other. */
+.paper-tools::before { content:''; position:absolute; z-index:-1; inset:4px 50% 4px 4px; border-radius:var(--radius); background:var(--page); box-shadow:0 0 0 1px var(--control); }
+.paper-tools:has([value=en]:checked)::before { translate:100% 0; }
+@container (max-width:14.5em) {
+  .paper-tools { grid-template-columns:1fr; }
+  .paper-tools::before { inset:4px 4px 50%; }
+  .paper-tools:has([value=en]:checked)::before { translate:0 100%; }
+}
 .paper-tools label:has(:focus-visible), .samples .chip:has(:focus-visible) { outline:3px solid var(--accent); outline-offset:2px; }
 .paper-left { min-height:1.65em; margin-top:10px; color:var(--muted); }
 .paper-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
 .paper-actions .button { border:0; padding-inline:24px; cursor:pointer; }
 .paper-actions .is-quiet { border:1px solid var(--control); }
 .paper-actions .button .icon { margin-inline-end:6px; }
+.button[data-done] > span { display:inline-flex; align-items:center; }
+.icon-button[data-done] { display:inline-grid; place-items:center; }
+.icon-button[data-done] > .icon { grid-area:1/1; }
 .letter-send { max-width:68ch; margin-top:44px; }
 
 /* The Dutch year */
@@ -236,7 +247,7 @@ mark { padding:0 .15em; border-radius:3px; background:var(--lead); color:inherit
 .line-en:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
 .is-hiding .line:not(.is-open) .line-en { display:none; }
 .is-hiding .line:not(.is-open) .line-peek { display:inline-block; }
-.large { width:min(900px,calc(100% - 32px)); padding:clamp(28px,6vw,72px); border:0; border-radius:16px; background:var(--page); color:var(--ink); box-shadow:var(--float); text-align:center; overflow-wrap:anywhere; }
+.large { position:fixed; inset:0; margin:auto; width:min(900px,calc(100% - 32px)); padding:clamp(28px,6vw,72px); border:1px solid var(--control); border-radius:16px; background:var(--page); color:var(--ink); box-shadow:var(--float); text-align:center; overflow-wrap:anywhere; }
 .large::backdrop { background:#0d162466; }
 .large-nl { font:var(--title-weight) italic clamp(2.2rem,7vw,4.6rem)/1.15 var(--book); text-wrap:balance; }
 .large-en { margin:18px 0 28px; color:var(--muted); font-size:1.12rem; }
@@ -272,11 +283,14 @@ mark { padding:0 .15em; border-radius:3px; background:var(--lead); color:inherit
   :is(.letter-link,.tool-card,.letter-index a):hover .icon:last-child { translate:3px 0; }
   .pay-bar span { transition:width .35s var(--ease); }
   .gloss { animation:gloss .18s ease-out; }
-  .large { opacity:0; scale:.98; transition:opacity .15s ease-out, scale .15s ease-out, display .2s allow-discrete, overlay .2s allow-discrete; }
-  .large[open] { opacity:1; scale:1; transition-duration:.3s; transition-timing-function:var(--ease); }
-  .large::backdrop { opacity:0; transition:opacity .2s ease-out, display .2s allow-discrete, overlay .2s allow-discrete; }
+  .paper-tools::before { transition:translate .25s var(--ease); }
+  .paper-tools label { transition:color .15s ease-out; }
+  /* It grows out of its sentence (grow in motion.js), opaque all the way: a see-through panel mixes two texts. */
+  .large { opacity:0; transition:opacity .07s ease-out .18s, display .25s allow-discrete, overlay .25s allow-discrete; }
+  .large[open] { opacity:1; transition-duration:.06s,.25s,.25s; transition-delay:0s; }
+  .large::backdrop { opacity:0; transition:opacity .25s ease-out, display .25s allow-discrete, overlay .25s allow-discrete; }
   .large[open]::backdrop { opacity:1; }
-  @starting-style { .large[open] { opacity:0; scale:.98; } .large[open]::backdrop { opacity:0; } }
+  @starting-style { .large[open] { opacity:0; } .large[open]::backdrop { opacity:0; } }
 }
 @keyframes gloss { from { opacity:0; } }
 

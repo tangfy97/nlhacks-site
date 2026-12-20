@@ -158,10 +158,13 @@ Guides never appear in full inside a list. Link to them from a task or from All 
 Motion answers two questions: where did this come from, and what did my answer change? If it answers neither, leave it out. The curve is `--ease`. Movement in JavaScript goes through `assets/js/motion.js`, so there is one place to change it.
 
 - **Between pages** (`turn`): the words you clicked travel to become the title of the next page, and Back sends them home. The header stays still, the orange line slides to the current item, and the rest fades with 8px of movement. The title takes 380ms, the rest 260ms.
-- **An answer changes a list** (`reflow`): tasks that stay slide to their new place in 320ms. New ones light up in `--lead` and fade back. The number in the heading rolls up or down (`count`).
+- **An answer changes a list** (`reflow`): tasks that stay slide to their new place in 320ms. New ones light up in `--lead` and fade back. The digits that change in a number roll up or down with it in 420ms (`count`). While someone drags a slider the number changes at once. It ends as plain text, so a screen reader says one number.
 - **Houses**: under the pointer a house lifts 6px and its windows light up. Opening one lights it and its reflection, its guides move in by 6px and the barge sails there in 800ms. The guides change at once and never wait for the barge.
 - **Folding parts**: open in 320ms and close in 200ms, to their own height.
 - **Guide panel**: slides in from the right, fully opaque, in 400ms and out in 250ms. A see-through panel mixed two texts.
+- **A sentence shown large** (`grow`): the window grows out of the sentence in 400ms, opaque all the way, and goes back into it in 250ms.
+- **A choice of two** (`.paper-tools`): one panel slides to the choice in 250ms. Both words have the same weight, so nothing around them shifts.
+- **Copied** (`flash`, `swap`): the tick takes the place of the icon, small and blurred at first. A button with words keeps its width.
 - **Ticking**: the mark draws itself, the line fades through the title and the bar grows.
 - **Controls**: 150ms. Pressing a button scales it to 0.96.
 - **First visit to the homepage**: the houses rise from behind the street one after another, 30ms apart, and the barge sails in. Only once per visit, and never on other pages.

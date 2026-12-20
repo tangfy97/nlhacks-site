@@ -6,6 +6,8 @@
 .hack article { position:relative; display:flex; flex-direction:column; height:100%; padding:18px 22px 6px; border:1px solid var(--line); border-radius:var(--radius); background:var(--page); }
 .hack-kind { display:flex; align-items:center; gap:8px; min-height:30px; margin:0 44px 6px 0; color:var(--muted); font-size:.9412rem; font-weight:600; line-height:1.3; }
 .hack-kind .icon { width:20px; height:20px; flex-shrink:0; color:var(--link); }
+/* Any hack can be the one of the day, also one with a very long Dutch word. */
+.hack { overflow-wrap:anywhere; }
 .hack-title { margin:0 0 8px; color:var(--ink); font:var(--title-weight) 1.32rem/1.28 var(--book); letter-spacing:var(--title-track); text-wrap:balance; overflow-wrap:anywhere; }
 .hack-title:focus { outline:0; }
 .hack-title:focus-visible { outline:3px solid var(--accent); outline-offset:4px; border-radius:2px; }

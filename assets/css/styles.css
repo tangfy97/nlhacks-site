@@ -448,7 +448,9 @@ progress::-moz-progress-bar { background: var(--accent); }
 
 /* Motion between pages; see motion.js */
 h1 { width:fit-content; }
-.count { display:inline-block; font-variant-numeric:tabular-nums; }
+.count { display:inline-block; clip-path:inset(0 -.1em); font-variant-numeric:tabular-nums; }
+.count > span { position:relative; display:inline-block; }
+.count > span::before { content:attr(data-old); position:absolute; inset:var(--old) 0 auto; }
 @media (prefers-reduced-motion:no-preference) {
   :is(.term-row,.guide-link,.gap-list a,.official-links a,#related-list a,#term-guides a)::before { transition:opacity .12s ease-out; }
   .masthead { view-transition-name:masthead; }
