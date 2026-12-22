@@ -7,6 +7,7 @@ import { chevron, officialLink, pick, svg, text } from './flow-ui.js';
 import { smallHouse } from './houses.js';
 import { letterFor } from './tools-view.js';
 import { count, glow, moves, reflow, slide } from './motion.js';
+import { copyFrom } from './tools/ui.js';
 
 const guideById = new Map(guides.map(guide => [guide.id, guide]));
 const topicById = new Map(topics.map(topic => [topic.id, topic]));
@@ -21,10 +22,11 @@ const icons = {
 };
 export const kindIcon = id => svg(icons[id]);
 const bookmark = svg('<path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4Z"/>');
+const share = svg('<path d="M12 15V3.500M7.500 7.500 12 3.500l4.500 4M6 11.500H4.500v9h15v-9H18"/>');
 const back = svg('<path d="m15 5-7 7 7 7"/>');
 
 /**
- * One hack. `saved` adds the save button, which needs a script. `guideHref`
+ * One hack. `saved` adds the buttons to share and save it, which need a script. `guideHref`
  * leads to the guide behind it; leave it out on that guide itself.
  */
 export function hackCard(hack, {h = 'h3', saved, guideHref = guide => `#guide/${guide.id}`, guide = true, base = ''} = {}) {
@@ -37,7 +39,7 @@ export function hackCard(hack, {h = 'h3', saved, guideHref = guide => `#guide/${
     <ul class="official-links hack-links">${[hack.link, ...hack.others].map(officialLink).join('')}</ul>
     ${letterFor(hack.id, base)}
     ${guide ? `<a class="hack-guide" href="${guideHref(about)}">${smallHouse(about.topic)}<span>${text(about.title.en)}</span>${chevron}</a>` : ''}
-    ${saved === undefined ? '' : `<button class="icon-button save-button hack-save" type="button" data-save-hack="${hack.id}" aria-pressed="${saved}" aria-label="${saved ? 'Remove' : 'Save'} hack: ${escapeHTML(hack.title)}">${bookmark}</button>`}
+    ${saved === undefined ? '' : `<button class="icon-button hack-share" type="button" data-share-hack="${hack.id}" aria-label="Share hack: ${escapeHTML(hack.title)}">${share}</button><button class="icon-button save-button hack-save" type="button" data-save-hack="${hack.id}" aria-pressed="${saved}" aria-label="${saved ? 'Remove' : 'Save'} hack: ${escapeHTML(hack.title)}">${bookmark}</button>`}
   </article></li>`;
 }
 
@@ -117,6 +119,17 @@ export function createHacks({ storage, announce, $, onSave }) {
     onSave(id, button);
   }
 
+  /** A phone offers its own ways to send a link. Elsewhere it goes to the clipboard. */
+  async function send(id, button) {
+    const {title, text: says} = hackById.get(id);
+    const url = `${location.origin}/#hack/${id}`;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      // Closing the sheet without choosing is not a mistake.
+      try { await navigator.share({title, text: `${title}. ${says}`, url}); return; } catch (error) { if (error.name === 'AbortError') return; }
+    }
+    copyFrom(button, url, {announce, done: 'Link copied', failed: 'Unable to copy. Open the hack and copy the address of the page.', after: button.closest('article').querySelector('.hack-text')});
+  }
+
   /** The hack of the day, with the others one tap away on either side. */
   function renderHome() {
     const first = hacks.indexOf(hackOfTheDay());
@@ -156,6 +169,8 @@ export function createHacks({ storage, announce, $, onSave }) {
     if (turn) step(Number(turn.dataset.deck));
     const save = event.target.closest('[data-save-hack]');
     if (save) toggle(save.dataset.saveHack, save);
+    const sharing = event.target.closest('[data-share-hack]');
+    if (sharing) send(sharing.dataset.shareHack, sharing);
   });
   document.addEventListener('change', event => { if (event.target.closest('#hack-filter')) change(event.target); });
   document.addEventListener('submit', event => { if (event.target.id === 'hack-filter') event.preventDefault(); });

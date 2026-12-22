@@ -58,3 +58,20 @@ test('search answers a question, not only a keyword', () => {
   for (const [query, id] of [['burglary', 'crime'], ['blue envelope', 'tax-return'], ['i got a fine', 'fines'], ['how do I register', 'bsn'], ['digid app', 'digid'], ['lost job', 'losing-your-job'], ['move out', 'ending-rental']]) assert.equal(ids(query)[0], id, query);
   assert(!ids('lost passport').includes('residence-permit'), 'two words far apart in a guide are not a match');
 });
+
+test('renting never brings up the interest on a mortgage', () => {
+  for (const query of ['rent', 'rental', 'renting']) {
+    assert.equal(ids(query)[0], 'renting', query);
+    assert(!ids(query).includes('mortgage'), query);
+    assert(!search(query).terms.some(term => /rente/i.test(term.nl)), query);
+  }
+  assert(search('rent too high').tasks.length);
+  assert(ids('rente').length, 'the Dutch word itself still finds it');
+});
+
+test('names of sites, other words for a thing and the lists themselves are found', () => {
+  assert.equal(ids('funda')[0], 'renting');
+  assert.equal(ids('dismissal')[0], 'losing-your-job');
+  assert.deepEqual(search('moving here').lists.map(list => list.hash), ['#first-steps']);
+  assert.deepEqual(search('rent').lists, []);
+});

@@ -148,13 +148,20 @@ html:not(.inner-page):has(:is([data-page-kind=search],[data-page-kind=buying],[d
 :is([data-page-kind=home],[data-page-kind=search]) .page-intro { border:0; }
 .utility-nav a, .breadcrumb a { color:var(--ink); }
 [data-page-kind=home] .page-intro .container { display:grid; grid-template-columns:1fr min(420px,38%); align-items:center; gap:0 40px; padding-block:26px 30px; border:0; }
-[data-page-kind=home] .page-heading { grid-row:1/3; padding:0; }
+[data-page-kind=home] .page-heading { padding:0 0 18px; }
+/* The next day to know about, under the title */
+#next-day { min-width:0; min-height:44px; margin:0; }
+html:not(.loading) #next-day:empty { display:none; }
+#next-day a { display:inline-flex; align-items:baseline; gap:12px; min-height:44px; padding-block:9px; color:var(--ink); line-height:1.4; text-decoration:none; }
+#next-day b { flex-shrink:0; font-weight:600; font-variant-numeric:tabular-nums; }
+#next-day small { color:var(--muted); font-size:1em; white-space:nowrap; }
+#next-day .icon { width:16px; height:16px; align-self:center; color:var(--accent); }
 [data-page-kind=home] h1 { font-size:min(clamp(2.5rem,4.5vw,3.5rem),13vw); line-height:1.04; }
 [data-page-kind=home] .search-form { width:100%; padding-inline:16px 4px; border:2px solid var(--control); border-radius:var(--radius); background:var(--page); }
 [data-page-kind=home] .search-form::before { display:none; }
 [data-page-kind=home] .search-form:focus-within { outline:3px solid var(--accent); outline-offset:2px; }
 [data-page-kind=home] .search-form input { height:50px; }
-[data-page-kind=home] #examples { margin-top:2px; }
+[data-page-kind=home] #examples { grid-column:2; margin-top:2px; }
 [data-page-kind=home] .page-content { padding-top:0; }
 .house .pane { fill:var(--window); }
 .house .shop, #title-house .shop { fill:var(--sign); }
@@ -210,11 +217,13 @@ html:not(.inner-page):has(:is([data-page-kind=search],[data-page-kind=buying],[d
   .house:hover .pane { fill:var(--lit); }
 }
 @media (hover:hover) {
+  #next-day a:hover > span { text-decoration:underline; text-underline-offset:4px; }
   #topic-grid li a:hover .guide-title { color:var(--link); text-decoration:underline; text-underline-offset:4px; }
 }
 @media (max-width:62.5em) {
   [data-page-kind=home] .page-intro .container { display:block; }
-  [data-page-kind=home] .page-heading { padding-bottom:18px; }
+  [data-page-kind=home] .page-heading { padding-bottom:4px; }
+  #next-day { min-height:calc(2.8em + 18px); margin-bottom:12px; }
   #topic-grid { padding-block:14px 26px; }
   .house .house-full { display:none; }
   .house { display:flex; align-items:center; gap:16px; min-height:72px; padding-block:7px 0; border-bottom:2px solid var(--line); }
@@ -235,6 +244,14 @@ html:not(.inner-page):has(:is([data-page-kind=search],[data-page-kind=buying],[d
 .page-intro .container:has(#title-house:not([hidden])) .page-heading { padding-inline-end:90px; }
 
 /* Lists and article */
+/* A straight answer above the results: what was asked, then the answer itself. */
+#quick-results:not(:empty) { max-width:720px; margin-bottom:22px; border-radius:var(--radius); background:var(--hover); }
+.quick { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0 16px; padding:14px 22px 16px; color:var(--ink); text-decoration:none; overflow-wrap:anywhere; }
+.quick + .quick { border-top:1px solid var(--line); }
+.quick-ask { grid-column:1; color:var(--muted); line-height:1.4; }
+.quick-answer { grid-column:1; line-height:1.4; }
+.quick-answer b { margin-inline-end:8px; font:var(--title-weight) 1.7rem/1.25 var(--book); letter-spacing:var(--title-track); font-variant-numeric:tabular-nums; }
+.quick .icon { grid-column:2; grid-row:1/3; width:18px; color:var(--accent); }
 .guide-row { display: flex; align-items: stretch; gap: 24px; border-block-end: 1px solid var(--line); }
 .guide-row:first-child { border-block-start: 1px solid var(--line); }
 .guide-link { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; flex: 1; min-width: 0; padding-block: 20px; text-decoration: none; }

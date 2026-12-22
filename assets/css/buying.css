@@ -204,7 +204,7 @@ body:has(#buy-topic[open]) { overflow:hidden; }
     align-items:start;
   }
   .article-tools { grid-column:1/-1; }
-  .guide-hacks { grid-column:1; }
+  .guide-hacks { grid-column:1/-1; }
   #guide-body ~ .article-layout {
     grid-column:2;
     grid-row:2 / span 2;

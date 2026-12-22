@@ -26,6 +26,8 @@ const pages = {
   'moving list, no answers': 'first-steps',
   'moving list, everything answered': 'first-steps/arrival',
   'saved, empty': 'saved',
+  'search with a straight answer': 'search/4000',
+  'search with a sentence to say': 'search/thank%20you',
   'search with topic, tasks and terms': 'search/work',
   'search with a typing mistake': 'search/insurence',
   'about': 'about',

@@ -14,6 +14,8 @@ import { gapList, outside, signpostHtml, source, svg, termRows } from './flow-ui
 import { createHacks, hackRow, hacksRoute } from './hacks-view.js';
 import { letterById, toolById, toolsRoute } from './tools.js';
 import { createTools, letterLink, lettersOf, toolTiles } from './tools-view.js';
+import { away, showDate, today } from './dates.js';
+import { nextUp } from './tools/year.js';
 
 const $ = (selector) => document.querySelector(selector);
 const guideById = new Map(guides.map((guide) => [guide.id, guide]));
@@ -212,9 +214,17 @@ function renderHome() {
   buying.renderHome();
   hacksView.renderHome();
   $('#tool-lead').innerHTML = toolTiles();
+  renderNextDay();
   $('#topic-grid').innerHTML = topics.map(({ id, title }, i) => `<h2 style="--i:${i + 1}"><button class="house" type="button" data-topic="${id}" aria-expanded="${id === openTopic}" aria-controls="guides-${id}">${house(id)}${smallHouse(id)}<span class="house-name">${copy(title[language])}</span></button></h2>
-    <ul id="guides-${id}" ${id === openTopic ? '' : 'hidden'}>${guides.filter((guide) => guide.topic === id && (!guide.ref || ['buying', 'mortgage', 'buying-costs'].includes(guide.id))).map((guide) => `<li><a href="${guide.id === 'buying' ? '#topic/mortgage' : '#guide/' + guide.id}">${guideLabel(guide)}</a></li>`).join('')}${hackLink(id)}</ul>`).join('') + canal(topics.map(({ id }) => id));
+    <ul id="guides-${id}" ${id === openTopic ? '' : 'hidden'}>${guides.filter((guide) => guide.topic === id && (!guide.ref || ['buying', 'mortgage', 'buying-costs'].includes(guide.id))).map((guide) => `<li><a href="${guide.id === 'buying' ? '#topic/mortgage' : '#guide/' + guide.id}">${guideLabel(guide)}</a></li>`).join('')}${hackLink(id)}</ul>`).join('') + canal(topics.map(({ id }) => id), today());
   sail();
+}
+
+// The one day to know about now. Without one, the line stays away.
+function renderNextDay() {
+  const now = today();
+  const event = nextUp(now);
+  $('#next-day').innerHTML = event ? `<a href="${event.guide ? '#guide/' + event.guide : '#tools/year'}"><b>${showDate(event.date).replace(/ \d{4}$/, '')}</b><span>${copy(event.title)} <small>${away(event.date, now)}</small></span>${arrow}</a>` : '';
 }
 
 // The hacks of a topic, at the end of its guides.
@@ -227,6 +237,11 @@ function hackLink(topic) {
 const guideIndex = () => topics.map(({ id, title }) => `<section><h2><a href="#topic/${id}">${smallHouse(id)}<span>${copy(title[language])}</span></a></h2>
   <ul>${guides.filter(guide => guide.topic === id).map(guide => `<li><a href="#guide/${guide.id}">${copy(guide.title[language])}</a></li>`).join('')}</ul></section>`).join('');
 
+// Straight answers above the results. They load with the first search, and never hold up the rest.
+let quickly;
+const loadQuick = () => import('./tools/quick.js').then(module => { quickly = module; }, () => { /* The results stand without them. */ });
+search.addEventListener('focus', () => { if (!quickly) loadQuick(); });
+
 function renderDirectory(route) {
   const searching = route.query !== undefined;
   const all = !searching && !route.topic && !route.saved;
@@ -235,35 +250,41 @@ function renderDirectory(route) {
   renderDirectoryHacks(route, searching);
   $('#guide-list').hidden = all;
   $('#empty-state').hidden = true;
+  $('#quick-results').replaceChildren();
   if (all) {
     for (const id of ['top-results', 'guide-list', 'letter-results', 'task-results', 'term-results']) $('#' + id).replaceChildren();
     return;
   }
-  const found = searching ? lookUp(route.query) : { topics: [], tasks: [], terms: [], hacks: [], guides: guides.filter(guide =>
+  const found = searching ? lookUp(route.query) : { lists: [], topics: [], tasks: [], terms: [], hacks: [], guides: guides.filter(guide =>
     (!route.topic || guide.topic === route.topic) && (!route.saved || state.saved.has(guide.id))) };
   const filtered = found.guides;
-  const others = found.topics.length + found.tasks.length + found.terms.length + found.hacks.length + (found.tools?.length ?? 0) + (found.letters?.length ?? 0) + (found.term ? 1 : 0) + (route.saved ? hacksView.count : 0);
+  const others = found.lists.length + found.topics.length + found.tasks.length + found.terms.length + found.hacks.length + (found.tools?.length ?? 0) + (found.letters?.length ?? 0) + (found.term ? 1 : 0) + (route.saved ? hacksView.count : 0);
   $('#letter-results').innerHTML = found.letters?.length ? `<h2>Letters to send</h2>${found.letters.map(letter => letterLink(letter)).join('')}` : '';
   $('#hack-results').innerHTML = found.hacks.length ? `<h2>Hacks</h2>${found.hacks.map(hackRow).join('')}` : '';
   // The Dutch word someone looked up, or the topic they named, then guides, tasks and other words.
-  $('#top-results').innerHTML = (found.term ? termRows([found.term]) : '') + found.topics.map(({ id, title }) =>
+  $('#top-results').innerHTML = (found.term ? termRows([found.term]) : '') + found.lists.map(({ hash, title }) =>
+    `<a class="topic-row" href="${hash}">${svg('<path d="M4 8.500 12 4.500l8 4v8l-8 4-8-4zM4 8.500l8 4 8-4M12 12.500v8"/>')}<span>${copy(title)}</span>${arrow}</a>`).join('') + found.topics.map(({ id, title }) =>
     `<a class="topic-row" href="#topic/${id}">${smallHouse(id)}<span>${copy(title[language])}</span>${arrow}</a>`).join('') + (found.tools ?? []).map(({ id, title, icon }) =>
     `<a class="topic-row" href="#tools/${id}">${svg(icon)}<span>${title}</span>${arrow}</a>`).join('');
   $('#task-results').innerHTML = found.tasks.length ? `<h2>To arrange</h2>${gapList(found.tasks.map(({ href, label, list }) => ({ href, label, note: list })))}` : '';
   $('#term-results').innerHTML = found.terms.length ? `<h2>Dutch terms</h2>${termRows(found.terms)}` : '';
-  const meant = searching && route.query && !others && !filtered.length ? correction(route.query) : undefined;
+  const alone = !others && !filtered.length;
+  const answers = searching && route.query && quickly ? quickly.quick(route.query, { named: Boolean(found.term), alone }) : [];
+  if (answers.length) $('#quick-results').innerHTML = quickly.quickHtml(answers);
+  if (searching && route.query && !quickly) loadQuick().then(() => { if (quickly && shownHash === location.hash && readRoute().query === route.query) renderDirectory(route); });
+  const meant = searching && route.query && alone && !answers.length ? correction(route.query) : undefined;
   $('#suggestions').innerHTML = meant ? `<p>Did you mean <a href="#search/${encodeURIComponent(meant)}">${escapeHTML(meant)}</a>?</p>` : '';
   $('#guide-list').innerHTML = filtered.map((guide) => {
     const saved = state.saved.has(guide.id);
     const title = guide.title[language];
     return `<li class="guide-row" data-key="${guide.id}"><a class="guide-link" href="#guide/${guide.id}"><span class="guide-entry">${guideLabel(guide)}</span>${!route.topic ? `<span class="guide-topic">${escapeHTML(topicById.get(guide.topic).title[language])}</span>` : ''}</a><button class="icon-button save-button" type="button" data-save="${guide.id}" aria-pressed="${saved}" aria-label="${escapeHTML(t(saved ? 'unsaveGuide' : 'saveGuide', { title }))}">${bookmark}</button></li>`;
   }).join('');
-  $('#empty-state').hidden = Boolean(filtered.length || others || (searching && !route.query));
+  $('#empty-state').hidden = Boolean(filtered.length || others || answers.length || (searching && !route.query));
   $('#empty-message').textContent = searching ? t('noMatches', { query: route.query }) : t('noSaved');
   $('#directory-tools').hidden = !filtered.length;
   $('#result-count').hidden = false;
   $('#result-count').textContent = t(filtered.length === 1 ? 'oneGuide' : 'guideCount', { count: filtered.length });
-  if (route.query) announce(t('resultsAnnouncement', { count: filtered.length + others }));
+  if (route.query) announce(t('resultsAnnouncement', { count: filtered.length + others + answers.length }));
 }
 
 // A topic shows its first hacks after its guides. Saved shows the saved hacks.
@@ -367,6 +388,7 @@ function renderView(hash, { focus = false, scroll = false, restore = false } = {
   $('#breadcrumb-topic').innerHTML = route.term ? '<a href="#glossary">Dutch A–Z</a>' : route.tool ? `<a href="#tools${route.tool === 'write' && route.part ? '/write' : ''}">${route.tool === 'write' && route.part ? toolById.get('write').title : 'Tools'}</a>` : route.guide ?
     `<a href="#topic/${guideById.get(route.guide).topic}">${escapeHTML(topicById.get(guideById.get(route.guide).topic).title[language])}</a>` : '';
   $('#leads').hidden = !home;
+  $('#next-day').hidden = !home;
   // The house of a topic stands beside the titles of its pages.
   const topic = route.topic ?? guideById.get(route.guide)?.topic;
   $('#title-house').hidden = !topic;
@@ -501,6 +523,9 @@ function toggleSaved(id, button) {
 
 // Native links retain their URLs, modifier-click behavior and browser history.
 document.addEventListener('click', (event) => {
+  // The pay page opens with the salary someone searched for.
+  const paid = event.target.closest('[data-pay]');
+  if (paid) tab.set('nlhacks-pay', paid.dataset.pay);
   const saveButton = event.target.closest('[data-save]');
   if (saveButton) { toggleSaved(saveButton.dataset.save, saveButton); return; }
   const link = event.target.closest('a[href^="#"]');

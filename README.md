@@ -9,7 +9,7 @@ An English-language directory for living in the Netherlands. A guide without tex
 - `assets/js/dutch.js` lists the Dutch words used inside English copy and marks them for italics.
 - `assets/js/list.js` runs and renders the sentence and the dated list, for moving here and for buying a home. `moving.js` and `buying.js` describe the two for it, with their routes. `answers.js` checks saved answers and `dates.js` calculates deadlines.
 - `assets/js/buying-steps.js` holds the questions, stages, tasks and date rules for buying. `buying-reader.js` renders the guide list and the guide panel. `buying-guides.js` holds the guides.
-- `assets/js/motion.js` holds the movement between pages and in lists. A new module also needs a `modulepreload` line in `index.html`; a test checks this.
+- `assets/js/motion.js` holds the movement between pages and in lists. A module that `app.js` needs at the start also needs a `modulepreload` line in `index.html`; a test checks this.
 - `assets/js/moving-tasks.js` holds the same for moving, and `moving-guides.js` its guides. `life-guides.js` holds the guides for later: work, family, getting around, money, help, and staying or leaving. A new guide needs an entry in `content.js` as well. `passports.js` turns a country into the permit rules that apply and `letters.js` explains letters by sender.
 - `assets/js/official.js` holds every official link, every time limit and every yearly figure, for moving and for buying, and the pages of the companies we name. Tasks and guides refer to them by key.
 - `assets/js/hacks.js` holds the hacks: what official pages state but few people know, each with its guide, its kind, its source in `official.js` and the words on that page in `proofs`. `hacks-view.js` renders the cards, the Hacks page, the hack of the day and saved hacks; `assets/css/hacks.css` styles them.
@@ -19,6 +19,7 @@ An English-language directory for living in the Netherlands. A guide without tex
   - `year.js` holds the days of the year, each with its official page, and works out the days off that count double. `calendar.js` makes calendar files.
   - `pay.js` works out take-home pay from `taxYear` in `official.js`.
   - `phrases.js` holds the sentences by situation.
+  - `quick.js` gives the straight answers above the search results, from the four files above and `words.js`. It loads with the first search.
 - `assets/js/flow-ui.js` holds the task rows and the list of next tasks.
 - `assets/js/content.js` links topics and guides by stable IDs.
 - `assets/js/glossary.js` builds the A–Z index and cross-links from existing guide data. `search.js` finds guides, tasks, topics and terms, with everyday words in `alike`, and corrects spelling.
@@ -42,6 +43,7 @@ Use `#glossary`, `#glossary/<letter>` or `#term/<slug>` for Dutch lookup. Press 
 - `tests/browser/moving.spec.mjs` uses the moving list, including dates, old progress, the keyboard and print.
 - `tests/browser/buying.spec.mjs` does the same for buying a home, with the guide panel and the payment comparison.
 - `tests/browser/hacks.spec.mjs` uses the Hacks page, links to one hack, saving, search and the hack of the day.
+- `tests/browser/quick.spec.mjs` uses the straight answers, the next day, the calendar file of a list and sharing a hack. `tests/quick.mjs` checks what they answer.
 - `tests/browser/tools.spec.mjs` uses the five tools. `tests/tools.mjs` checks what they know and work out.
 
 ## Publication

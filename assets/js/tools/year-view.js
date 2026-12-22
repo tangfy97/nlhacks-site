@@ -2,7 +2,7 @@
 import { addDays, showDate, today } from '../dates.js';
 import { pick, text } from '../flow-ui.js';
 import { guides } from '../content.js';
-import { barge } from '../houses.js';
+import { barge, loadHtml, loadOn } from '../houses.js';
 import { enter, moves, reflow } from '../motion.js';
 import { official } from '../official.js';
 import { download, ics } from './calendar.js';
@@ -47,17 +47,24 @@ export function mount(root, {announce, part: wanted}) {
   const total = Math.round((at(finalDay) - at(now)) / 864e5);
   const starts = Array.from({length: 14}, (_, i) => { const date = at(now); return [date.getFullYear() + Math.floor((date.getMonth() + i) / 12), String((date.getMonth() + i) % 12 + 1).padStart(2, '0'), '01'].join('-'); }).filter(date => date <= finalDay);
   let kind = kinds.some(({id}) => id === wanted) ? wanted : 'all';
-  let day = kept.day > now ? kept.day : now, whole = kept.whole ?? false, extra = kept.extra ?? ['friday', 'liberation'];
+  let day = kept.day > now ? kept.day : now, whole = kept.whole ?? false, extra = kept.extra ?? [];
   root.innerHTML = `<form class="sentence year-ask"><span class="clause-start">Show</span> ${pick('kind', 'What to show', kinds, kind)} <span class="clause-start">from</span> <output class="year-day"></output></form>
     <div class="sail"><div class="sail-months" aria-hidden="true">${starts.map(date => `<span${date < now && now.slice(8) > '04' ? ' class="is-short"' : ''} style="--x:${Math.max(0, Math.round((at(date) - at(now)) / 864e5)) / total}">${part(date, {month: 'short'})}</span>`).join('')}</div>
-      <div class="sail-water"><div class="sail-marks" aria-hidden="true"></div><div class="sail-boat" aria-hidden="true">${barge}</div><input type="range" min="0" max="${total}" value="${Math.round((at(day) - at(now)) / 864e5)}" step="1" aria-label="From which day"></div></div>
+      <div class="sail-water"><div class="sail-marks" aria-hidden="true"></div><div class="sail-boat" aria-hidden="true">${barge(day)}</div><input type="range" min="0" max="${total}" value="${Math.round((at(day) - at(now)) / 864e5)}" step="1" aria-label="From which day"></div></div>
     <button class="text-button to-bridges" type="button">Days off that count double</button>
     <div class="year-split"><div class="year-list"></div>
     <aside class="bridges"><h2 tabindex="-1">Days off that count double</h2><fieldset class="chips"><legend>I also have off</legend>${optional.map(({id, say}) => `<label class="chip"><input type="checkbox" name="extra" value="${id}"${extra.includes(id) ? ' checked' : ''}><span>${say}</span></label>`).join('')}</fieldset><ul class="bridge-list"></ul></aside></div>`;
   const $ = selector => root.querySelector(selector);
   const range = $('input[type=range]');
 
+  // The load of the barge follows the season it lies in.
+  let load = loadOn(day);
   function place() {
+    if (load !== loadOn(day)) {
+      load = loadOn(day);
+      $('.load').outerHTML = loadHtml(day);
+      enter($('.load'), 10);
+    }
     $('.sail').style.setProperty('--at', range.value / total);
     $('.year-day').textContent = day === now ? 'today' : showDate(day);
     range.setAttribute('aria-valuetext', part(day, {day: 'numeric', month: 'long', year: 'numeric'}));

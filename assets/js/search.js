@@ -7,7 +7,7 @@ import { letterGroups, tools } from './tools.js';
 
 // Search over guides, tasks and Dutch terms. Whole words come first: "car" finds
 // a car, and not childcare. Parts of words only count while nothing else fits.
-const split = value => normalize(value).normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9%]+/).filter(Boolean);
+export const split = value => normalize(value).normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9%]+/).filter(Boolean);
 
 // What people type, and the word this site uses for it.
 const alike = {
@@ -16,16 +16,20 @@ const alike = {
   wifi: 'internet', kindergarten: 'childcare', daycare: 'childcare', pets: 'pet', drugs: 'medicine', medication: 'medicine', medicines: 'medicine', prescription: 'medicine',
   cat: 'pet', dogs: 'dog', cats: 'pet', advisor: 'adviser', advisors: 'adviser', translate: 'translation', burglary: 'burglar', burgled: 'burglar', robbed: 'robbery',
 };
+// Other forms of a word that mean the same here. Both sides of a match are read this way.
+const kin = {rental: 'rent', rentals: 'rent', renting: 'rent', dismissal: 'dismissed', vacation: 'holiday', vacations: 'holiday', salaries: 'salary'};
+// English words that open a Dutch word with another meaning: “rente” is interest.
+const unlike = {rent: 'rente'};
 // Words that only hold a question together: “how do I register”.
-const filler = new Set('i a an the my me we our it is are am was be do does did how what where when which who can should must need want have has had got get to of in on at for from and or with about please'.split(' '));
-const telling = words => { const left = words.filter(word => !filler.has(word)); return left.length ? left : words; };
-const stem = word => word.length > 4 ? word.replace(/(?:ies)$/, 'y').replace(/(?<=[^s])s$/, '') : word;
-const same = (word, other) => word === other || stem(word) === stem(other);
+const filler = new Set('too very much i a an the my me we our it is are am was be do does did how what where when which who can should must need want have has had got get to of in on at for from and or with about please'.split(' '));
+export const telling = words => { const left = words.filter(word => !filler.has(word)); return left.length ? left : words; };
+const stem = word => kin[word] ?? (word.length > 4 ? word.replace(/(?:ies)$/, 'y').replace(/(?<=[^s])s$/, '') : word);
+export const same = (word, other) => word === other || stem(word) === stem(other);
 
 /** 3: the word itself. 1: the start of a word, or part of a long Dutch name. 0: neither. */
 function fit(word, {words, names = []}) {
   if (words.some(other => same(word, other)) || alike[word] && words.includes(alike[word])) return 3;
-  if (words.some(other => other.startsWith(word))) return 1;
+  if (words.some(other => other.startsWith(word) && !(unlike[word] && other.startsWith(unlike[word])))) return 1;
   return word.length > 4 && names.some(name => name.includes(word)) ? 1 : 0;
 }
 
@@ -47,7 +51,7 @@ function score(fields, query) {
 }
 
 // Each passage by itself. Two words that sit in different corners of a guide say nothing about it.
-const bodyOf = ({intro = '', groups = [], watch = []}) => [intro, ...groups.flatMap(({title, links}) => links.map(link => title + ' ' + link.label)), ...watch];
+const bodyOf = ({intro = '', groups = [], watch = []}) => [intro, ...groups.flatMap(({title, links}) => links.map(link => [title, link.label, link.company ? link.provider : ''].join(' '))), ...watch];
 // Guides about buying a home are many. Others go first when they fit as well.
 const guideIndex = [...guides].sort((a, b) => (a.topic === 'mortgage') - (b.topic === 'mortgage')).map(guide => {
   const names = guideTerms.get(guide.id);
@@ -67,6 +71,7 @@ const letterIndex = letterGroups.flatMap(({title, letters}) => letters.map(lette
 
 // A topic, for people who type the name of one.
 const topicIndex = topics.map(topic => ({item: topic, fields: index([[8, topic.title.en]])}));
+const movingIndex = [{item: moving, fields: index([[8, moving.title]])}];
 
 function find(entries, query, passagesOf = () => [[]]) {
   const hits = entries.map(entry => ({item: entry.item, ...passagesOf(entry).map(passage => score([...entry.fields, ...passage], query)).filter(Boolean).sort((a, b) => b.exact - a.exact || b.total - a.total)[0]})).filter(hit => hit.total);
@@ -81,7 +86,7 @@ const named = ({nl}, query) => [nl, nl.replace(/\s*\(.*\)/, ''), /\((.*)\)/.exec
 export function search(text) {
   const typed = split(text);
   const query = telling(typed);
-  if (!query.length) return {topics: [], guides: [], tasks: [], terms: [], hacks: [], tools: [], letters: []};
+  if (!query.length) return {lists: [], topics: [], guides: [], tasks: [], terms: [], hacks: [], tools: [], letters: []};
   // What is inside a guide or task counts when no title, keyword or term fits.
   const look = entries => {
     const heads = find(entries, query);
@@ -94,6 +99,8 @@ export function search(text) {
   const term = words.find(item => named(item, typed.join(' ')) || named(item, query.join(' ')));
   return {
     term,
+    // The list for moving here is not a topic, but people look for it by name.
+    lists: typed.some(word => !filler.has(word)) ? find(movingIndex, query).filter(hit => hit.exact).map(({item: {title, hash}}) => ({title, hash})) : [],
     topics: find(topicIndex, query).filter(hit => hit.exact).map(hit => hit.item),
     guides: found.map(hit => hit.item),
     // A task that says the same as a guide above it is still the quicker answer.

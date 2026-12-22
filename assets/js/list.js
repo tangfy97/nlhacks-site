@@ -1,8 +1,10 @@
-import { addDays, likelyDate, showDate, today, years } from './dates.js';
+import { addDays, daysTo, likelyDate, showDate, today, years } from './dates.js';
 import { chevron, gapList, taskRow, text } from './flow-ui.js';
 import { guides } from './content.js';
 import { escapeHTML } from './html.js';
 import { count, enter, reflow } from './motion.js';
+import { download, ics } from './tools/calendar.js';
+import { flash } from './tools/ui.js';
 
 // The sentence people complete and the dated list it changes, shared by moving
 // here and buying a home. A `topic` describes one of them:
@@ -123,6 +125,9 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
 
   const now = () => plan(topic, answers, done, undefined, wanted);
 
+  // What still has to be done by a day we know. Without any there is nothing to put in a calendar.
+  const dated = ({missing, now: day} = now()) => missing.filter(task => task.date >= day);
+
   function updateHead() {
     const {current, missing} = now();
     count(hub.querySelector('.flow-heading'), missing.length ? things(missing.length) : 'All done');
@@ -131,6 +136,7 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
     progress.value = current.length - missing.length;
     hub.querySelector('[data-clear]').hidden = !Object.keys(answers).length;
     hub.querySelector('[data-undo]').hidden = !undo;
+    hub.querySelector('[data-dates]').hidden = !dated().length;
   }
 
   // Rebuilds only the list. The sentence stays, so the control keeps its focus.
@@ -220,6 +226,7 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
       const task = [...current, ...past].find(item => item.id === row.querySelector('[data-task]').dataset.task);
       row.querySelector('.task-when').innerHTML = text(when(task, day));
     }
+    hub.querySelector('[data-dates]').hidden = !dated().length;
   }
 
   function tick(target) {
@@ -265,6 +272,15 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
   }
   hub.addEventListener('click', ({target}) => {
     if (target.closest('[data-print]')) window.print();
+    const dates = target.closest('[data-dates]');
+    if (dates) {
+      const day = today();
+      download(topic.title.toLowerCase().replaceAll(' ', '-') + '.ics', ics(dated().map(({id, label, how, links, date}) => (
+        {id, date, title: 'Last day: ' + label, note: how, url: links[0]?.url, alarm: Math.min(3, Math.max(0, daysTo(day, date) - 1))}))));
+      announce('Calendar file made');
+      flash(dates, 'Calendar file made');
+      return;
+    }
     const fold = target.closest('.side-fold');
     if (fold) {
       const opening = fold.getAttribute('aria-expanded') !== 'true';
@@ -301,7 +317,7 @@ export function createList(topic, {hub, home, announce, storage, answerKey, done
         <div class="side-actions"><button class="text-button" type="button" data-clear>Clear answers</button><button class="text-button" type="button" data-undo>Undo</button></div></div></div>
       <div class="flow-main"><div class="flow-head"><h2 tabindex="-1" class="flow-heading"></h2><progress class="list-progress" aria-label="Done"></progress></div>
         <div class="list"></div>
-        <div class="plan-links"><button class="text-button" type="button" data-print>Print list</button>${topic.more ?? ''}</div>
+        <div class="plan-links"><button class="text-button" type="button" data-dates hidden>Add dates to my calendar</button><button class="text-button" type="button" data-print>Print list</button>${topic.more ?? ''}</div>
         <p class="flow-storage">Answers and progress stay in this browser.</p></div></div>`;
     updateList();
   }

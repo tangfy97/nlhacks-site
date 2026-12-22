@@ -183,7 +183,8 @@ mark { padding:0 .15em; border-radius:3px; background:var(--lead); color:inherit
 /* Take-home pay */
 .pay-split { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); }
 .pay-ask { padding:26px 28px 30px; border-radius:var(--radius); background:var(--hover); }
-.pay-month > span:first-child { display:block; }
+.tool .pay-month .clause { padding:0; }
+.pay-month .pick { margin-inline-end:0; }
 .money { white-space:nowrap; }
 .pay-month .money { display:flex; align-items:baseline; gap:8px; margin-top:4px; color:var(--link); font:var(--title-weight) 2.6rem/1.2 var(--book); }
 .tool .pay-month input { padding:0; border:0; border-bottom:2px solid var(--control); border-radius:0; background:none; color:inherit; font:inherit; letter-spacing:var(--title-track); font-variant-numeric:tabular-nums; }

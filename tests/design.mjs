@@ -63,7 +63,15 @@ test('every guide has its own up-to-date page', () => {
 
 test('every module loads at once', () => {
   const listed = [...read('index.html').matchAll(/(?:modulepreload" href|module" src)="assets\/js\/([^"]+)"/g)].map(match => match[1]).sort();
-  assert.deepEqual(listed, readdirSync(new URL('../assets/js', import.meta.url)).filter(file => file.endsWith('.js')).sort());
+  // Everything app.js needs at the start. A tool page or the quick answers load later.
+  const needed = new Set();
+  const follow = path => {
+    if (needed.has(path)) return;
+    needed.add(path);
+    for (const [, from] of read(`assets/js/${path}`).matchAll(/^(?:import|export) [^;]*?from '(\.[^']+)'/gm)) follow(new URL(from, `file:///${path}`).pathname.slice(1));
+  };
+  follow('app.js');
+  assert.deepEqual(listed, [...needed].sort());
 });
 
 test('nothing moves unless the visitor allows it', () => {

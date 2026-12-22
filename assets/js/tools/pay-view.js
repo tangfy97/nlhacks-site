@@ -8,10 +8,11 @@ import { euro, fault } from './ui.js';
 
 const least = 500, most = 20000, mostPension = 30;
 const options = {
+  per: [{id: 'month', say: 'a month'}, {id: 'year', say: 'a year'}],
   holiday: [{id: 'yes', say: 'with holiday pay on top'}, {id: 'no', say: 'with holiday pay included'}],
   expat: [{id: 'none', say: 'no tax-free part'}, {id: 'full', say: 'the 30% ruling'}, {id: 'young', say: 'the 30% ruling, under 30 with a master’s degree'}],
 };
-const start = {month: 4000, holiday: true, expat: 'none', pension: 0};
+const start = {per: 'month', month: 4000, holiday: true, expat: 'none', pension: 0};
 const tab = {
   read() { try { return {...start, ...JSON.parse(sessionStorage.getItem('nlhacks-pay'))}; } catch { return {...start}; } },
   write(value) { try { sessionStorage.setItem('nlhacks-pay', JSON.stringify(value)); } catch { /* It only saves typing. */ } },
@@ -25,8 +26,8 @@ export const payTable = () => `<table class="pay-table"><thead><tr><th scope="co
 export function mount(root, {announce}) {
   const answers = tab.read();
   root.innerHTML = `<div class="tool-split pay-split"><form class="sentence pay-ask">
-      <label class="pay-month"><span>My salary a month, before tax</span><span class="money">€ <input name="month" type="text" inputmode="decimal" autocomplete="off" value="${answers.month}"></span></label>
-      <input class="pay-slide" type="range" min="2000" max="12000" step="50" value="${answers.month}" aria-label="Salary a month, before tax">
+      <div class="pay-month"><p class="clause"><span class="clause-start">My salary</span> ${pick('per', 'Salary a month or a year', options.per, answers.per)}<span class="clause-start">, before tax</span></p><span class="money">€ <input name="month" type="text" inputmode="decimal" autocomplete="off"></span></div>
+      <input class="pay-slide" type="range">
       <p class="clause"><span class="clause-start">It is</span> ${pick('holiday', 'Holiday pay', options.holiday, answers.holiday ? 'yes' : 'no')}</p>
       <p class="clause"><span class="clause-start">I have</span> ${pick('expat', 'Tax-free part for people recruited abroad', options.expat, answers.expat)}</p>
       <p class="clause"><label><span class="clause-start">I pay</span> <input name="pension" type="text" inputmode="decimal" autocomplete="off" size="4" value="${answers.pension}" aria-label="Pension, percentage of my salary"> % towards my pension</label></p></form>
@@ -36,6 +37,17 @@ export function mount(root, {announce}) {
       <ul class="official-links">${[official(taxYear.link), official('expat'), official('holidayPayRule')].map(officialLink).join('')}</ul>
       <p class="pay-limits">An estimate for ${taxYear.year}, for one job, if you live here all year and do not get a state pension yet. Your payslip can differ.</p></div></div>`;
   const $ = selector => root.querySelector(selector);
+
+  // People know their salary by the month or by the year. The sums use the month.
+  const times = () => answers.per === 'year' ? 12 : 1;
+  function unit() {
+    const label = `My salary a ${answers.per}, before tax`;
+    $('[name=month]').setAttribute('aria-label', label);
+    const slide = $('.pay-slide');
+    slide.setAttribute('aria-label', label.replace('My salary', 'Salary'));
+    Object.assign(slide, {min: 2000 * times(), max: 12000 * times(), step: 50 * (times() > 1 ? 10 : 1)});
+    slide.value = answers.month * times();
+  }
 
   function draw() {
     const result = pay(answers);
@@ -59,7 +71,7 @@ export function mount(root, {announce}) {
     $('.pay-note').textContent = '';
   };
   const fields = {
-    month: {value: typed => Math.round(amount(typed)), fine: value => value >= least && value <= most, say: `Fill in a monthly salary between ${euro(least)} and ${euro(most)}.`},
+    month: {value: typed => Math.round(amount(typed)) / times(), fine: value => value >= least && value <= most, get say() { return `Fill in a ${answers.per}ly salary between ${euro(least * times())} and ${euro(most * times())}.`; }},
     pension: {value: typed => typed.trim() ? Number(typed.replace(/[%\s]/g, '').replace(',', '.')) : 0, fine: value => value >= 0 && value <= mostPension, say: `Fill in a number from 0 to ${mostPension}.`},
   };
   const wrong = () => Object.keys(fields).filter(name => !fields[name].fine(fields[name].value($(`[name=${name}]`).value)));
@@ -67,7 +79,7 @@ export function mount(root, {announce}) {
   const check = () => {
     if (!root.isConnected) return;
     const names = wrong();
-    for (const name of Object.keys(fields)) fault($(`[name=${name}]`), names.includes(name) ? fields[name].say : '', {after: $(`[name=${name}]`).closest('label'), announce});
+    for (const name of Object.keys(fields)) fault($(`[name=${name}]`), names.includes(name) ? fields[name].say : '', {after: $(`[name=${name}]`).closest('label, .pay-month'), announce});
     if (names.length) { clearTimeout(wait); none(); }
   };
   let wait, late;
@@ -80,17 +92,27 @@ export function mount(root, {announce}) {
     if (wrong().length) { clearTimeout(wait); late = setTimeout(check, 900); return; }
     check();
     for (const name of Object.keys(fields)) answers[name] = fields[name].value($(`[name=${name}]`).value);
-    if (target.name === 'month') $('.pay-slide').value = answers.month;
+    if (target.name === 'month') $('.pay-slide').value = answers.month * times();
     draw(); tell();
   });
   root.addEventListener('change', ({target}) => {
     if (fields[target.name]) { clearTimeout(late); check(); }
     if (!options[target.name]) return;
-    if (target.name === 'holiday') answers.holiday = target.value === 'yes'; else answers.expat = target.value;
+    if (target.name === 'per') {
+      // A yearly salary typed as a monthly one stays as it is once someone says so.
+      const before = wrong().includes('month');
+      answers.per = target.value;
+      if (before && !wrong().includes('month')) answers.month = fields.month.value($('[name=month]').value);
+      else $('[name=month]').value = Math.round(answers.month * times());
+      unit();
+      check();
+    } else if (target.name === 'holiday') answers.holiday = target.value === 'yes'; else answers.expat = target.value;
     target.closest('.pick').querySelector('.pick-text').innerHTML = text(options[target.name].find(({id}) => id === target.value).say);
     if (wrong().length) { tab.write(answers); return; }
     draw(); tell();
   });
   root.addEventListener('submit', event => event.preventDefault());
+  $('[name=month]').value = Math.round(answers.month * times());
+  unit();
   draw();
 }

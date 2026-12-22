@@ -67,9 +67,10 @@ const allowances = ['2026-12-21', '2027-01-20', '2027-02-22', '2027-03-22', '202
 const refunds = ['2027-01-15', '2027-02-15', '2027-03-15', '2027-04-15', '2027-05-17', '2027-06-15', '2027-07-15', '2027-08-16', '2027-09-15', '2027-10-15', '2027-11-15', '2027-12-15']
   .map(date => ({date, title: 'Monthly tax refund is paid', dutch: 'Voorlopige aanslag', kind: 'money', key: 'provisionalDays', guide: 'tax-return', hack: 'monthly-refund', note: 'If you asked for one.'}));
 
+// `wide` marks a last day that counts for nearly everyone. It wins from another on the same day.
 const deadline = (date, title, note, key, rest = {}) => ({date, title, note, key, kind: 'deadline', ...rest});
 const deadlines = [
-  deadline('2026-12-31', 'Last day to leave your health insurer', 'After that you are with the same one for another year.', 'switchInsurer', {dutch: 'Zorgverzekering opzeggen', guide: 'health-insurance', hack: 'switch-insurer'}),
+  deadline('2026-12-31', 'Last day to leave your health insurer', 'After that you are with the same one for another year.', 'switchInsurer', {wide: true, dutch: 'Zorgverzekering opzeggen', guide: 'health-insurance', hack: 'switch-insurer'}),
   deadline('2026-12-31', 'Last day to claim tax back for 2021', 'You can file a return up to five years later.', 'taxBack', {guide: 'tax-return', hack: 'tax-back'}),
   deadline('2027-01-31', 'Last day to choose a new health insurer', 'Only if you cancelled the old one in time. It then counts from 1 January.', 'switchInsurer', {guide: 'health-insurance', hack: 'switch-insurer'}),
   deadline('2027-03-01', 'The tax return opens', 'From today you can also ask for more time.', 'taxOnline', {dutch: 'Aangifte inkomstenbelasting', guide: 'tax-return'}),
@@ -77,7 +78,7 @@ const deadlines = [
   deadline('2027-06-30', 'Last day to use the legal holiday days of 2026', 'They expire on 1 July, unless your employer allows longer.', 'holidayDays', {dutch: 'Vakantiedagen', guide: 'pay', hack: 'holiday-days'}),
   deadline('2027-07-13', 'Last day to file if you owe tax and got no letter', 'If they have to ask you for it later, you can get a fine.', 'mustFile', {guide: 'tax-return'}),
   deadline('2027-11-01', 'Your health insurer sends the new policy', 'Compare it with others before you stay.', 'switchInsurer', {end: '2027-11-30', guide: 'health-insurance', hack: 'switch-insurer'}),
-  deadline('2027-12-31', 'Last day to leave your health insurer', 'After that you are with the same one for another year.', 'switchInsurer', {dutch: 'Zorgverzekering opzeggen', guide: 'health-insurance', hack: 'switch-insurer'}),
+  deadline('2027-12-31', 'Last day to leave your health insurer', 'After that you are with the same one for another year.', 'switchInsurer', {wide: true, dutch: 'Zorgverzekering opzeggen', guide: 'health-insurance', hack: 'switch-insurer'}),
   deadline('2027-12-31', 'Last day to claim tax back for 2022', 'You can file a return up to five years later.', 'taxBack', {guide: 'tax-return', hack: 'tax-back'}),
 ];
 
@@ -104,6 +105,16 @@ const regions = ['north', 'central', 'south'];
 /** The events of one kind that have not ended before a day. */
 export function eventsFrom(day, kind = 'all') {
   return events.filter(event => event.end >= day && (kind === 'all' || event.kind === kind || (regions.includes(kind) && event.regions?.includes(kind))));
+}
+
+/**
+ * The one day to know about now, for the homepage: a deadline within three weeks,
+ * or else the next day that is for everyone.
+ */
+export function nextUp(now) {
+  const coming = events.filter(event => event.date >= now && ['holiday', 'deadline', 'know'].includes(event.kind));
+  const soon = coming.filter(event => event.kind === 'deadline' && event.date <= addDays(now, 21));
+  return soon.find(event => event.wide && event.date === soon[0].date) ?? soon[0] ?? coming[0];
 }
 
 // Days most contracts give off. The other two depend on the contract, so people choose.

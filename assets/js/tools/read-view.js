@@ -1,5 +1,5 @@
 // The page where someone pastes a Dutch letter and sees what it wants from them.
-import { showDate, today, validDate } from '../dates.js';
+import { away, daysTo, showDate, today, validDate } from '../dates.js';
 import { chevron, officialLink, svg, text } from '../flow-ui.js';
 import { guides } from '../content.js';
 import { escapeHTML } from '../html.js';
@@ -15,19 +15,11 @@ import { words } from './words.js';
 
 const guideById = new Map(guides.map(guide => [guide.id, guide]));
 const senderById = new Map(letters.map(letter => [letter.id, letter]));
-const days = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 864e5);
 const copyIcon = svg('<rect x="8.500" y="8.500" width="11.500" height="11.500" rx="2"/><path d="M15.500 5.500v-1a1 1 0 0 0-1-1h-10a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/>');
 const bell = svg('<path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500V8M15.500 3.500V8M12 13v4.500M9.750 15.250h4.500"/>');
 
 // The letter stays while this page is open, so a look at a guide does not lose it.
 const kept = {text: '', dated: undefined, sample: undefined};
-
-/** “in 11 days”, “today”, “3 days ago” */
-export function away(date, now) {
-  const count = days(now, date);
-  if (!count) return 'today';
-  return new Intl.RelativeTimeFormat('en', {numeric: 'auto'}).format(count, 'day');
-}
 
 function deadlineRow(item, index, now) {
   const late = item.date && item.date < now;
@@ -140,7 +132,7 @@ export function mount(root, {announce}) {
     const remind = target.closest('[data-remind]');
     if (remind) {
       const item = found.deadlines[remind.dataset.remind];
-      const left = days(now, item.date);
+      const left = daysTo(now, item.date);
       download('deadline.ics', ics([{id: 'letter-' + item.act, date: item.date, title: `${item.label}: ${$('.found h2').textContent}`, note: 'From a letter you read with nlhacks.', alarm: Math.min(3, Math.max(0, left - 1))}]));
       announce('Calendar file made');
       flash(remind);

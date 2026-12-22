@@ -40,6 +40,11 @@ export function addDays(start, days) {
   return format(date);
 }
 
+/** How many days from one day to another. */
+export const daysTo = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 864e5);
+/** “in 11 days”, “tomorrow”, “today”, “3 days ago” */
+export const away = (date, now = today()) => new Intl.RelativeTimeFormat('en', {numeric: 'auto'}).format(daysTo(now, date), 'day');
+
 /**
  * The last day to cancel a purchase. The period starts the day after the signed
  * copy arrives and lasts until it holds three days, two of them outside the

@@ -59,6 +59,9 @@
   <link rel="modulepreload" href="assets/js/search.js">
   <link rel="modulepreload" href="assets/js/tools-view.js">
   <link rel="modulepreload" href="assets/js/tools.js">
+  <link rel="modulepreload" href="assets/js/tools/calendar.js">
+  <link rel="modulepreload" href="assets/js/tools/ui.js">
+  <link rel="modulepreload" href="assets/js/tools/year.js">
   <script type="module" src="assets/js/app.js"></script>
 </head>
 <body>
@@ -89,6 +92,7 @@
     <div class="page-intro"><div class="container">
       <nav class="breadcrumb" id="breadcrumb" aria-label="Breadcrumb" data-i18n-aria="breadcrumb" hidden><a href="#home" data-i18n="home">Home</a><span id="breadcrumb-topic"></span></nav>
       <div class="page-heading"><h1 id="page-title" tabindex="-1" data-i18n="homeTitle">Living in the Netherlands</h1><p id="meaning" hidden></p></div>
+      <p id="next-day"></p>
       <div id="title-house" hidden></div>
         <form class="search-form" role="search" id="search-form">
           <label class="sr-only" for="search" data-i18n="searchLabel">Search guides</label>
@@ -96,7 +100,7 @@
           <button class="clear-search icon-button" id="clear-search" type="button" hidden aria-label="Clear search" data-i18n-aria="clearSearch"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
           <button class="search-submit icon-button" type="submit" aria-label="Search guides" data-i18n-aria="searchLabel"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></button>
         </form>
-        <nav id="examples" aria-label="Example terms"><a lang="nl" translate="no" href="#term/gemeente">Gemeente</a><a lang="nl" translate="no" href="#term/zorgtoeslag">Zorgtoeslag</a><a lang="nl" translate="no" href="#term/belastingdienst">Belastingdienst</a></nav>
+        <nav id="examples" aria-label="Example searches"><a lang="nl" translate="no" href="#term/gemeente">Gemeente</a><a href="#search/%E2%82%AC4000">€4000</a><a href="#search/king%E2%80%99s%20day">King’s Day</a><a href="#search/thank%20you">Thank you</a></nav>
     </div></div>
     <div class="page-content container">
 
@@ -117,6 +121,7 @@
     <section data-view="moving" id="moving-hub" hidden aria-labelledby="page-title"></section>
     <section data-view="buying" id="buying-hub" hidden aria-labelledby="page-title"></section>
     <section class="directory-view" data-view="directory" aria-labelledby="page-title" hidden>
+      <div id="quick-results"></div>
       <div id="top-results"></div>
       <div class="directory-tools" id="directory-tools" hidden>
         <span id="result-count" class="result-count" hidden></span>
@@ -129,7 +134,7 @@
       <section id="directory-hacks" class="directory-hacks" hidden></section>
       <section id="task-results"></section>
       <section id="term-results"></section>
-      <div class="empty-state" id="empty-state" hidden><p id="empty-message"></p><div id="suggestions"></div><a href="#glossary">Dutch A–Z</a> <a class="text-link" href="#guides" data-i18n="allGuides">All guides</a></div>
+      <div class="empty-state" id="empty-state" hidden><p id="empty-message"></p><div id="suggestions"></div><a href="#guides" data-i18n="allGuides">All guides</a> <a href="#hacks">Hacks</a></div>
     </section>
 
     <section class="hacks-view" data-view="hacks" aria-labelledby="page-title" hidden>
